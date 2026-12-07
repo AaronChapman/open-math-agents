@@ -6,6 +6,14 @@ import Mathlib
 
 Source: https://www.erdosproblems.com/142
 Left to Solve: https://lefttosolve.com/p/Erdos142.erdos_142
+Review issue: https://github.com/lefttosolve2/open-math-agents/issues/219436
+
+## Path note (do not merge via `statements/`)
+
+This file lives under `corrections/` because `Erdos142.erdos_142` already has a
+formal-conjectures statement. Merger lint rejects `statements/Erdos142.erdos_142.lean`
+(`… is not a problem waiting for a statement`). Pattern: branch overlay + Review
+issue (#163451); desk reopen via #38561 / #141399. Closed PR #219442.
 
 ## Why a correction
 

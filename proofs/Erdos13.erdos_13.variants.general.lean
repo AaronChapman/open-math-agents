@@ -12,6 +12,22 @@ theorem dite_eq_left {α : Sort*} {P : Prop} [Decidable P] {a : P → α} {b : �
 theorem dite_eq_right {α : Sort*} {P : Prop} [Decidable P] {a : P → α} {b : ¬P → α} (h : ¬P) :
     dite P a b = b h := dif_neg h
 
+theorem Finset.sum_le_sum_of_injOn {α β : Type*} [DecidableEq β]
+    {s : Finset α} {t : Finset β} (f : α → β) {g : α → ℕ} {h : β → ℕ}
+    (hinj : Set.InjOn f (s : Set α))
+    (hmaps : ∀ x ∈ s, f x ∈ t)
+    (hle : ∀ x ∈ s, g x ≤ h (f x)) : s.sum g ≤ t.sum h := by
+  classical
+  have hsubset : s.image f ⊆ t := by
+    intro y hy; rcases Finset.mem_image.mp hy with ⟨x, hx, rfl⟩; exact hmaps x hx
+  calc
+    s.sum g ≤ s.sum (fun x => h (f x)) := Finset.sum_le_sum (fun x hx => hle x hx)
+    _ = (s.image f).sum h := by
+        symm
+        exact Finset.sum_image (fun x hx y hy e => hinj hx hy e)
+    _ ≤ t.sum h := Finset.sum_le_sum_of_subset hsubset
+
+
 section
 
 open Finset
@@ -35057,6 +35073,39 @@ end AstraPhaseCertificates
 namespace AstraPhaseCertificates.Bank
 
 noncomputable def r4k4Codes : Array ℕ := #[135303000135342, 18159727957913727939762, 1000000064]
+
+def subtreeCheck (k : ℕ) (rho gamma : ℤ) (codes : Array ℕ) (reported : ℤ) : Bool :=
+  let result := accumulate k rho gamma codes.toList ⟨.empty,0⟩
+  codes.toList.all (fun c => (decodeEntry c).spec.fits k) &&
+    decide (0 < reported ∧ subtreeFloor 9 0 result.tree - result.rhs = reported)
+
+theorem subtreeCheck_elim {k : ℕ} {rho gamma : ℤ} {x : Fin (k+1) → ℝ}
+    (hk : k+1 < 512) (profile : PhaseProfile k rho gamma x) (codes : Array ℕ) (reported : ℤ)
+    (checked : subtreeCheck k rho gamma codes reported = true) : False := by
+  let t := accumulate k rho gamma codes.toList ⟨.empty,0⟩
+  have h : codes.toList.all (fun c => (decodeEntry c).spec.fits k) = true ∧
+      (0 < reported ∧ subtreeFloor 9 0 t.tree - t.rhs = reported) := by
+    simpa only [subtreeCheck,Bool.and_eq_true,decide_eq_true_eq,t] using checked
+  have low := subtreeFloor_le_treeFloor k hk t.tree
+  apply fastCheck_elim hk profile codes (treeFloor k t.tree - t.rhs)
+  simp only [fastCheck,Bool.and_eq_true,decide_eq_true_eq]
+  exact ⟨h.1,show 0 < treeFloor k t.tree - t.rhs by omega,rfl⟩
+
+theorem Clash.sound {e : Clash} {fs : List Form} (valid : e.valid fs = true)
+    {b t : ℤ} (ht : 0 < t) (hb : 2*t < b) :
+    let a := (formAt fs e.base).value b t
+    let x := (formAt fs e.first).value b t
+    let y := (formAt fs e.second).value b t
+    let z := (formAt fs e.third).value b t
+    a < x ∧ a < y ∧ a < z ∧ x+y+z = e.multiplier*a := by
+  simp only [Clash.valid, Bool.and_eq_true, beq_iff_eq] at valid
+  obtain ⟨⟨⟨⟨⟨_,hn⟩,hs⟩,h₁⟩,h₂⟩,h₃⟩ := valid
+  refine ⟨Form.value_lt h₁ ht hb, Form.value_lt h₂ ht hb,Form.value_lt h₃ ht hb,?_⟩
+  have hn' : ((formAt fs e.first).n : ℤ)+(formAt fs e.second).n+(formAt fs e.third).n =
+      e.multiplier*(formAt fs e.base).n := by exact_mod_cast hn
+  unfold Form.value
+  linear_combination b*hn' + t*hs
+
 theorem r4k4_contradiction {x : Fin (4+1) → ℝ}
     (profile : PhaseProfile 4 23997 17500 x) : False :=
   subtreeCheck_elim (by decide) profile r4k4Codes 37244 (by decide +kernel)

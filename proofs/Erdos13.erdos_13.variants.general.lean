@@ -10284,6 +10284,10 @@ theorem target_of_case3'' (H : ∀ r : ℕ, 3 ≤ r → ∃ C : ℕ, r ≤ C ∧
   obtain ⟨C, hC, h3⟩ := H r hr
   exact ⟨C, hC, case3'_of_case3'' r C (by omega) hC h3⟩
 
+theorem PR.mono {r : ℕ} {A B : Finset ℕ} (h : PR r A) (hBA : B ⊆ A) : PR r B := by
+  intro a ha b hb hlt
+  exact h a (hBA ha) b (fun i => hBA (hb i)) hlt
+
 theorem card_le_of_mod_class (S : Finset ℕ) (L e : ℕ) (hS : S ⊆ Icc 1 L) :
     S.card ≤ (L / e + 1) * (S.image (· % e)).card := by
   apply Finset.card_le_mul_card_image
@@ -28288,6 +28292,15 @@ structure PhysicalGrid (s : Scheme) : Prop where
   angular_power : ∃ d : ℕ, s.angular=2^d
   fits : angularGridTest s=true
 
+theorem PhysicalGrid.feature {s : Scheme} (h : PhysicalGrid s) {q j : ℕ} (hq : q < s.angular)
+    (hj : j < s.depth) {z : ℤ} (hz : z=1 ∨ z= -1) :
+    angularFeatureOK s.grid s.angular q (z*(2:ℤ)^j)=true := by
+  have hq' := List.all_eq_true.mp h.fits q (List.mem_range.mpr hq)
+  have hj' := Bool.and_eq_true_iff.mp (List.all_eq_true.mp hq' j (List.mem_range.mpr hj))
+  rcases hz with rfl | rfl
+  · simpa only [one_mul] using hj'.1
+  · simpa only [neg_one_mul] using hj'.2
+
 theorem actual_signed_layer {b t j : ℕ} [NeZero b] (ho : Odd b) {s : Scheme} (hs : PhysicalGrid s)
     (ht : t ∈ Icc 1 (b/2)) (hj : j < s.depth) (B : Finset (ZMod b))
     (f : ZMod b ≃ ZMod b) (hf : ∀ x, f x=2*x) :
@@ -29082,6 +29095,17 @@ theorem odd_period_window {A S : Finset ℕ} {N b : ℕ} (hAN : A ⊆ Icc 1 N)
   change O.card ≤ _
   omega
 
+theorem odd_period_exclusion {A S : Finset ℕ} {N b E C : ℕ} (hAN : A ⊆ Icc 1 N)
+    (hPR : PR 3 A) (hSA : S ⊆ A) (hdel : A.card ≤ S.card+E)
+    (hb : b ∈ S) (hbo : b%2=1) (hfirst : ∀ x ∈ S, x < b → x%2=0) (hcap : anchorCapacity A b)
+    (hIH : ∀ n < N, ∀ A' ⊆ Icc 1 n, PR 3 A' → 4*A'.card ≤ n+C)
+    (hl : 67*b≤25*N) (hu : 10*N≤31*b) (hsize : 10000*(E+1)≤b) : 4*A.card≤N+C := by
+  have hbN := Finset.mem_Icc.mp (hAN (hSA hb))
+  have o := odd_period_window hAN hSA hb hbo hfirst
+  have h := first_odd_mass (by omega) hAN hPR hSA hdel hIH
+  unfold anchorCapacity at hcap
+  by_cases low : N≤3*b <;> omega
+
 end MixedColumns
 
 section
@@ -29221,27 +29245,2488 @@ end MixedColumns
 
 namespace MixedColumns
 
+theorem scalarCell00 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : 0*p.B ≤ p.a) (au : p.a ≤ (2/25:ℝ)*p.B) : False := by
+  have r0 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-41/25:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-441/2000:ℝ)*p.N ≤ (-441/1000:ℝ)*p.B+p.L := by
+    linarith only [p.scaledCore,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-16/25:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.coreFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (12/5:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b8 : p.se ≤ (3601/21600:ℝ)*p.B := by linarith only [p.boundE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (2606444947/6000000000000:ℝ)*p.B ≤ (219938099/100000000:ℝ)*p.L := by
+    linear_combination (6078689/50000000:ℝ) * r0 + (19938099/100000000:ℝ) * r1 + (6078689/50000000:ℝ) * r2 + (43921311/50000000:ℝ) * r3 + (28344671/50000000:ℝ) * r4 + (48677/156250:ℝ) * r5 + (89/100000000000:ℝ) * b0 + (1/500000000:ℝ) * b8 + (23/2500000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell01 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (2/25:ℝ)*p.B ≤ p.a) (au : p.a ≤ (4/25:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-20)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 20
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-20*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.V+(-43/25:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*p.D+(-18/25:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.coreFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-3)*p.H+(-441/2500:ℝ)*p.N+(1323/2500:ℝ)*p.a ≤ (-5292/15625:ℝ)*p.B+p.L := by
+    have row := p.coreEven 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r8 : 1*p.D+(-3)*p.K+(-441/2500:ℝ)*p.N+(1323/2500:ℝ)*p.a ≤ (-5292/15625:ℝ)*p.B+p.L := by
+    have row := p.coreOdd 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (12/5:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : p.a ≤ (4/25:ℝ)*p.B := by linarith only [au]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have b8 : 0*p.B ≤ p.se := by linarith only [p.nonE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (4809501481/2250000000000:ℝ)*p.B ≤ (163472091/50000000:ℝ)*p.L := by
+    linear_combination (112468759/100000000:ℝ) * r0 + (282299/3125000:ℝ) * r1 + (77203/12500000:ℝ) * r2 + (14475423/100000000:ℝ) * r3 + (1051993/12500000:ℝ) * r4 + (2842701/3125000:ℝ) * r5 + (10052377/50000000:ℝ) * r6 + (18744793/50000000:ℝ) * r7 + (8343023/25000000:ℝ) * r8 + (1/125000000000:ℝ) * b0 + (29623/27000000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (3/100000000:ℝ) * b6 + (3/2500000000:ℝ) * b8 + (17/2500000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell02 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (4/25:ℝ)*p.B ≤ p.a) (au : p.a ≤ (6/25:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.H+(-6/25:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.V+(-9/5:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*p.D+(-2)*p.H+(-1323/8000:ℝ)*p.N+(1323/4000:ℝ)*p.a ≤ (-3969/12500:ℝ)*p.B+p.L := by
+    have row := p.coreEven 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-2)*p.K+(-1323/8000:ℝ)*p.N+(1323/4000:ℝ)*p.a ≤ (-3969/12500:ℝ)*p.B+p.L := by
+    have row := p.coreOdd 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (64/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (4/25:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : p.H ≤ (6/25:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (6/25:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have b8 : 0*p.B ≤ p.se := by linarith only [p.nonE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have b10 : 0*p.B ≤ p.D := by linarith only [p.nonD]
+  have certificate : (345836579437/67500000000000:ℝ)*p.B ≤ (37621461/12500000:ℝ)*p.L := by
+    linear_combination (98985601/100000000:ℝ) * r0 + (106779/50000000:ℝ) * r1 + (96101/25000000:ℝ) * r2 + (800841/50000000:ℝ) * r3 + (106779/50000000:ℝ) * r4 + (49893221/50000000:ℝ) * r5 + (25146821/50000000:ℝ) * r6 + (49492801/100000000:ℝ) * r7 + (32017464089/800000000000:ℝ) * b0 + (38393/10800000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6 + (1/312500000:ℝ) * b8 + (1/250000000:ℝ) * b9 + (1/100000000:ℝ) * b10
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell03 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (6/25:ℝ)*p.B ≤ p.a) (au : p.a ≤ (8/25:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.D+(-1)*p.H+(-441/2000:ℝ)*p.N+(441/2000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.D+(-2)*p.H+(-441/8000:ℝ)*p.N+(441/4000:ℝ)*p.a ≤ (-4851/50000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-1)*p.K+(-441/2000:ℝ)*p.N+(441/2000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreOdd 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (64/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (6/25:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : p.H ≤ (8/25:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b10 : 0*p.B ≤ p.D := by linarith only [p.nonD]
+  have certificate : (118459260211/33750000000000:ℝ)*p.B ≤ (259710151/100000000:ℝ)*p.L := by
+    linear_combination (1194203/2000000:ℝ) * r0 + 1 * r1 + (20869551/100000000:ℝ) * r2 + (194203/1000000:ℝ) * r3 + (1194203/2000000:ℝ) * r4 + (1584592027/25000000000:ℝ) * b0 + (5107/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b10
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell04 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (8/25:ℝ)*p.B ≤ p.a) (au : p.a ≤ (12/25:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.D+(-1)*p.H+(-1323/8000:ℝ)*p.N+(1323/8000:ℝ)*p.a ≤ (-3969/12500:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.D+(-1)*p.K+(-1323/8000:ℝ)*p.N+(1323/8000:ℝ)*p.a ≤ (-3969/12500:ℝ)*p.B+p.L := by
+    have row := p.coreOdd 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (64/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : p.a ≤ (12/25:ℝ)*p.B := by linarith only [au]
+  have certificate : (3437/675000:ℝ)*p.B ≤ (5/2:ℝ)*p.L := by
+    linear_combination (1/2:ℝ) * r0 + 1 * r1 + (1/2:ℝ) * r2 + (1/2:ℝ) * r3 + (323/8000:ℝ) * b0 + (289/216000:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell05 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (12/25:ℝ)*p.B ≤ p.a) (au : p.a ≤ (14/25:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K+(-3/20:ℝ)*p.N+(9/20:ℝ)*p.a ≤ (-27/250:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.H+(-14/25:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.K+(-14/25:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-1)*p.H+(-147/2000:ℝ)*p.N+(147/2000:ℝ)*p.a ≤ (-3381/25000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (12/5:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (12/25:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b8 : p.se ≤ (3601/21600:ℝ)*p.B := by linarith only [p.boundE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (19664996213/5400000000000:ℝ)*p.B ≤ (62714657/20000000:ℝ)*p.L := by
+    linear_combination (10054707/20000000:ℝ) * r0 + (1/4:ℝ) * r1 + (1/4:ℝ) * r2 + (692341/5000000:ℝ) * r3 + (4945293/20000000:ℝ) * r4 + (4945293/20000000:ℝ) * r5 + (3/4:ℝ) * r6 + (3/4:ℝ) * r7 + (259/8000:ℝ) * b0 + (31/72000000000:ℝ) * b1 + (1/250000000:ℝ) * b8 + (1/250000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell06 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (14/25:ℝ)*p.B ≤ p.a) (au : p.a ≤ (3/5:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-441/2000:ℝ)*p.N ≤ (-441/1000:ℝ)*p.B+p.L := by
+    linarith only [p.scaledCore,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have b0 : (12/5:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : p.a ≤ (3/5:ℝ)*p.B := by linarith only [au]
+  have b5 : p.H ≤ (3/5:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (3/5:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have certificate : (12698845513/9000000000000:ℝ)*p.B ≤ (421770683/100000000:ℝ)*p.L := by
+    linear_combination (41582003/25000000:ℝ) * r0 + (55442671/100000000:ℝ) * r1 + (55442671/100000000:ℝ) * r2 + (44557329/100000000:ℝ) * r3 + (44557329/100000000:ℝ) * r4 + (55442671/100000000:ℝ) * r5 + (319/400000000000:ℝ) * b0 + (459980110949/2700000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell07 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (121/50:ℝ)*p.B)
+    (al : (3/5:ℝ)*p.B ≤ p.a) (au : p.a ≤ (121/200:ℝ)*p.B) : False := by
+  have r0 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*p.D+(-441/2000:ℝ)*p.N ≤ (-441/1000:ℝ)*p.B+p.L := by
+    linarith only [p.scaledCore,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (121/50:ℝ)*p.B := by linarith only [ru]
+  have certificate : (3953/2700000:ℝ)*p.B ≤ 2*p.L := by
+    linear_combination 1 * r0 + 1 * r1 + (191/2000:ℝ) * b0
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell08 (p : ScalarProfile)
+    (rl : (121/50:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (61/25:ℝ)*p.B)
+    (al : (3/5:ℝ)*p.B ≤ p.a) (au : p.a ≤ (121/200:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-441/2000:ℝ)*p.N ≤ (-441/1000:ℝ)*p.B+p.L := by
+    linarith only [p.scaledCore,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r6 : (-3/4:ℝ)*p.N+1*(2*p.B)+(16271/5400:ℝ)*p.a ≤ 2*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (121/50:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : p.a ≤ (121/200:ℝ)*p.B := by linarith only [au]
+  have b5 : p.H ≤ (121/200:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (121/200:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have certificate : (632706159251/1080000000000000:ℝ)*p.B ≤ (552838127/100000000:ℝ)*p.L := by
+    linear_combination (271551737/100000000:ℝ) * r0 + (45258623/50000000:ℝ) * r1 + (45258623/50000000:ℝ) * r2 + (125949/50000000:ℝ) * r3 + (125949/50000000:ℝ) * r4 + (45258623/50000000:ℝ) * r5 + (1153857/12500000:ℝ) * r6 + (743/200000000000:ℝ) * b0 + (65113/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell09 (p : ScalarProfile)
+    (rl : (121/50:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (243/100:ℝ)*p.B)
+    (al : (121/200:ℝ)*p.B ≤ p.a) (au : p.a ≤ (243/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-441/2000:ℝ)*p.N ≤ (-441/1000:ℝ)*p.B+p.L := by
+    linarith only [p.scaledCore,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.U+(-3)*p.H+(-693/8000:ℝ)*p.N+(693/2000:ℝ)*p.a ≤ (693/800000:ℝ)*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r6 : (-1/4:ℝ)*p.N+1*(2*p.B)+(5471/5400:ℝ)*p.a ≤ (401/200:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (243/100:ℝ)*p.B := by linarith only [ru]
+  have b1 : (121/200:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (73198960877/135000000000000:ℝ)*p.B ≤ (40126911/10000000:ℝ)*p.L := by
+    linear_combination (179988117/100000000:ℝ) * r0 + (59996039/100000000:ℝ) * r1 + (59996039/100000000:ℝ) * r2 + (257783/20000000:ℝ) * r3 + (257783/20000000:ℝ) * r4 + (59996039/100000000:ℝ) * r5 + (19357523/50000000:ℝ) * r6 + (87/800000000000:ℝ) * b0 + (1451/1350000000000:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell10 (p : ScalarProfile)
+    (rl : (243/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (61/25:ℝ)*p.B)
+    (al : (121/200:ℝ)*p.B ≤ p.a) (au : p.a ≤ (243/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-3/4:ℝ)*p.N+1*(2*p.B)+(16271/5400:ℝ)*p.a ≤ 2*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (243/100:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (121/200:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (632924302643/1080000000000000:ℝ)*p.B ≤ (553729161/100000000:ℝ)*p.L := by
+    linear_combination (272237497/100000000:ℝ) * r0 + (11343229/12500000:ℝ) * r1 + (11343229/12500000:ℝ) * r2 + (11343229/12500000:ℝ) * r3 + (1156771/12500000:ℝ) * r4 + (12058303/50000000000:ℝ) * b0 + (66899/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell11 (p : ScalarProfile)
+    (rl : (121/50:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (61/25:ℝ)*p.B)
+    (al : (243/400:ℝ)*p.B ≤ p.a) (au : p.a ≤ (61/100:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-231/4000:ℝ)*p.N+(231/1000:ℝ)*p.a ≤ (231/200000:ℝ)*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-1/12:ℝ)*p.N+1*(2*p.B)+(1871/5400:ℝ)*p.a ≤ (301/150:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (61/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (243/400:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (20845549449/40000000000000:ℝ)*p.B ≤ (62798609/25000000:ℝ)*p.L := by
+    linear_combination (45358331/50000000:ℝ) * r0 + (30238887/100000000:ℝ) * r1 + (30238887/100000000:ℝ) * r2 + (30238887/100000000:ℝ) * r3 + (69761113/100000000:ℝ) * r4 + (691/1200000000000:ℝ) * b0 + (8179466893/900000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
 end MixedColumns
 
 namespace MixedColumns
 
+theorem scalarCell12 (p : ScalarProfile)
+    (rl : (61/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (62/25:ℝ)*p.B)
+    (al : (3/5:ℝ)*p.B ≤ p.a) (au : p.a ≤ (61/100:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-3/4:ℝ)*p.N+1*(2*p.B)+(16271/5400:ℝ)*p.a ≤ 2*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (61/25:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (3/5:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (26480367883/45000000000000:ℝ)*p.B ≤ (553729161/100000000:ℝ)*p.L := by
+    linear_combination (272237497/100000000:ℝ) * r0 + (11343229/12500000:ℝ) * r1 + (11343229/12500000:ℝ) * r2 + (11343229/12500000:ℝ) * r3 + (1156771/12500000:ℝ) * r4 + (12058303/50000000000:ℝ) * b0 + (66899/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell13 (p : ScalarProfile)
+    (rl : (61/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (49/20:ℝ)*p.B)
+    (al : (61/100:ℝ)*p.B ≤ p.a) (au : p.a ≤ (49/80:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/8000:ℝ)*p.N+(693/2000:ℝ)*p.a ≤ (693/800000:ℝ)*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-1/4:ℝ)*p.N+1*(2*p.B)+(5471/5400:ℝ)*p.a ≤ (401/200:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (49/20:ℝ)*p.B := by linarith only [ru]
+  have b1 : (61/100:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (709188259/1250000000000:ℝ)*p.B ≤ (402388871/100000000:ℝ)*p.L := by
+    linear_combination (181433323/100000000:ℝ) * r0 + (30238887/50000000:ℝ) * r1 + (30238887/50000000:ℝ) * r2 + (30238887/50000000:ℝ) * r3 + (19761113/50000000:ℝ) * r4 + (691/400000000000:ℝ) * b0 + (1005690117/200000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell14 (p : ScalarProfile)
+    (rl : (49/20:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (123/50:ℝ)*p.B)
+    (al : (61/100:ℝ)*p.B ≤ p.a) (au : p.a ≤ (49/80:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-3/4:ℝ)*p.N+1*(2*p.B)+(16271/5400:ℝ)*p.a ≤ 2*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (49/20:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (61/100:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (319066778219/540000000000000:ℝ)*p.B ≤ (553729161/100000000:ℝ)*p.L := by
+    linear_combination (272237497/100000000:ℝ) * r0 + (11343229/12500000:ℝ) * r1 + (11343229/12500000:ℝ) * r2 + (11343229/12500000:ℝ) * r3 + (1156771/12500000:ℝ) * r4 + (12058303/50000000000:ℝ) * b0 + (66899/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell15 (p : ScalarProfile)
+    (rl : (49/20:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (123/50:ℝ)*p.B)
+    (al : (49/80:ℝ)*p.B ≤ p.a) (au : p.a ≤ (123/200:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/8000:ℝ)*p.N+(693/2000:ℝ)*p.a ≤ (693/800000:ℝ)*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-1/4:ℝ)*p.N+1*(2*p.B)+(5471/5400:ℝ)*p.a ≤ (401/200:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (123/50:ℝ)*p.B := by linarith only [ru]
+  have b1 : (49/80:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (46393737311/80000000000000:ℝ)*p.B ≤ (402388871/100000000:ℝ)*p.L := by
+    linear_combination (181433323/100000000:ℝ) * r0 + (30238887/50000000:ℝ) * r1 + (30238887/50000000:ℝ) * r2 + (30238887/50000000:ℝ) * r3 + (19761113/50000000:ℝ) * r4 + (691/400000000000:ℝ) * b0 + (1005690117/200000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell16 (p : ScalarProfile)
+    (rl : (123/50:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (62/25:ℝ)*p.B)
+    (al : (61/100:ℝ)*p.B ≤ p.a) (au : p.a ≤ (123/200:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-3/4:ℝ)*p.N+1*(2*p.B)+(16271/5400:ℝ)*p.a ≤ 2*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (123/50:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (61/100:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (320369074943/540000000000000:ℝ)*p.B ≤ (553729161/100000000:ℝ)*p.L := by
+    linear_combination (272237497/100000000:ℝ) * r0 + (11343229/12500000:ℝ) * r1 + (11343229/12500000:ℝ) * r2 + (11343229/12500000:ℝ) * r3 + (1156771/12500000:ℝ) * r4 + (12058303/50000000000:ℝ) * b0 + (66899/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell17 (p : ScalarProfile)
+    (rl : (123/50:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (247/100:ℝ)*p.B)
+    (al : (123/200:ℝ)*p.B ≤ p.a) (au : p.a ≤ (247/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/8000:ℝ)*p.N+(693/2000:ℝ)*p.a ≤ (693/800000:ℝ)*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-1/4:ℝ)*p.N+1*(2*p.B)+(5471/5400:ℝ)*p.a ≤ (401/200:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (247/100:ℝ)*p.B := by linarith only [ru]
+  have b1 : (123/200:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (23699713023/40000000000000:ℝ)*p.B ≤ (402388871/100000000:ℝ)*p.L := by
+    linear_combination (181433323/100000000:ℝ) * r0 + (30238887/50000000:ℝ) * r1 + (30238887/50000000:ℝ) * r2 + (30238887/50000000:ℝ) * r3 + (19761113/50000000:ℝ) * r4 + (691/400000000000:ℝ) * b0 + (1005690117/200000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell18 (p : ScalarProfile)
+    (rl : (247/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (62/25:ℝ)*p.B)
+    (al : (123/200:ℝ)*p.B ≤ p.a) (au : p.a ≤ (247/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-3/4:ℝ)*p.N+1*(2*p.B)+(16271/5400:ℝ)*p.a ≤ 2*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (247/100:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (123/200:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (214447603411/360000000000000:ℝ)*p.B ≤ (553729161/100000000:ℝ)*p.L := by
+    linear_combination (272237497/100000000:ℝ) * r0 + (11343229/12500000:ℝ) * r1 + (11343229/12500000:ℝ) * r2 + (11343229/12500000:ℝ) * r3 + (1156771/12500000:ℝ) * r4 + (12058303/50000000000:ℝ) * b0 + (66899/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell19 (p : ScalarProfile)
+    (rl : (247/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (62/25:ℝ)*p.B)
+    (al : (247/400:ℝ)*p.B ≤ p.a) (au : p.a ≤ (31/50:ℝ)*p.B) : False := by
+  have r0 : (-1/4:ℝ)*p.N+1*(2*p.B)+(5471/5400:ℝ)*p.a ≤ (401/200:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (62/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (247/400:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (1337/2160000:ℝ)*p.B ≤ 1*p.L := by
+    linear_combination 1 * r0 + (1/4:ℝ) * b0 + (5471/5400:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell20 (p : ScalarProfile)
+    (rl : (62/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (3/5:ℝ)*p.B ≤ p.a) (au : p.a ≤ (31/50:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-3/4:ℝ)*p.N+1*(2*p.B)+(16271/5400:ℝ)*p.a ≤ 2*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (62/25:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (3/5:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (26914466791/45000000000000:ℝ)*p.B ≤ (553729161/100000000:ℝ)*p.L := by
+    linear_combination (272237497/100000000:ℝ) * r0 + (11343229/12500000:ℝ) * r1 + (11343229/12500000:ℝ) * r2 + (11343229/12500000:ℝ) * r3 + (1156771/12500000:ℝ) * r4 + (12058303/50000000000:ℝ) * b0 + (66899/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell21 (p : ScalarProfile)
+    (rl : (62/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (249/100:ℝ)*p.B)
+    (al : (31/50:ℝ)*p.B ≤ p.a) (au : p.a ≤ (249/400:ℝ)*p.B) : False := by
+  have r0 : (-1/4:ℝ)*p.N+1*(2*p.B)+(5471/5400:ℝ)*p.a ≤ (401/200:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (249/100:ℝ)*p.B := by linarith only [ru]
+  have b1 : (31/50:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (11/16875:ℝ)*p.B ≤ 1*p.L := by
+    linear_combination 1 * r0 + (1/4:ℝ) * b0 + (5471/5400:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell22 (p : ScalarProfile)
+    (rl : (249/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (5/2:ℝ)*p.B)
+    (al : (31/50:ℝ)*p.B ≤ p.a) (au : p.a ≤ (249/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r4 : (-3/4:ℝ)*p.N+1*(2*p.B)+(16271/5400:ℝ)*p.a ≤ 2*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (249/100:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (31/50:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : p.H ≤ (249/400:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (249/400:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have certificate : (324280453069/540000000000000:ℝ)*p.B ≤ (553583309/100000000:ℝ)*p.L := by
+    linear_combination (54429997/20000000:ℝ) * r0 + (45358331/50000000:ℝ) * r1 + (45358331/50000000:ℝ) * r2 + (45358331/50000000:ℝ) * r3 + (4641669/50000000:ℝ) * r4 + (617/200000000000:ℝ) * b0 + (5230371419/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell23 (p : ScalarProfile)
+    (rl : (249/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (5/2:ℝ)*p.B)
+    (al : (249/400:ℝ)*p.B ≤ p.a) (au : p.a ≤ (5/8:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-1)*p.H ≤ 0*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : (-1/4:ℝ)*p.N+1*(2*p.B)+(5471/5400:ℝ)*p.a ≤ (401/200:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*p.U+(-2)*p.H+(21/25:ℝ)*p.a+(-1/4:ℝ)*p.N ≤ (1/400:ℝ)*p.B+p.L := by
+    linarith only [p.threeEven,rl,ru,al,au,p.bpos,p.lpos]
+  have b1 : (249/400:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (463/540000:ℝ)*p.B ≤ (17/5:ℝ)*p.L := by
+    linear_combination (6/5:ℝ) * r0 + (2/5:ℝ) * r1 + (2/5:ℝ) * r2 + (2/5:ℝ) * r3 + (2/5:ℝ) * r4 + (1/5:ℝ) * r5 + (2/5:ℝ) * r6 + (187/1350:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
 end MixedColumns
 
 namespace MixedColumns
 
+theorem scalarCell24 (p : ScalarProfile)
+    (rl : (5/2:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (63/25:ℝ)*p.B)
+    (al : (31/50:ℝ)*p.B ≤ p.a) (au : p.a ≤ (5/8:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-1)*p.H ≤ 0*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.U+(-3)*p.H+(-693/4000:ℝ)*p.N+(693/1000:ℝ)*p.a ≤ 0*p.B+p.L := by
+    have condition : p.N ≤ 5*p.a := by linarith only [rl,ru,al,au,p.bpos,p.lpos]
+    linarith only [p.commonFour condition,rl,ru,al,au,p.bpos,p.lpos,p.four]
+  have r6 : 1*p.U+(-2)*p.H+(46/25:ℝ)*p.a+(-1/2:ℝ)*p.N ≤ 0*p.B+p.L := by
+    linarith only [p.threeEven,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (5/2:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (31/50:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b2 : 0*p.B ≤ p.U := by linarith only [p.nonU]
+  have b5 : p.H ≤ (5/8:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (390893949571/540000000000000:ℝ)*p.B ≤ (257741529/50000000:ℝ)*p.L := by
+    linear_combination (236612293/100000000:ℝ) * r0 + (19717691/25000000:ℝ) * r1 + (19717691/25000000:ℝ) * r2 + (5282309/25000000:ℝ) * r3 + (5282309/25000000:ℝ) * r4 + (57741529/100000000:ℝ) * r5 + (5282309/25000000:ℝ) * r6 + (7162030403/400000000000:ℝ) * b0 + (51733/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b2 + (1/50000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell25 (p : ScalarProfile)
+    (rl : (5/2:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (251/100:ℝ)*p.B)
+    (al : (5/8:ℝ)*p.B ≤ p.a) (au : p.a ≤ (251/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-1)*p.H ≤ 0*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : (-1/4:ℝ)*p.N+1*(2*p.B)+(5471/5400:ℝ)*p.a ≤ (401/200:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*p.U+(-2)*p.H+(21/25:ℝ)*p.a+(-1/4:ℝ)*p.N ≤ (1/400:ℝ)*p.B+p.L := by
+    linarith only [p.threeEven,rl,ru,al,au,p.bpos,p.lpos]
+  have b1 : (5/8:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (13/10800:ℝ)*p.B ≤ (17/5:ℝ)*p.L := by
+    linear_combination (6/5:ℝ) * r0 + (2/5:ℝ) * r1 + (2/5:ℝ) * r2 + (2/5:ℝ) * r3 + (2/5:ℝ) * r4 + (1/5:ℝ) * r5 + (2/5:ℝ) * r6 + (187/1350:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell26 (p : ScalarProfile)
+    (rl : (251/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (63/25:ℝ)*p.B)
+    (al : (5/8:ℝ)*p.B ≤ p.a) (au : p.a ≤ (63/100:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.D+(-1)*p.H ≤ 0*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.D+(-1)*p.K ≤ 0*p.B+p.L := by
+    have row := p.coreOdd 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : (-5/12:ℝ)*p.N+1*(2*p.B)+(9071/5400:ℝ)*p.a ≤ (301/150:ℝ)*p.B+p.L := by
+    linarith only [p.threeFull,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (251/100:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : (5/8:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b10 : 0*p.B ≤ p.D := by linarith only [p.nonD]
+  have certificate : (379404731/480000000000:ℝ)*p.B ≤ (59114329/25000000:ℝ)*p.L := by
+    linear_combination (11371443/25000000:ℝ) * r0 + (90971543/100000000:ℝ) * r1 + (11371443/25000000:ℝ) * r2 + (11371443/25000000:ℝ) * r3 + (9028457/100000000:ℝ) * r4 + (182630059/2400000000:ℝ) * b0 + (961/540000000000:ℝ) * b1 + (1/100000000:ℝ) * b10
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell27 (p : ScalarProfile)
+    (rl : (63/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (31/50:ℝ)*p.B ≤ p.a) (au : p.a ≤ (63/100:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*p.H+(-3601/21600:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.halfCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*(2*p.B)+(-1)*p.U+(-1)*p.V+(1/4:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.whole,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.V+(-3)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-1)*p.H ≤ 0*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*p.U+(-2)*p.H+(46/25:ℝ)*p.a+(-1/2:ℝ)*p.N ≤ 0*p.B+p.L := by
+    linarith only [p.threeEven,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (63/25:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b1 : p.a ≤ (63/100:ℝ)*p.B := by linarith only [au]
+  have certificate : (3422684819/1800000000000:ℝ)*p.B ≤ (82105367/25000000:ℝ)*p.L := by
+    linear_combination (21316101/50000000:ℝ) * r0 + (17894633/25000000:ℝ) * r1 + (7105367/50000000:ℝ) * r2 + (7105367/50000000:ℝ) * r3 + (42894633/50000000:ℝ) * r4 + (42894633/50000000:ℝ) * r5 + (7105367/50000000:ℝ) * r6 + (28683899/400000000:ℝ) * b0 + (11/54000000000:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell28 (p : ScalarProfile)
+    (rl : (62/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B)
+    (al : (63/100:ℝ)*p.B ≤ p.a) (au : p.a ≤ (16/25:ℝ)*p.B) : False := by
+  have r0 : 4*p.a+(-1)*p.N ≤ 0*p.B+p.L := by
+    linarith only [p.four,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.D+(-1)*p.H ≤ 0*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-1)*p.K ≤ 0*p.B+p.L := by
+    have row := p.coreOdd 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b1 : (63/100:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (3337/2160000:ℝ)*p.B ≤ (21/8:ℝ)*p.L := by
+    linear_combination (1/8:ℝ) * r0 + (1/2:ℝ) * r1 + 1 * r2 + (1/2:ℝ) * r3 + (1/2:ℝ) * r4 + (7199/21600:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell29 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (66/25:ℝ)*p.B)
+    (al : 0*p.B ≤ p.a) (au : p.a ≤ (17/200:ℝ)*p.B) : False := by
+  have r0 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-69/40:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-29/40:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.coreFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (64/25:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b8 : p.se ≤ (3601/21600:ℝ)*p.B := by linarith only [p.boundE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (263589686647/86400000000000:ℝ)*p.B ≤ (125522959/50000000:ℝ)*p.L := by
+    linear_combination (29591837/100000000:ℝ) * r0 + (25522959/50000000:ℝ) * r1 + (29591837/100000000:ℝ) * r2 + (70408163/100000000:ℝ) * r3 + (70408163/100000000:ℝ) * r4 + (1/8:ℝ) * b0 + (7/4000000000:ℝ) * b8 + (33/4000000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell30 (p : ScalarProfile)
+    (rl : (66/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : 0*p.B ≤ p.a) (au : p.a ≤ (17/200:ℝ)*p.B) : False := by
+  have r0 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-361/200:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-161/200:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.coreFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : (66/25:ℝ)*p.B ≤ p.N := by linarith only [rl]
+  have b8 : 0*p.B ≤ p.se := by linarith only [p.nonE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (176723111/750000000000:ℝ)*p.B ≤ (7989733/3125000:ℝ)*p.L := by
+    linear_combination (963841/3125000:ℝ) * r0 + (1739733/3125000:ℝ) * r1 + (963841/3125000:ℝ) * r2 + (2161159/3125000:ℝ) * r3 + (2161159/3125000:ℝ) * r4 + (1/8:ℝ) * b0 + (1/625000000:ℝ) * b8 + (1/625000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell31 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (17/200:ℝ)*p.B ≤ p.a) (au : p.a ≤ (17/160:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-20)*p.K+(-2/117:ℝ)*p.N+(40/117:ℝ)*p.a ≤ (-29/3900:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 20
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-20*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.H+(-17/160:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.V+(-1461/800:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-661/800:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.coreFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r8 : 1*p.D+(-5)*p.H+(-441/2000:ℝ)*p.N+(441/400:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 5
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-5*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (17/200:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : p.H ≤ (17/160:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have b8 : 0*p.B ≤ p.se := by linarith only [p.nonE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (3106223007131/1080000000000000:ℝ)*p.B ≤ (252694837/50000000:ℝ)*p.L := by
+    linear_combination (194943683/100000000:ℝ) * r0 + (5957831/25000000:ℝ) * r1 + (609199/6250000:ℝ) * r2 + (643029/2500000:ℝ) * r3 + (84724831/100000000:ℝ) * r4 + (704207/5000000:ℝ) * r5 + (19042169/25000000:ℝ) * r6 + (20234973/100000000:ℝ) * r7 + (55933703/100000000:ℝ) * r8 + (9691/23400000000000:ℝ) * b0 + (10397/7020000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (3/100000000:ℝ) * b6 + (53/20000000000:ℝ) * b8 + (27/4000000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell32 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (17/160:ℝ)*p.B ≤ p.a) (au : p.a ≤ (51/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-16)*p.K+(-1/50:ℝ)*p.N+(8/25:ℝ)*p.a ≤ (-13/1250:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 16
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-16*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.H+(-51/400:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.V+(-739/400:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-4)*p.H+(-441/2000:ℝ)*p.N+(441/500:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 4
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-4*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r8 : 1*p.D+(-5)*p.H+(-22197/142000:ℝ)*p.N+(22197/28400:ℝ)*p.a ≤ (-17069493/56800000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 5
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-5*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (17/160:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b3 : 0*p.B ≤ p.V := by linarith only [p.nonV]
+  have b5 : p.H ≤ (51/400:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (51/400:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have b8 : p.se ≤ (3601/21600:ℝ)*p.B := by linarith only [p.boundE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (16434975412511/4320000000000000:ℝ)*p.B ≤ (297127721/50000000:ℝ)*p.L := by
+    linear_combination (7631041/4000000:ℝ) * r0 + (12189049/50000000:ℝ) * r1 + (5961751/50000000:ℝ) * r2 + (23009867/100000000:ℝ) * r3 + (180469549/100000000:ℝ) * r4 + (12454597/100000000:ℝ) * r5 + (37810951/50000000:ℝ) * r6 + (1372787/20000000:ℝ) * r7 + (68757967/100000000:ℝ) * r8 + (1991/3550000000000:ℝ) * b0 + (104603/38340000000000:ℝ) * b1 + (1/100000000:ℝ) * b3 + (1/100000000:ℝ) * b5 + (7/100000000:ℝ) * b6 + (199/40000000000:ℝ) * b8 + (383/40000000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell33 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (51/400:ℝ)*p.B ≤ p.a) (au : p.a ≤ (119/800:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-13)*p.K+(-25/349:ℝ)*p.N+(325/349:ℝ)*p.a ≤ (-501/11168:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 13
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-13*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.H+(-119/800:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.V+(-299/160:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-4)*p.H+(-189/1000:ℝ)*p.N+(189/250:ℝ)*p.a ≤ (-74277/200000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 4
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-4*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (51/400:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : p.H ≤ (119/800:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (119/800:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have b8 : p.se ≤ (3601/21600:ℝ)*p.B := by linarith only [p.boundE]
+  have b9 : 0*p.B ≤ p.so := by linarith only [p.nonO]
+  have certificate : (19864592657561/4320000000000000:ℝ)*p.B ≤ (517810619/100000000:ℝ)*p.L := by
+    linear_combination (220328937/100000000:ℝ) * r0 + (5925759/25000000:ℝ) * r1 + (847419/5000000:ℝ) * r2 + (3155691/25000000:ℝ) * r3 + (42429459/50000000:ℝ) * r4 + (211083/3125000:ℝ) * r5 + (19074241/25000000:ℝ) * r6 + (19074241/25000000:ℝ) * r7 + (273458385601/8725000000000:ℝ) * b0 + (219637/69800000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (3/100000000:ℝ) * b6 + (21/40000000000:ℝ) * b8 + (3/500000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell34 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (119/800:ℝ)*p.B ≤ p.a) (au : p.a ≤ (17/100:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-11)*p.K+(-67/630:ℝ)*p.N+(737/630:ℝ)*p.a ≤ (-1541/21000:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 11
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-11*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.H+(-17/100:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.V+(-189/100:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-3)*p.H+(-441/2000:ℝ)*p.N+(1323/2000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r8 : 1*p.D+(-4)*p.H+(-9/80:ℝ)*p.N+(9/20:ℝ)*p.a ≤ (-423/2000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 4
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-4*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (119/800:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : p.H ≤ (17/100:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (17/100:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have b8 : p.se ≤ (3601/21600:ℝ)*p.B := by linarith only [p.boundE]
+  have b9 : 0*p.B ≤ p.so := by linarith only [p.nonO]
+  have certificate : (9304093535327/2160000000000000:ℝ)*p.B ≤ (30963207/6250000:ℝ)*p.L := by
+    linear_combination (84723121/50000000:ℝ) * r0 + (196001/781250:ℝ) * r1 + (3851051/25000000:ℝ) * r2 + (18302617/100000000:ℝ) * r3 + (107662453/100000000:ℝ) * r4 + (2420981/25000000:ℝ) * r5 + (585249/781250:ℝ) * r6 + (2817349/12500000:ℝ) * r7 + (1309327/2500000:ℝ) * r8 + (23/393750000000:ℝ) * b0 + (64777/18900000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/50000000:ℝ) * b6 + (1/10000000000:ℝ) * b8 + (1/156250000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell35 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (17/100:ℝ)*p.B ≤ p.a) (au : p.a ≤ (153/800:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-10)*p.K+(-4/149:ℝ)*p.N+(40/149:ℝ)*p.a ≤ (-259/14900:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 10
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-10*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.H+(-153/800:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.V+(-1529/800:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-3)*p.H+(-9261/44750:ℝ)*p.N+(27783/44750:ℝ)*p.a ≤ (-14715729/35800000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : p.a ≤ (153/800:ℝ)*p.B := by linarith only [au]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have b8 : p.se ≤ (3601/21600:ℝ)*p.B := by linarith only [p.boundE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (1473103175557941079/230437440000000000000:ℝ)*p.B ≤ (111274951/25000000:ℝ)*p.L := by
+    linear_combination (9735477/6250000:ℝ) * r0 + (2885087/12500000:ℝ) * r1 + (15576763/100000000:ℝ) * r2 + (14341891/100000000:ℝ) * r3 + (74990281/100000000:ℝ) * r4 + (7503933/100000000:ℝ) * r5 + (9614913/12500000:ℝ) * r6 + (9614913/12500000:ℝ) * r7 + (1598841690891/41673437500000:ℝ) * b0 + (4672489/3000487500000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/50000000:ℝ) * b6 + (193/80000000000:ℝ) * b8 + (757/80000000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
 end MixedColumns
 
 namespace MixedColumns
 
+theorem scalarCell36 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (153/800:ℝ)*p.B ≤ p.a) (au : p.a ≤ (17/80:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-8)*p.K+(-19/66:ℝ)*p.N+(76/33:ℝ)*p.a ≤ (-817/3300:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 8
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-8*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.V+(-9)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 9
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-9*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-3)*p.H+(-51597/358000:ℝ)*p.N+(154791/358000:ℝ)*p.a ≤ (-39678093/143200000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 3
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-3*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : p.a ≤ (17/80:ℝ)*p.B := by linarith only [au]
+  have b5 : p.H ≤ (17/80:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (27266995014714007/4253040000000000000:ℝ)*p.B ≤ (423467953/100000000:ℝ)*p.L := by
+    linear_combination (223467953/100000000:ℝ) * r0 + (12755341/50000000:ℝ) * r1 + (6128187/100000000:ℝ) * r2 + (3876499/20000000:ℝ) * r3 + (37244659/50000000:ℝ) * r4 + (37244659/50000000:ℝ) * r5 + (39153/196900000000000:ℝ) * b0 + (2997237846465499/10632600000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/50000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell37 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (17/80:ℝ)*p.B ≤ p.a) (au : p.a ≤ (51/200:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-8)*p.K+(-1/50:ℝ)*p.N+(4/25:ℝ)*p.a ≤ (-13/1250:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 8
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-8*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.H+(-51/200:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.V+(-79/40:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddFraction _ _ ru au,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-2)*p.H+(-441/2000:ℝ)*p.N+(441/1000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (17/80:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b3 : 0*p.B ≤ p.V := by linarith only [p.nonV]
+  have b5 : p.H ≤ (51/200:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (51/200:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have b8 : p.se ≤ (3601/21600:ℝ)*p.B := by linarith only [p.boundE]
+  have b9 : p.so ≤ (3601/10800:ℝ)*p.B := by linarith only [p.fractionCap,p.nonE]
+  have certificate : (31198856717/80000000000000:ℝ)*p.B ≤ (46470171/12500000:ℝ)*p.L := by
+    linear_combination (112343239/100000000:ℝ) * r0 + (20155819/100000000:ℝ) * r1 + (2808581/20000000:ℝ) * r2 + (6036503/50000000:ℝ) * r3 + (23672561/50000000:ℝ) * r4 + (1222583/20000000:ℝ) * r5 + (79844181/100000000:ℝ) * r6 + (79844181/100000000:ℝ) * r7 + (10773000021/200000000000:ℝ) * b0 + (7339/5400000000000:ℝ) * b1 + (1/100000000:ℝ) * b3 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6 + (11/10000000000:ℝ) * b8 + (9/800000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell38 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (51/200:ℝ)*p.B ≤ p.a) (au : p.a ≤ (119/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-6)*p.K+(-19/83:ℝ)*p.N+(114/83:ℝ)*p.a ≤ (-589/3320:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 6
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-6*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.V+(-7)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 7
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-7*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-2)*p.H+(-189/1000:ℝ)*p.N+(189/500:ℝ)*p.a ≤ (-74277/200000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (51/200:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (533650887769/270000000000000:ℝ)*p.B ≤ (176001831/50000000:ℝ)*p.L := by
+    linear_combination (76001831/50000000:ℝ) * r0 + (23998169/100000000:ℝ) * r1 + (15983521/100000000:ℝ) * r2 + (1001831/12500000:ℝ) * r3 + (76001831/100000000:ℝ) * r4 + (76001831/100000000:ℝ) * r5 + (458427621897/8300000000000:ℝ) * b0 + (400573/224100000000000:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell39 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (119/400:ℝ)*p.B ≤ p.a) (au : p.a ≤ (17/50:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-5)*p.K+(-93/298:ℝ)*p.N+(465/298:ℝ)*p.a ≤ (-3999/14900:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 5
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-5*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.V+(-6)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 6
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-6*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-2)*p.H+(-9/80:ℝ)*p.N+(9/40:ℝ)*p.a ≤ (-423/2000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (119/400:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : 0*p.B ≤ p.H := by linarith only [p.nonH]
+  have b6 : p.K ≤ (17/50:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have certificate : (130460816633/86400000000000:ℝ)*p.B ≤ (68974431/20000000:ℝ)*p.L := by
+    linear_combination (28974431/20000000:ℝ) * r0 + (27563923/100000000:ℝ) * r1 + (10255691/50000000:ℝ) * r2 + (7052541/100000000:ℝ) * r3 + (72436077/100000000:ℝ) * r4 + (72436077/100000000:ℝ) * r5 + (24439120297/1192000000000:ℝ) * b0 + (141659/32184000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell40 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (66/25:ℝ)*p.B)
+    (al : (17/50:ℝ)*p.B ≤ p.a) (au : p.a ≤ (51/100:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*p.H+(-3601/21600:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.halfCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.V+(-5)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 5
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-5*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-1)*p.H+(-441/2000:ℝ)*p.N+(441/2000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (66/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (17/50:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (88661569751/54000000000000:ℝ)*p.B ≤ (293938477/100000000:ℝ)*p.L := by
+    linear_combination (6061523/20000000:ℝ) * r0 + (31815431/50000000:ℝ) * r1 + (6061523/100000000:ℝ) * r2 + (6061523/100000000:ℝ) * r3 + (93938477/100000000:ℝ) * r4 + (93938477/100000000:ℝ) * r5 + (16426868357/200000000000:ℝ) * b0 + (803/1800000000000:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell41 (p : ScalarProfile)
+    (rl : (66/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (17/50:ℝ)*p.B ≤ p.a) (au : p.a ≤ (153/400:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-5)*p.K+(-4/117:ℝ)*p.N+(20/117:ℝ)*p.a ≤ (-97/3900:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 5
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-5*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.se+1*p.so ≤ (3601/10800:ℝ)*p.B+p.L := by
+    linarith only [p.fractionCap,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.H+(-153/400:ℝ)*p.se ≤ 0*p.B+p.L := by
+    linarith only [p.evenScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.K+(-153/400:ℝ)*p.so ≤ 0*p.B+p.L := by
+    linarith only [p.oddScale _ au,rl,ru,al,au,p.bpos,p.lpos]
+  have r6 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r7 : 1*p.D+(-1)*p.H+(-441/2000:ℝ)*p.N+(441/2000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r8 : 1*p.D+(-2)*p.H+(-147/2750:ℝ)*p.N+(147/1375:ℝ)*p.a ≤ (-441/4400:ℝ)*p.B+p.L := by
+    have row := p.coreEven 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : p.a ≤ (153/400:ℝ)*p.B := by linarith only [au]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have b8 : 0*p.B ≤ p.se := by linarith only [p.nonE]
+  have b9 : 0*p.B ≤ p.so := by linarith only [p.nonO]
+  have certificate : (9578348049659/9652500000000000:ℝ)*p.B ≤ (19578459/5000000:ℝ)*p.L := by
+    linear_combination (808827/1562500:ℝ) * r0 + (11044457/50000000:ℝ) * r1 + (11044457/50000000:ℝ) * r2 + (5611241/25000000:ℝ) * r3 + (14669911/25000000:ℝ) * r4 + (14669911/25000000:ℝ) * r5 + (38955543/50000000:ℝ) * r6 + (28361/62500:ℝ) * r7 + (16266743/50000000:ℝ) * r8 + (8557/16087500000000:ℝ) * b0 + (907/893750000000:ℝ) * b1 + (1/50000000:ℝ) * b6 + (17/10000000000:ℝ) * b8 + (17/10000000000:ℝ) * b9
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell42 (p : ScalarProfile)
+    (rl : (66/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (153/400:ℝ)*p.B ≤ p.a) (au : p.a ≤ (323/800:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-4)*p.K+(-1/2:ℝ)*p.N+2*p.a ≤ (-1/2:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 4
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-4*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.V+(-5)*p.K ≤ 0*p.B+p.L := by
+    have row := p.oddBlock 5
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-5*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-2)*p.H ≤ 0*p.B+p.L := by
+    have row := p.coreEven 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b1 : (153/400:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b6 : 0*p.B ≤ p.K := by linarith only [p.nonK]
+  have certificate : (374617714121/216000000000000:ℝ)*p.B ≤ (167857143/50000000:ℝ)*p.L := by
+    linear_combination (67857143/50000000:ℝ) * r0 + (32142857/100000000:ℝ) * r1 + (1/4:ℝ) * r2 + (7142857/100000000:ℝ) * r3 + (67857143/100000000:ℝ) * r4 + (67857143/100000000:ℝ) * r5 + (25646428057/540000000000:ℝ) * b1 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell43 (p : ScalarProfile)
+    (rl : (66/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (323/800:ℝ)*p.B ≤ p.a) (au : p.a ≤ (17/40:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-4)*p.K+(-7/22:ℝ)*p.N+(14/11:ℝ)*p.a ≤ (-329/1100:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 4
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-4*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-1)*p.H+(-441/2000:ℝ)*p.N+(441/2000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-2)*p.H ≤ 0*p.B+p.L := by
+    have row := p.coreEven 2
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-2*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (323/800:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b5 : p.H ≤ (17/40:ℝ)*p.B := by linarith only [p.cap,p.nonK,au,al,p.bpos]
+  have b6 : p.K ≤ (17/40:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have b10 : 0*p.B ≤ p.D := by linarith only [p.nonD]
+  have certificate : (14599498504033/4320000000000000:ℝ)*p.B ≤ (325793903/100000000:ℝ)*p.L := by
+    linear_combination (62896951/50000000:ℝ) * r0 + (7862119/25000000:ℝ) * r1 + (7862119/25000000:ℝ) * r2 + (17137881/25000000:ℝ) * r3 + (11309147/100000000:ℝ) * r4 + (28621189/50000000:ℝ) * r5 + (4097/2200000000000:ℝ) * b0 + (342174742009/59400000000000:ℝ) * b1 + (1/100000000:ℝ) * b5 + (1/50000000:ℝ) * b6 + (1/100000000:ℝ) * b10
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell44 (p : ScalarProfile)
+    (rl : (66/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (17/40:ℝ)*p.B ≤ p.a) (au : p.a ≤ (51/100:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.V+(1/8:ℝ)*p.N ≤ 2*p.B+p.L := by
+    linarith only [p.oddLower,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.V+(-4)*p.K+(-1/42:ℝ)*p.N+(2/21:ℝ)*p.a ≤ (-1/70:ℝ)*p.B+p.L := by
+    have row := p.oddBlock 4
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-p.B-4*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-1)*p.H+(-441/2000:ℝ)*p.N+(441/2000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r5 : 1*p.D+(-1)*p.K+(-441/2000:ℝ)*p.N+(441/2000:ℝ)*p.a ≤ (-441/1000:ℝ)*p.B+p.L := by
+    have row := p.coreOdd 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (17/40:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have b6 : p.K ≤ (51/100:ℝ)*p.B := by linarith only [p.cap,p.nonH,au,al,p.bpos]
+  have certificate : (56600556043/1080000000000000:ℝ)*p.B ≤ (32862577/12500000:ℝ)*p.L := by
+    linear_combination (7862577/12500000:ℝ) * r0 + (8600411/100000000:ℝ) * r1 + (8600411/100000000:ℝ) * r2 + (91399589/100000000:ℝ) * r3 + (7862577/12500000:ℝ) * r4 + (28498973/100000000:ℝ) * r5 + (330052004729/4200000000000:ℝ) * b0 + (667/12600000000000:ℝ) * b1 + (1/100000000:ℝ) * b6
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell45 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (66/25:ℝ)*p.B)
+    (al : (51/100:ℝ)*p.B ≤ p.a) (au : p.a ≤ (33/50:ℝ)*p.B) : False := by
+  have r0 : 4*p.a+(-1)*p.N ≤ 0*p.B+p.L := by
+    linarith only [p.four,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.D+(-1)*p.H+(-5733/46000:ℝ)*p.N+(5733/46000:ℝ)*p.a ≤ (-108927/460000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r4 : 1*p.D+(-1)*p.K+(-5733/46000:ℝ)*p.N+(5733/46000:ℝ)*p.a ≤ (-108927/460000:ℝ)*p.B+p.L := by
+    have row := p.coreOdd 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (66/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : p.a ≤ (33/50:ℝ)*p.B := by linarith only [au]
+  have certificate : (195377/124200000:ℝ)*p.B ≤ (250036957/100000000:ℝ)*p.L := by
+    linear_combination (36957/100000000:ℝ) * r0 + (1/2:ℝ) * r1 + 1 * r2 + (1/2:ℝ) * r3 + (1/2:ℝ) * r4 + (11/2300000000:ℝ) * b0 + (630380953/15525000000:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
+theorem scalarCell46 (p : ScalarProfile)
+    (rl : (66/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : (51/100:ℝ)*p.B ≤ p.a) (au : p.a ≤ (17/25:ℝ)*p.B) : False := by
+  have r0 : 1*p.H+1*p.K+(-3601/10800:ℝ)*p.a ≤ 0*p.B+p.L := by
+    linarith only [p.cap,rl,ru,al,au,p.bpos,p.lpos]
+  have r1 : 1*(2*p.B)+(-1)*p.D+(1/8:ℝ)*p.N ≤ (23851/10800:ℝ)*p.B+p.L := by
+    linarith only [p.shifted,rl,ru,al,au,p.bpos,p.lpos]
+  have r2 : 1*p.D+(-1)*p.H+(-9261/50000:ℝ)*p.N+(9261/50000:ℝ)*p.a ≤ (-453789/1250000:ℝ)*p.B+p.L := by
+    have row := p.coreEven 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have r3 : 1*p.D+(-1)*p.K+(-9261/50000:ℝ)*p.N+(9261/50000:ℝ)*p.a ≤ (-453789/1250000:ℝ)*p.B+p.L := by
+    have row := p.coreOdd 1
+    norm_num only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero] at row
+    by_cases sign : 0 ≤ p.N-2*p.B-1*p.a
+    · rw [max_eq_right sign] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+    · rw [max_eq_left (le_of_not_ge sign)] at row
+      linarith only [row,sign,rl,ru,al,au,p.bpos,p.lpos]
+  have b0 : p.N ≤ (68/25:ℝ)*p.B := by linarith only [ru]
+  have b1 : (51/100:ℝ)*p.B ≤ p.a := by linarith only [al]
+  have certificate : (2651/10800000:ℝ)*p.B ≤ (5/2:ℝ)*p.L := by
+    linear_combination (1/2:ℝ) * r0 + 1 * r1 + (1/2:ℝ) * r2 + (1/2:ℝ) * r3 + (3011/50000:ℝ) * b0 + (49969/2700000:ℝ) * b1
+  linarith only [certificate,p.budget,p.bpos]
+
 end MixedColumns
 
 namespace MixedColumns
+
+private theorem scalarSlab00 (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (121/50:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(121/200:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell07 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab01 (p : ScalarProfile)
+    (rl : (121/50:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (243/100:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(243/400:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(121/200:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell08 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell09 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab02 (p : ScalarProfile)
+    (rl : (243/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (61/25:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(61/100:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(121/200:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell08 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(243/400:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell10 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell11 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab03 (p : ScalarProfile)
+    (rl : (61/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (49/20:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(49/80:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(61/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell12 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell13 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab04 (p : ScalarProfile)
+    (rl : (49/20:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (123/50:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(123/200:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(61/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell12 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(49/80:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell14 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell15 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab05 (p : ScalarProfile)
+    (rl : (123/50:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (247/100:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(247/400:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(61/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell12 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(123/200:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell16 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell17 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab06 (p : ScalarProfile)
+    (rl : (247/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (62/25:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(31/50:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(61/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell12 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(123/200:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell16 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(247/400:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell18 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell19 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab07 (p : ScalarProfile)
+    (rl : (62/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (249/100:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(249/400:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(31/50:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell20 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell21 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab08 (p : ScalarProfile)
+    (rl : (249/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (5/2:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(5/8:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(31/50:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell20 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(249/400:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell22 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell23 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab09 (p : ScalarProfile)
+    (rl : (5/2:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (251/100:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(251/400:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(31/50:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell20 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(5/8:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell24 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell25 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab10 (p : ScalarProfile)
+    (rl : (251/100:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (63/25:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(63/100:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(31/50:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell20 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(5/8:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell24 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell26 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab11 (p : ScalarProfile)
+    (rl : (63/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (64/25:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(16/25:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(2/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell00 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(4/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell01 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(6/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell02 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(8/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell03 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(12/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell04 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(14/25:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell05 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(3/5:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell06 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(31/50:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell20 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(63/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell27 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell28 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab12 (p : ScalarProfile)
+    (rl : (64/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (66/25:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(33/50:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(17/200:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell29 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/160:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell31 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(51/400:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell32 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(119/800:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell33 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell34 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(153/800:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell35 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/80:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell36 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(51/200:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell37 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(119/400:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell38 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/50:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell39 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(51/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell40 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell45 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+private theorem scalarSlab13 (p : ScalarProfile)
+    (rl : (66/25:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B) (al : 0≤p.a) : False := by
+  have au : p.a≤(17/25:ℝ)*p.B := by linarith only [p.four,ru]
+  by_cases hh : p.a≤(17/200:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell30 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/160:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell31 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(51/400:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell32 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(119/800:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell33 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell34 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(153/800:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell35 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/80:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell36 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(51/200:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell37 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(119/400:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell38 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/50:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell39 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(153/400:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell41 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(323/800:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell42 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(17/40:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell43 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.a≤(51/100:ℝ)*p.B
+  · have au := hh
+    clear hh
+    apply scalarCell44 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+  have al := le_of_not_ge hh
+  clear hh
+  apply scalarCell46 p <;> linarith only [rl,ru,al,au,p.four,p.bpos]
+theorem scalar_profile_impossible (p : ScalarProfile)
+    (rl : (12/5:ℝ)*p.B ≤ p.N) (ru : p.N ≤ (68/25:ℝ)*p.B)
+    (al : 0 ≤ p.a) : False := by
+  by_cases hh : p.N≤(121/50:ℝ)*p.B
+  · exact scalarSlab00 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(243/100:ℝ)*p.B
+  · exact scalarSlab01 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(61/25:ℝ)*p.B
+  · exact scalarSlab02 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(49/20:ℝ)*p.B
+  · exact scalarSlab03 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(123/50:ℝ)*p.B
+  · exact scalarSlab04 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(247/100:ℝ)*p.B
+  · exact scalarSlab05 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(62/25:ℝ)*p.B
+  · exact scalarSlab06 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(249/100:ℝ)*p.B
+  · exact scalarSlab07 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(5/2:ℝ)*p.B
+  · exact scalarSlab08 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(251/100:ℝ)*p.B
+  · exact scalarSlab09 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(63/25:ℝ)*p.B
+  · exact scalarSlab10 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(64/25:ℝ)*p.B
+  · exact scalarSlab11 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  by_cases hh : p.N≤(66/25:ℝ)*p.B
+  · exact scalarSlab12 p rl hh al
+  have rl := le_of_not_ge hh
+  clear hh
+  exact scalarSlab13 p rl ru al
 
 end MixedColumns
 
 namespace MixedColumns
 
 open Finset
+
+theorem Frame.below_three {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hA : anchorCapacity A (2*m)) (hScaled : anchorCapacity (evenQuotient A) m)
+    (hB : anchorCapacity A b) (hbo : b%2=1) (hR : N<3*b)
+    (hC : 100000000000000000000+100000000000*(E+1) ≤ C) : 4*A.card≤N+C := by
+  have card := Finset.card_le_card f.band
+  rw [Nat.card_Icc] at card
+  by_cases large : 100000000*(100000000000+100*(E+1)) ≤ b
+  · by_cases low : 5*N≤12*b
+    · exact f.through_12_5 hA hB hbo low (by omega)
+    by_cases high : 67*b≤25*N
+    · have enough : 10000*(E+1) ≤ b := (show 10000*(E+1) ≤
+          100000000*(100000000000+100*(E+1)) by linarith only [Nat.zero_le E]).trans large
+      exact odd_period_exclusion f.band f.property f.retained f.loss f.odd_mem hbo f.first hB
+        f.induction_bound high (by linarith only [hR,Nat.zero_le b]) enough
+    by_contra! hn
+    obtain ⟨p,hN,hb,ha⟩ := f.scalar_profile hbo hA hScaled hB (by omega) (by omega) large hn
+    apply scalar_profile_impossible p
+    · rw [hN,hb]
+      have h : 12*(b:ℝ)≤5*N := by exact_mod_cast (show 12*b≤5*N by omega)
+      linarith
+    · rw [hN,hb]
+      have h : 25*(N:ℝ)≤68*b := by exact_mod_cast (show 25*N≤68*b by omega)
+      linarith
+    · rw [ha]
+      positivity
+  · omega
 
 theorem first_odd_mixed_low {A S : Finset ℕ} {N a b E C : ℕ}
     (hAN : A ⊆ Icc 1 N) (hPR : PR 3 A) (hSA : S ⊆ A) (hdel : A.card ≤ S.card+E)
@@ -35968,6 +38453,9 @@ open Finset
 def OddRule (T : Finset ℕ) : Prop :=
   ∀ c∈T, ∀ x∈T, ∀ y∈T, ∀ z∈T, c<x → c<y → c<z →
     ∀ q : ℕ, q=5 ∨ q=7 ∨ q=9 → x+y+z≠q*c
+
+theorem OddRule.mono {T V : Finset ℕ} (h : OddRule T) (hv : V⊆T) : OddRule V :=
+  fun c hc x hx y hy z hz => h c (hv hc) x (hv hx) y (hv hy) z (hv hz)
 
 theorem doubleOffsets_rule {A S : Finset ℕ} {b N : ℕ} (hSA : S⊆A) (hP : PR 3 A) :
     OddRule (doubleOffsets S b N) := by

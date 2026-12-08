@@ -12,7 +12,6 @@ theorem dite_eq_left {α : Sort*} {P : Prop} [Decidable P] {a : P → α} {b : �
 theorem dite_eq_right {α : Sort*} {P : Prop} [Decidable P] {a : P → α} {b : ¬P → α} (h : ¬P) :
     dite P a b = b h := dif_neg h
 
-/- Source: lean/Assembly.lean -/
 section
 
 open Finset
@@ -22,7 +21,6 @@ section Kneser
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 
-/-- The periods of a finite set. -/
 def stb (S : Finset G) : Finset G := univ.filter (fun g => ∀ x ∈ S, x + g ∈ S)
 
 theorem mem_stb {S : Finset G} {g : G} : g ∈ stb S ↔ ∀ x ∈ S, x + g ∈ S := by
@@ -64,7 +62,6 @@ theorem sub_mem_stb {S : Finset G} {a b : G} (ha : a ∈ stb S) (hb : b ∈ stb 
   rw [sub_eq_add_neg]
   exact add_mem_stb ha (neg_mem_stb hb)
 
-/-- One periodic piece of a sumset through a given point (Dyson transform argument). -/
 theorem kneser_piece (a0 b0 : G) :
     ∀ n : ℕ, ∀ A B : Finset G, B.card = n → a0 ∈ A → b0 ∈ B →
       ∃ C : Finset G, a0 + b0 ∈ C ∧ C ⊆ A + B ∧ A.card + B.card ≤ C.card + (stb C).card := by
@@ -135,7 +132,6 @@ theorem kneser_piece (a0 b0 : G) :
           rw [this, Finset.card_image_of_injective _ (add_left_injective (a - b0))]
         omega
 
-/-- Fibre counting for the sum of two sets whose difference sets meet only in `K`. -/
 theorem card_add_mul_card {X Y K : Finset G}
     (hXK : ∀ x ∈ X, ∀ k ∈ K, x + k ∈ X) (hYK : ∀ y ∈ Y, ∀ k ∈ K, y - k ∈ Y)
     (hdiff : ∀ x ∈ X, ∀ x' ∈ X, ∀ y ∈ Y, ∀ y' ∈ Y, x + y = x' + y' → x' - x ∈ K) :
@@ -169,7 +165,6 @@ theorem card_add_mul_card {X Y K : Finset G}
   have := congrArg Prod.fst hkk
   simpa using this
 
-/-- A set invariant under a subgroup-like set `K` has cardinality divisible by `|K|`. -/
 theorem card_dvd_of_periodic (K : Finset G) (h0 : (0 : G) ∈ K)
     (hadd : ∀ a ∈ K, ∀ b ∈ K, a + b ∈ K) (hneg : ∀ a ∈ K, -a ∈ K) :
     ∀ n : ℕ, ∀ S : Finset G, S.card = n → (∀ s ∈ S, ∀ k ∈ K, s + k ∈ S) →
@@ -206,7 +201,6 @@ theorem card_dvd_of_periodic (K : Finset G) (h0 : (0 : G) ∈ K)
       rw [← hsum, hcardT]
       exact Dvd.dvd.add hdvd (dvd_refl _)
 
-/-- The filtered translate sets used in the union lemma are invariant under the common periods. -/
 theorem filter_periodic (C1 C2 : Finset G) (d : G) :
     ∀ g ∈ (stb C2).filter (fun g => d + g ∈ C1), ∀ k ∈ stb C1 ∩ stb C2,
       g + k ∈ (stb C2).filter (fun g => d + g ∈ C1) := by
@@ -228,7 +222,6 @@ theorem inter_stb_add (C1 C2 : Finset G) :
   rw [Finset.mem_inter] at ha hb ⊢
   exact ⟨add_mem_stb ha.1 hb.1, add_mem_stb ha.2 hb.2⟩
 
-/-- Counting lemma behind the union lemma. -/
 theorem union_count (C1 C2 : Finset G) (d : G) :
     ((stb C2).filter (fun g => d + g ∈ C1)).card *
       ((stb C1).card - ((stb C1).filter (fun h => d + h ∈ C2)).card)
@@ -377,7 +370,6 @@ theorem stb_inter_subset_union (C1 C2 : Finset G) : stb C1 ∩ stb C2 ⊆ stb (C
   · exact Finset.mem_union_left _ (mem_stb.mp hg.1 x h)
   · exact Finset.mem_union_right _ (mem_stb.mp hg.2 x h)
 
-/-- Facts about the filtered sets at a point of `C1 \ C2`. -/
 theorem union_bounds (C1 C2 : Finset G) (d : G) (hd1 : d ∈ C1) (hd2 : d ∉ C2) :
     (stb C1 ∩ stb C2).card ≤ ((stb C2).filter (fun g => d + g ∈ C1)).card ∧
     ((stb C2).filter (fun g => d + g ∈ C1)).card ≤ (stb C2).card ∧
@@ -403,7 +395,6 @@ theorem union_bounds (C1 C2 : Finset G) (d : G) (hd1 : d ∈ C1) (hd2 : d ∉ C2
       rw [this]
       exact sub_mem_of_mem_stb hk.2 hh.2
 
-/-- Kneser's union lemma. -/
 theorem union_lemma (C1 C2 : Finset G) (m : ℕ) (h1 : m ≤ C1.card + (stb C1).card)
     (h2 : m ≤ C2.card + (stb C2).card) :
     m ≤ (C1 ∪ C2).card + (stb (C1 ∪ C2)).card := by
@@ -426,7 +417,6 @@ theorem union_lemma (C1 C2 : Finset G) (m : ℕ) (h1 : m ≤ C1.card + (stb C1).
   have hcomm : stb C2 ∩ stb C1 = stb C1 ∩ stb C2 := Finset.inter_comm _ _
   have hdiv := card_dvd_of_periodic (stb C1 ∩ stb C2) h0K (inter_stb_add C1 C2)
     (inter_stb_neg C1 C2)
-  -- counts at d
   have hcD := union_count C1 C2 d
   have hcE := union_count C2 C1 d
   have hcE' := union_count C2 C1 e
@@ -454,7 +444,6 @@ theorem union_lemma (C1 C2 : Finset G) (m : ℕ) (h1 : m ≤ C1.card + (stb C1).
   · omega
   · omega
 
-/-- Kneser's theorem in the form `|A| + |B| ≤ |A + B| + |stab (A + B)|`. -/
 theorem kneser_card (A B : Finset G) (hA : A.Nonempty) (hB : B.Nonempty) :
     A.card + B.card ≤ (A + B).card + (stb (A + B)).card := by
   have key : ∀ c ∈ A + B, ∃ C : Finset G, c ∈ C ∧ C ⊆ A + B ∧
@@ -489,7 +478,6 @@ theorem kneser_card (A B : Finset G) (hA : A.Nonempty) (hB : B.Nonempty) :
   have := hind (A + B) (Finset.Subset.refl _) hne
   rwa [hU] at this
 
-/-- `r`-fold sumset. -/
 def rsum (T : Finset G) : ℕ → Finset G
   | 0 => {0}
   | (n + 1) => rsum T n + T
@@ -564,7 +552,6 @@ theorem stb_add_stb (S : Finset G) : stb S + stb S = stb S := by
     rw [this]
     exact Finset.add_mem_add hx (zero_mem_stb S)
 
-/-- `r`-fold Kneser, unsaturated form. -/
 theorem kneser_rfold (T : Finset G) (hT : T.Nonempty) (r : ℕ) :
     ∀ j, 1 ≤ j → j ≤ r →
       j * T.card ≤ (rsum T j).card + (j - 1) * (stb (rsum T r)).card := by
@@ -605,8 +592,6 @@ theorem rsum_add_stb (X K : Finset G) (hK : K + K = K) :
       rw [add_add_add_comm]
     rw [this, hK]
 
-/-- `r`-fold Kneser, saturated form: with `H = stab (rX)`,
-`r |X + H| ≤ |rX| + (r - 1) |H|`. -/
 theorem kneser_rfold_sat (X : Finset G) (hX : X.Nonempty) (r : ℕ) (hr : 1 ≤ r) :
     r * (X + stb (rsum X r)).card
       ≤ (rsum X r).card + (r - 1) * (stb (rsum X r)).card := by
@@ -617,7 +602,6 @@ theorem kneser_rfold_sat (X : Finset G) (hX : X.Nonempty) (r : ℕ) (hr : 1 ≤ 
   rw [h2] at h1
   exact h1
 
-/-- Fibre counting for an additive map: `|X + ker φ| = |ker φ| * |φ X|`. -/
 theorem card_add_ker {G' : Type*} [AddCommGroup G'] [DecidableEq G'] (φ : G → G')
     (hadd : ∀ x y, φ (x + y) = φ x + φ y) (X : Finset G) :
     (X + univ.filter (fun z => φ z = 0)).card
@@ -663,9 +647,6 @@ theorem kneser_full (A B : Finset G) (hA : A.Nonempty) (hB : B.Nonempty) :
 
 end Kneser
 
-/-- Kneser's theorem for `ZMod s`, in the form used for residue counts: if `0` is not an
-`r`-fold sum of elements of `X`, then for some divisor `e ≥ 2` of `s` the image of `X` modulo `e`
-has at most `(e + r - 2) / r` elements. -/
 theorem kneser_zmod (s : ℕ) [NeZero s] (X : Finset (ZMod s)) (hX : X.Nonempty) (r : ℕ)
     (hr : 1 ≤ r) (h0 : (0 : ZMod s) ∉ rsum X r) :
     ∃ (e : ℕ) (he : e ∣ s), 2 ≤ e ∧
@@ -710,7 +691,6 @@ theorem kneser_zmod (s : ℕ) [NeZero s] (X : Finset (ZMod s)) (hX : X.Nonempty)
     rw [ZMod.natCast_self]
     exact zero_mem_stb _
   have hne : NeZero e := ⟨Nat.pos_iff_ne_zero.mp hepos⟩
-  -- the kernel of the reduction map is the stabiliser
   have hker : univ.filter (fun z : ZMod s => (ZMod.castHom hedvd (ZMod e)) z = 0)
       = stb (rsum X r) := by
     ext z
@@ -743,7 +723,6 @@ theorem kneser_zmod (s : ℕ) [NeZero s] (X : Finset (ZMod s)) (hX : X.Nonempty)
     obtain ⟨y, hy⟩ := ZMod.castHom_surjective hedvd t
     exact Finset.mem_image.mpr ⟨y, Finset.mem_univ y, hy⟩
   rw [huniv, himg, Finset.card_univ, Finset.card_univ, ZMod.card, ZMod.card] at hcardU
-  -- the sumset avoids the stabiliser
   have hdisj : Disjoint (rsum X r) (stb (rsum X r)) := by
     rw [Finset.disjoint_left]
     intro z hz hzH
@@ -785,18 +764,23 @@ open scoped Pointwise
 
 namespace Erdos13Additive
 
-/- ## Elementary hole counts -/
-
-/-- Holes of `S` in the natural interval `[0,M]`. -/
 def holes (S : Finset ℕ) (M : ℕ) : Finset ℕ := Icc 0 M \ S
+
+lemma mem_holes {S : Finset ℕ} {M x : ℕ} :
+    x ∈ holes S M ↔ x ≤ M ∧ x ∉ S := by
+  simp [holes]
 
 lemma card_holes {S : Finset ℕ} {M : ℕ} (hS : S ⊆ Icc 0 M) :
     (holes S M).card = M + 1 - S.card := by
   rw [holes, card_sdiff_of_subset hS]
   simp
 
-/-- Holes restricted to a closed subinterval. -/
 def holesIcc (S : Finset ℕ) (a b : ℕ) : Finset ℕ := Icc a b \ S
+
+lemma mem_holesIcc {S : Finset ℕ} {a b x : ℕ} :
+    x ∈ holesIcc S a b ↔ a ≤ x ∧ x ≤ b ∧ x ∉ S := by
+  simp only [holesIcc, mem_sdiff, mem_Icc]
+  aesop
 
 lemma holesIcc_subset_holes {S : Finset ℕ} {M a b : ℕ}
     (_ha : a ≤ b) (hb : b ≤ M) : holesIcc S a b ⊆ holes S M := by
@@ -813,9 +797,6 @@ lemma card_holesIcc_le_length {S : Finset ℕ} {a b : ℕ} :
     (holesIcc S a b).card ≤ b + 1 - a := by
   exact (card_le_card sdiff_subset).trans_eq (by simp)
 
-/-- Two interval hole counts are bounded by the total hole count plus the
-hole count in the overlap.  This is the inclusion--exclusion estimate used
-in the stable-hole argument. -/
 lemma card_holesIcc_add_le_total_add_overlap {S : Finset ℕ} {M a b c d : ℕ}
     (hab : a ≤ b) (hcd : c ≤ d) (hbM : b ≤ M) (hdM : d ≤ M) :
     (holesIcc S a b).card + (holesIcc S c d).card ≤
@@ -837,17 +818,12 @@ lemma card_holesIcc_add_le_total_add_overlap {S : Finset ℕ} {M a b c d : ℕ}
     simpa [X, Y] using card_union_add_card_inter X Y
   omega
 
-/- ## The normalized long-interval theorem -/
-
-/-- The holes of a normalized sumset in its full ambient interval. -/
 def sumHoles (A B : Finset ℕ) (M N : ℕ) : Finset ℕ :=
   Icc 0 (M + N) \ (A + B)
 
-/-- Left-stable holes of `B`. -/
 def leftStable (A B : Finset ℕ) (N : ℕ) : Finset ℕ :=
   (holes B N).filter fun x ↦ x ∉ A + B
 
-/-- Right-stable holes of `B`, where `M` is the maximum of `A`. -/
 def rightStable (A B : Finset ℕ) (M N : ℕ) : Finset ℕ :=
   (holes B N).filter fun x ↦ x + M ∉ A + B
 
@@ -856,6 +832,28 @@ def stableHoles (A B : Finset ℕ) (M N : ℕ) : Finset ℕ :=
 
 def unstableHoles (A B : Finset ℕ) (M N : ℕ) : Finset ℕ :=
   holes B N \ stableHoles A B M N
+
+lemma mem_leftStable {A B : Finset ℕ} {N x : ℕ} :
+    x ∈ leftStable A B N ↔ x ≤ N ∧ x ∉ B ∧ x ∉ A + B := by
+  simp only [leftStable, mem_filter, mem_holes]
+  aesop
+
+lemma mem_rightStable {A B : Finset ℕ} {M N x : ℕ} :
+    x ∈ rightStable A B M N ↔
+      x ≤ N ∧ x ∉ B ∧ x + M ∉ A + B := by
+  simp only [rightStable, mem_filter, mem_holes]
+  aesop
+
+lemma mem_stableHoles {A B : Finset ℕ} {M N x : ℕ} :
+    x ∈ stableHoles A B M N ↔
+      x ∈ leftStable A B N ∨ x ∈ rightStable A B M N := by
+  simp [stableHoles]
+
+lemma mem_unstableHoles {A B : Finset ℕ} {M N x : ℕ} :
+    x ∈ unstableHoles A B M N ↔
+      x ≤ N ∧ x ∉ B ∧ x ∉ stableHoles A B M N := by
+  simp only [unstableHoles, mem_sdiff, mem_holes]
+  aesop
 
 lemma prefix_hole_count {A B : Finset ℕ} {M N x : ℕ}
     (_hA : A ⊆ Icc 0 M) (_hB : B ⊆ Icc 0 N) (_hxN : x ≤ N)
@@ -899,8 +897,6 @@ lemma prefix_hole_count {A B : Finset ℕ} {M N x : ℕ}
   change (X ∪ Y).card ≤ X.card + (holesIcc B 0 x).card at hunionCard
   omega
 
-/-- The reflected version of `prefix_hole_count` for a missing sum at the
-right end of the ambient sum interval. -/
 lemma suffix_hole_count {A B : Finset ℕ} {M N z : ℕ}
     (hMN : N ≤ M) (hzM : M ≤ z) (hzMN : z ≤ M + N)
     (hz : z ∉ A + B) :
@@ -949,8 +945,6 @@ lemma suffix_hole_count {A B : Finset ℕ} {M N z : ℕ}
   change (X ∪ Y).card ≤ X.card + (holesIcc B (z - M) N).card at hunionCard
   omega
 
-/-- Proposition 4.1 of Bardaji--Grynkiewicz: if the larger-diameter set
-has at most `|B|-1` holes, the whole middle interval is in the sumset. -/
 lemma middle_interval_subset_sum {A B : Finset ℕ} {M N : ℕ}
     (hMN : N ≤ M) (_hA : A ⊆ Icc 0 M) (hB : B ⊆ Icc 0 N)
     (hhole : (holes A M).card + 1 ≤ B.card) :
@@ -1006,8 +1000,6 @@ lemma middle_interval_subset_sum {A B : Finset ℕ} {M N : ℕ}
   have hBhAdd : (holes B N).card + B.card = N + 1 := by omega
   omega
 
-/-- A hole of `B` cannot be both left- and right-stable under the strict
-hole hypothesis. -/
 lemma disjoint_left_right {A B : Finset ℕ} {M N : ℕ}
     (hMN : N ≤ M) (hA : A ⊆ Icc 0 M) (hB : B ⊆ Icc 0 N)
     (hhole : (holes A M).card + 2 ≤ B.card) :
@@ -1055,6 +1047,10 @@ lemma disjoint_left_right {A B : Finset ℕ} {M N : ℕ}
   have hsplit : (x + 1) + (N - x + 1) = N + 2 := by omega
   omega
 
+lemma mem_sumHoles {A B : Finset ℕ} {M N z : ℕ} :
+    z ∈ sumHoles A B M N ↔ z ≤ M + N ∧ z ∉ A + B := by
+  simp [sumHoles]
+
 def stableProjection (M N z : ℕ) : ℕ :=
   if z < N then z else z - M
 
@@ -1074,7 +1070,6 @@ lemma card_sumHoles {A B : Finset ℕ} {M N : ℕ}
   rw [sumHoles, card_sdiff_of_subset (add_subset_ambient hA hB)]
   simp
 
-/-- The missing sums project bijectively to the stable holes of `B`. -/
 lemma image_stableProjection_sumHoles {A B : Finset ℕ} {M N : ℕ}
     (hMN : N ≤ M) (hA : A ⊆ Icc 0 M) (hB : B ⊆ Icc 0 N)
     (hA0 : 0 ∈ A) (hAM : M ∈ A)
@@ -1214,8 +1209,6 @@ lemma card_stable_add_unstable (A B : Finset ℕ) (M N : ℕ) :
   rw [add_comm]
   simpa [unstableHoles] using card_sdiff_add_card_eq_card hsub
 
-/-- In an inverted pair of disjoint finite ordered sets one can choose a
-pair with no member of either set strictly between the two endpoints. -/
 lemma exists_adjacent_inversion {L R : Finset ℕ}
     (hinv : ∃ x ∈ L, ∃ y ∈ R, y < x) :
     ∃ x ∈ L, ∃ y ∈ R, y < x ∧
@@ -1236,9 +1229,6 @@ lemma exists_adjacent_inversion {L R : Finset ℕ}
     dsimp [d] at hxy hmin
     omega
 
-/-- Under the strict small-sumset slack, every left-stable hole precedes
-every right-stable hole.  This is Proposition 4.5 of the cited paper; the
-strict slack used by Bedert avoids its boundary equality case. -/
 lemma leftStable_lt_rightStable {A B : Finset ℕ} {M N r : ℕ}
     (hMN : N ≤ M) (hA : A ⊆ Icc 0 M) (hB : B ⊆ Icc 0 N)
     (hA0 : 0 ∈ A) (hAM : M ∈ A)
@@ -1333,8 +1323,6 @@ lemma leftStable_lt_rightStable {A B : Finset ℕ} {M N r : ℕ}
       omega
     omega
 
-/-- Once cuts have been chosen after all left-stable holes and before all
-right-stable holes, the interval between them contains no sumset holes. -/
 lemma interval_between_stable_cuts {A B : Finset ℕ} {M N lo c : ℕ}
     (hMN : N ≤ M) (hA : A ⊆ Icc 0 M) (hB : B ⊆ Icc 0 N)
     (hA0 : 0 ∈ A) (hAM : M ∈ A)
@@ -1375,8 +1363,6 @@ lemma interval_between_stable_cuts {A B : Finset ℕ} {M N lo c : ℕ}
     have heq : M + (z - M) = z := by omega
     omega
 
-/-- The strict form of Theorem 1.1 of Bardaji--Grynkiewicz used below.
-The sets are normalized to have minima zero and maxima `M,N`. -/
 theorem normalized_long_interval {A B : Finset ℕ} {M N r : ℕ}
     (hMN : N ≤ M) (hA : A ⊆ Icc 0 M) (hB : B ⊆ Icc 0 N)
     (hA0 : 0 ∈ A) (hAM : M ∈ A) (_hB0 : 0 ∈ B) (_hBN : N ∈ B)
@@ -1505,20 +1491,25 @@ theorem normalized_long_interval {A B : Finset ℕ} {M N r : ℕ}
       have hz' := mem_Icc.mp hz
       exact mem_Icc.mpr ⟨by omega, by omega⟩
 
-/- ## Residue representatives for Ruzsa's diameter estimate -/
-
 def modImage (S : Finset ℕ) (v : ℕ) : Finset (ZMod v) :=
   S.image fun x : ℕ ↦ (x : ZMod v)
 
 def modFiber (S : Finset ℕ) (v : ℕ) (c : ZMod v) : Finset ℕ :=
   S.filter fun x ↦ (x : ZMod v) = c
 
+lemma mem_modImage {S : Finset ℕ} {v : ℕ} {c : ZMod v} :
+    c ∈ modImage S v ↔ ∃ x ∈ S, (x : ZMod v) = c := by
+  simp [modImage]
+
+lemma mem_modFiber {S : Finset ℕ} {v x : ℕ} {c : ZMod v} :
+    x ∈ modFiber S v c ↔ x ∈ S ∧ (x : ZMod v) = c := by
+  simp [modFiber]
+
 lemma modFiber_nonempty {S : Finset ℕ} {v : ℕ} {c : ZMod v}
     (hc : c ∈ modImage S v) : (modFiber S v c).Nonempty := by
   obtain ⟨x, hx, hxc⟩ := mem_modImage.mp hc
   exact ⟨x, mem_modFiber.mpr ⟨hx, hxc⟩⟩
 
-/-- The least integer of `S` in a residue represented by `S`. -/
 noncomputable def residueRep (S : Finset ℕ) (v : ℕ)
     (c : ↑(modImage S v)) : ℕ :=
   (modFiber S v c.1).min' (modFiber_nonempty c.2)
@@ -1578,8 +1569,6 @@ lemma modImage_add (A B : Finset ℕ) (v : ℕ) :
     push_cast
     rw [hxa, hyb]
 
-/-- The `v`-shifted copy of `A` used for the extra lift in every residue
-represented by `A`. -/
 def shiftedBy (A : Finset ℕ) (v : ℕ) : Finset ℕ := A.image fun a ↦ a + v
 
 lemma card_shiftedBy (A : Finset ℕ) (v : ℕ) : (shiftedBy A v).card = A.card := by
@@ -1620,9 +1609,6 @@ lemma residueReps_disjoint_shiftedBy {A B : Finset ℕ} {u v : ℕ}
   dsimp [ca] at hrep hle
   omega
 
-/-- Ruzsa's basic lift count, equation (4.3): there is one sum for each
-sum residue and one further sum for each member of the smaller-diameter
-summand. -/
 lemma card_modImage_add_add_card_le {A B : Finset ℕ} {u v : ℕ}
     (hA : A ⊆ Icc 0 u) (huv : u ≤ v) (hv : 0 < v) (hA0 : 0 ∈ A)
     (hB0 : 0 ∈ B) (hvB : v ∈ B) :
@@ -1724,15 +1710,10 @@ lemma stabilizer_eq_top_of_gcd_one {S : Finset ℕ} {v : ℕ}
   rw [← hz]
   simpa [smul_eq_mul] using K.zsmul_mem hone z
 
-/- ## The refined lift across a missing stabilizer coset -/
-
-/-- The least integer representative of a residue of `S` which is outside
-the prescribed residue set `D`. -/
 noncomputable def residueRepOutside (S : Finset ℕ) (v : ℕ)
     (D : Finset (ZMod v)) (c : ↑(modImage S v \ D)) : ℕ :=
   residueRep S v ⟨c.1, (mem_sdiff.mp c.2).1⟩
 
-/-- One least representative for every residue of `S` outside `D`. -/
 noncomputable def residueRepsOutside (S : Finset ℕ) (v : ℕ)
     (D : Finset (ZMod v)) : Finset ℕ :=
   (modImage S v \ D).attach.image (residueRepOutside S v D)
@@ -1774,10 +1755,14 @@ lemma cast_not_mem_of_mem_residueRepsOutside {S : Finset ℕ} {v : ℕ}
   rw [residueRepOutside_cast]
   exact (mem_sdiff.mp c.2).2
 
-/-- Sums in a chosen residue set. -/
 def sumsOverResidues (A B : Finset ℕ) (v : ℕ)
     (D : Finset (ZMod v)) : Finset ℕ :=
   (A + B).filter fun z ↦ (z : ZMod v) ∈ D
+
+lemma mem_sumsOverResidues {A B : Finset ℕ} {v : ℕ}
+    {D : Finset (ZMod v)} {z : ℕ} :
+    z ∈ sumsOverResidues A B v D ↔ z ∈ A + B ∧ (z : ZMod v) ∈ D := by
+  simp [sumsOverResidues]
 
 lemma card_modImage_add_add_card_add_fiber_le {A B : Finset ℕ} {u v : ℕ}
     (D : Finset (ZMod v))
@@ -1832,10 +1817,14 @@ lemma card_modImage_add_add_card_add_fiber_le {A B : Finset ℕ} {u v : ℕ}
     (A + B).card + D.card
   omega
 
-/-- The integers of `S` whose residues belong to `D`. -/
 def residueFiberSet (S : Finset ℕ) (v : ℕ)
     (D : Finset (ZMod v)) : Finset ℕ :=
   S.filter fun z ↦ (z : ZMod v) ∈ D
+
+lemma mem_residueFiberSet {S : Finset ℕ} {v : ℕ}
+    {D : Finset (ZMod v)} {z : ℕ} :
+    z ∈ residueFiberSet S v D ↔ z ∈ S ∧ (z : ZMod v) ∈ D := by
+  simp [residueFiberSet]
 
 lemma modImage_residueFiberSet (S : Finset ℕ) (v : ℕ)
     (D : Finset (ZMod v)) :
@@ -1856,9 +1845,6 @@ lemma card_modImage_le (S : Finset ℕ) (v : ℕ) :
     (modImage S v).card ≤ S.card := by
   exact card_image_le
 
-/-- Saturating a residue set by `H` fills the coset through any occupied
-residue.  The only overcount in adjoining that coset is paid for by the
-corresponding integer fiber. -/
 lemma card_modImage_add_card_le_saturation_add_fiber
     {S : Finset ℕ} {v : ℕ} {H : Finset (ZMod v)} {a : ZMod v}
     (h0 : (0 : ZMod v) ∈ H) (ha : a ∈ modImage S v) :
@@ -1940,10 +1926,6 @@ lemma residueFiberSet_add_subset_sumsOverResidues
     rw [← ha, ← hb, ← hc]
     abel
 
-/- ## Ruzsa's diameter estimate -/
-
-/-- Ruzsa's modular diameter estimate in the normalized situation.  The
-set of all elements of the two summands has integer gcd one. -/
 theorem ruzsa_normalized_diameter_bound
     {A B : Finset ℕ} {u v : ℕ}
     (hA : A ⊆ Icc 0 u) (hB : B ⊆ Icc 0 v) (huv : u ≤ v)
@@ -2156,9 +2138,6 @@ theorem ruzsa_normalized_diameter_bound
       have hm := min_le_left A.card B.card
       omega
 
-/-- The normalized strict Bardaji--Grynkiewicz alternative.  Failure of
-three-summand growth forces an interval of the full Cauchy--Davenport
-length in the sumset. -/
 theorem normalized_growth_or_long_interval
     {A B : Finset ℕ} {u v : ℕ}
     (hA : A ⊆ Icc 0 u) (hB : B ⊆ Icc 0 v) (huv : u ≤ v)
@@ -2197,8 +2176,6 @@ theorem normalized_growth_or_long_interval
     refine ⟨lo, ?_⟩
     simpa only [add_comm (a := B.card) A.card, add_comm (a := B) A] using hlo
 
-/- ## Translation and division by the common gcd -/
-
 lemma nat_int_finset_gcd (S : Finset ℕ) :
     S.gcd (fun n ↦ (n : ℤ)) =
       (((S.gcd (fun n : ℕ ↦ n) : ℕ) : ℤ)) := by
@@ -2209,9 +2186,12 @@ lemma nat_int_finset_gcd (S : Finset ℕ) :
     rw [← Int.coe_gcd]
     rfl
 
-/-- Translate a natural finset down by `m` and divide by `d`. -/
 def normalizeNat (S : Finset ℕ) (m d : ℕ) : Finset ℕ :=
   S.image fun x ↦ (x - m) / d
+
+lemma mem_normalizeNat {S : Finset ℕ} {m d q : ℕ} :
+    q ∈ normalizeNat S m d ↔ ∃ x ∈ S, (x - m) / d = q := by
+  simp [normalizeNat]
 
 lemma normalizeNat_spec {S : Finset ℕ} {m d : ℕ}
     (hd : 0 < d) (hmin : ∀ x ∈ S, m ≤ x) (hdiv : ∀ x ∈ S, d ∣ x - m)
@@ -2261,8 +2241,6 @@ lemma top_mem_normalizeNat {S : Finset ℕ} {m d M : ℕ} (hM : M ∈ S) :
   apply mem_normalizeNat.mpr
   exact ⟨M, hM, rfl⟩
 
-/-- Reconstructing the original sumset from the translated, divided
-summands. -/
 lemma sumset_eq_image_normalized {S T : Finset ℕ} {s t d : ℕ}
     (hd : 0 < d) (hSmin : ∀ x ∈ S, s ≤ x) (hTmin : ∀ x ∈ T, t ≤ x)
     (hSdiv : ∀ x ∈ S, d ∣ x - s) (hTdiv : ∀ x ∈ T, d ∣ x - t) :
@@ -2309,16 +2287,16 @@ lemma card_sumset_eq_card_normalized {S T : Finset ℕ} {s t d : ℕ}
   have hmul : d * x = d * y := Nat.add_left_cancel hxy
   exact Nat.eq_of_mul_eq_mul_left hd hmul
 
-/-- The local arithmetic progression notation used by the final additive
-alternative. -/
 def natAP (a d len : ℕ) : Finset ℕ :=
   (range len).image fun j ↦ a + d * j
+
+lemma mem_natAP {a d len x : ℕ} :
+    x ∈ natAP a d len ↔ ∃ j < len, a + d * j = x := by
+  simp [natAP]
 
 def InOneResidue (U : Finset ℕ) (d : ℕ) : Prop :=
   ∃ r : ZMod d, ∀ x ∈ U, (x : ZMod d) = r
 
-/-- The strict additive alternative before symmetrizing the two summands,
-assuming the first has no larger diameter than the second. -/
 theorem growth_or_long_AP_of_diameter_le {S T : Finset ℕ}
     (hS : S.Nonempty) (hT : T.Nonempty)
     (hdiam : S.max' hS - S.min' hS ≤ T.max' hT - T.min' hT) :
@@ -2485,8 +2463,6 @@ theorem growth_or_long_AP_of_diameter_le {S T : Finset ℕ}
         push_cast
         simp
 
-/-- Strict Bardaji--Grynkiewicz alternative for arbitrary nonempty natural
-finsets. -/
 theorem growth_or_long_AP {S T : Finset ℕ} (hS : S.Nonempty) (hT : T.Nonempty) :
     S.card + T.card + min S.card T.card ≤ (S + T).card + 3 ∨
       ∃ a d : ℕ, 0 < d ∧
@@ -2503,8 +2479,6 @@ open scoped Pointwise
 
 namespace E13R2
 
-/-- A finite set has property P if none of its elements divides a sum of two
-strictly larger elements of the set. -/
 def IsForbiddenTripleFree (A : Finset ℕ) : Prop :=
   ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a < min b c → ¬a ∣ b + c
 
@@ -2565,15 +2539,9 @@ end IsForbiddenTripleFree
 
 namespace Bedert
 
-/- We use integer inequalities throughout.  Thus, for example,
-`ratSection A N 2 3 1 1` is `A ∩ (2N/3,N]`; no rounding convention is hidden
-in the notation. -/
-
-/-- The part of `A` cut out by `p * N < q * x` and `s * x ≤ r * N`. -/
 def ratSection (A : Finset ℕ) (N p q r s : ℕ) : Finset ℕ :=
   A.filter fun x ↦ p * N < q * x ∧ s * x ≤ r * N
 
-/-- The elements of a finset in one residue class. -/
 def residue (A : Finset ℕ) (r q : ℕ) : Finset ℕ :=
   A.filter fun x ↦ x % q = r % q
 
@@ -2600,15 +2568,10 @@ lemma div_injOn_residue {S : Finset ℕ} {r q : ℕ} (_hq : 0 < q)
     _ = q * (y / q) + y % q := by rw [hxy, hmod]
     _ = y := Nat.div_add_mod y q
 
-/-- A fixed residue class has at most the obvious number of elements in an
-integer interval.  This deliberately uses a slightly loose lower endpoint;
-the loss is at most one and is convenient in every later application. -/
 lemma card_Icc_le {S : Finset ℕ} {L U : ℕ} (hS : S ⊆ Icc L U) :
     S.card ≤ (U + 1) - L := by
   simpa using card_le_card hS
 
-/-- Packing disjoint blocks of `q` consecutive integers after the members of
-one residue class gives the sharp interval-capacity estimate. -/
 lemma mul_card_fixed_zmod_le {S : Finset ℕ} {L U q : ℕ} (i : ZMod q)
     (hS : S ⊆ Icc L U) (hres : ∀ x ∈ S, (x : ZMod q) = i) :
     q * S.card ≤ (U + q) - L := by
@@ -2657,9 +2620,6 @@ lemma card_add_card_le_of_disjoint_subsets {X Y U : Finset ℕ}
   rw [← card_union_of_disjoint hXY]
   exact card_le_card (union_subset hX hY)
 
-/-- The disjointness at the heart of Bedert's packing lemma.  Each element
-of `k · B` is a multiple of a low element of `A`, whereas `S` consists of
-sums of two high elements. -/
 lemma mul_image_disjoint_sumset {A B H S : Finset ℕ} {k t : ℕ}
     (hP : IsForbiddenTripleFree A)
     (hB : ∀ b ∈ B, ∃ a ∈ A, a ≤ t ∧ a ∣ k * b)
@@ -2681,8 +2641,6 @@ lemma mul_image_disjoint_sumset {A B H S : Finset ℕ} {k t : ℕ}
   rw [hxy]
   exact hadiv
 
-/-- A cardinality form of the packing lemma, with the ambient residue-class
-set supplied explicitly. -/
 lemma packing {A B H S U : Finset ℕ} {k t : ℕ} (hk : 0 < k)
     (hP : IsForbiddenTripleFree A)
     (hB : ∀ b ∈ B, ∃ a ∈ A, a ≤ t ∧ a ∣ k * b)
@@ -2698,9 +2656,12 @@ lemma packing {A B H S U : Finset ℕ} {k t : ℕ} (hk : 0 < k)
   exact card_add_card_le_of_disjoint_subsets
     (mul_image_disjoint_sumset hP hB hH hSsum) hBU hSU
 
-/-- A fiber of a natural-number finset in `ZMod q`. -/
 def zmodFiber (U : Finset ℕ) (i : ZMod q) : Finset ℕ :=
   U.filter fun x ↦ (x : ZMod q) = i
+
+lemma mem_zmodFiber {U : Finset ℕ} {i : ZMod q} {x : ℕ} :
+    x ∈ zmodFiber U i ↔ x ∈ U ∧ (x : ZMod q) = i := by
+  simp [zmodFiber]
 
 lemma sum_card_zmodFiber (U : Finset ℕ) (q : ℕ) [NeZero q] :
     ∑ i : ZMod q, (zmodFiber U i).card = U.card := by
@@ -2710,10 +2671,6 @@ lemma sum_card_zmodFiber (U : Finset ℕ) (q : ℕ) [NeZero q] :
   intro i _
   rfl
 
-/-- Bedert's dense-residue argument in its reusable, denominator-cleared
-form.  `D` is any strict upper bound for `q` times the size of one fiber.
-The hypothesis `D ≤ 2|U|` forces both fibers in the maximizing opposite
-pair to be nonempty. -/
 lemma dense_residue {U : Finset ℕ} {q D : ℕ} (hq : 0 < q) (a : ZMod q)
     (hcap : ∀ i : ZMod q, q * (zmodFiber U i).card < D)
     (hdense : D ≤ 2 * U.card) :
@@ -2791,9 +2748,6 @@ lemma dense_residue {U : Finset ℕ} {q D : ℕ} (hq : 0 < q) (a : ZMod q)
     omega
   exact hi.trans (Nat.mul_le_mul_left q hpair_le)
 
-/-- Bedert's Lemma 3, written without division: if `U` occupies an
-`m`-term interval and `m + q ≤ 2|U|`, then every residue class in `U+U`
-contains enough elements to satisfy this inequality. -/
 lemma dense_residue_Icc {U : Finset ℕ} {k m q : ℕ} (hq : 0 < q)
     (hU : U ⊆ Icc (k + 1) (k + m)) (hdense : m + q ≤ 2 * U.card)
     (a : ZMod q) :
@@ -2808,8 +2762,6 @@ lemma dense_residue_Icc {U : Finset ℕ} {k m q : ℕ} (hq : 0 < q)
   have hcap := mul_card_fixed_zmod_le i hsub hres
   omega
 
-/- ### Power-window maps -/
-
 lemma exists_scaled_pow_gt {b T q a : ℕ} (hq : 0 < q) (ha : 0 < a) :
     ∃ j : ℕ, T < q * ((b + 2) ^ j * a) := by
   refine ⟨T, ?_⟩
@@ -2822,14 +2774,11 @@ lemma exists_scaled_pow_gt {b T q a : ℕ} (hq : 0 < q) (ha : 0 < a) :
     _ ≤ (b + 2) ^ T * (q * a) := Nat.mul_le_mul_left _ hqa
     _ = q * ((b + 2) ^ T * a) := by ac_rfl
 
-/-- Least exponent making `q * ((b+2)^j * a)` exceed `T`. -/
 noncomputable def scaledWindowExp (b T q a : ℕ) : ℕ :=
   if hq : 0 < q then
     if ha : 0 < a then Nat.find (exists_scaled_pow_gt (b := b) (T := T) hq ha) else 0
   else 0
 
-/-- Move a positive natural number into a denominator-cleared multiplicative
-window by the least power of `b+2`. -/
 noncomputable def scaledMove (b T q a : ℕ) : ℕ :=
   (b + 2) ^ scaledWindowExp b T q a * a
 
@@ -2845,8 +2794,6 @@ lemma scaledWindowExp_min {b T q a j : ℕ} (hq : 0 < q) (ha : 0 < a)
   exact Nat.le_of_not_gt (Nat.find_min
     (exists_scaled_pow_gt (b := b) (T := T) hq ha) hj)
 
-/-- The upper endpoint supplied by minimality.  This is the exact integral
-form used to put the low part of `A` into `(N/3,2N/3]`. -/
 lemma scaledMove_le {b T q a : ℕ} (hq : 0 < q) (ha : 0 < a)
     (haT : q * a ≤ (b + 2) * T) :
     q * scaledMove b T q a ≤ (b + 2) * T := by
@@ -2899,18 +2846,12 @@ lemma scaledMove_injOn {A : Finset ℕ} (hP : IsForbiddenTripleFree A)
   · exact key hx hy hxy hle
   · exact (key hy hx hxy.symm hle).symm
 
-/- ### The central-third image -/
-
-/-- The part of `A` at or below `2N/3`, with denominators cleared. -/
 def lowTwoThirds (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   A.filter fun a ↦ 3 * a ≤ 2 * N
 
-/-- The part of `A` strictly above `2N/3`. -/
 def highThird (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   A.filter fun a ↦ 2 * N < 3 * a
 
-/-- Bedert's `B₁`: move the elements at or below `2N/3` by the least
-power of two whose triple is larger than `N`. -/
 noncomputable def centralImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   (lowTwoThirds A N).image (scaledMove 0 N 3)
 
@@ -2956,6 +2897,16 @@ lemma card_centralImage_add_high {A : Finset ℕ} {N : ℕ}
     (centralImage A N).card + (highThird A N).card = A.card := by
   rw [centralImage_card hP hsub, card_low_add_card_high]
 
+lemma centralImage_mem_iff {A : Finset ℕ} {N b : ℕ} :
+    b ∈ centralImage A N ↔
+      ∃ a ∈ A, 3 * a ≤ 2 * N ∧ scaledMove 0 N 3 a = b := by
+  simp only [centralImage, mem_image, mem_lowTwoThirds]
+  constructor
+  · rintro ⟨a, ⟨ha, haN⟩, rfl⟩
+    exact ⟨a, ha, haN, rfl⟩
+  · rintro ⟨a, ha, haN, rfl⟩
+    exact ⟨a, ⟨ha, haN⟩, rfl⟩
+
 lemma centralImage_subset_window {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
     centralImage A N ⊆ ratSection (Icc 1 N) N 1 3 2 3 := by
@@ -2975,20 +2926,18 @@ lemma centralImage_subset_window {A : Finset ℕ} {N : ℕ}
   · omega
   · simpa using hlo
 
-/-- Every central-image element is a multiple of its originating low
-property-P element. -/
 lemma centralImage_has_low_divisor {A : Finset ℕ} {N b : ℕ}
     (hb : b ∈ centralImage A N) :
     ∃ a ∈ A, 3 * a ≤ 2 * N ∧ a ∣ b := by
   obtain ⟨a, ha, haN, rfl⟩ := centralImage_mem_iff.mp hb
   exact ⟨a, ha, haN, dvd_scaledMove 0 N 3 a⟩
 
-/- ### Arithmetic progressions and common residue classes -/
-
-/-- A finite arithmetic progression in `ℕ`, parametrized by its number of
-terms. -/
 def natAP (a d len : ℕ) : Finset ℕ :=
   (range len).image fun j ↦ a + d * j
+
+lemma mem_natAP {a d len x : ℕ} :
+    x ∈ natAP a d len ↔ ∃ j < len, a + d * j = x := by
+  simp [natAP]
 
 lemma card_natAP {a d len : ℕ} (hd : 0 < d) : (natAP a d len).card = len := by
   have hinj : Set.InjOn (fun j : ℕ ↦ a + d * j) (range len) := by
@@ -3053,8 +3002,6 @@ def HasLongSumAP (S T : Finset ℕ) : Prop :=
 def BGAlternative (S T : Finset ℕ) : Prop :=
   S.card + T.card + min S.card T.card ≤ (S + T).card + 3 ∨ HasLongSumAP S T
 
-/-- The strict Bardaji--Grynkiewicz alternative, transferred from the
-normalized additive theorem proved in `Erdos13Additive`. -/
 lemma bgAlternative_of_nonempty {S T : Finset ℕ}
     (hS : S.Nonempty) (hT : T.Nonempty) : BGAlternative S T := by
   rcases Erdos13Additive.growth_or_long_AP hS hT with hgrowth | hstruct
@@ -3071,9 +3018,6 @@ lemma bgAlternative_self (S : Finset ℕ) : BGAlternative S S := by
     simp
   · exact bgAlternative_of_nonempty hS hS
 
-/- ### The minimum-element estimate -/
-
-/-- Members of `A` in the first full interval above `s`. -/
 def firstBlock (A : Finset ℕ) (s : ℕ) : Finset ℕ :=
   A.filter fun x ↦ s < x ∧ x ≤ 2 * s
 
@@ -3081,7 +3025,6 @@ lemma mem_firstBlock {A : Finset ℕ} {s x : ℕ} :
     x ∈ firstBlock A s ↔ x ∈ A ∧ s < x ∧ x ≤ 2 * s := by
   simp [firstBlock]
 
-/-- Reduction modulo `s` is injective on `(s,2s]`. -/
 lemma zmod_cast_injOn_firstBlock {A : Finset ℕ} {s : ℕ} (_hs : 0 < s) :
     Set.InjOn (fun x : ℕ ↦ (x : ZMod s)) (firstBlock A s) := by
   intro x hx y hy hxy
@@ -3105,9 +3048,6 @@ lemma zmod_cast_injOn_firstBlock {A : Finset ℕ} {s : ℕ} (_hs : 0 < s) :
       nlinarith
     simpa [ht0] using ht
 
-/-- If `s` is the least member of a property-P set, at most half of the
-residue classes can occur in `(s,2s]`: a class and its negative cannot both
-occur. -/
 lemma two_mul_card_firstBlock_le {A : Finset ℕ} {s : ℕ}
     (hP : IsForbiddenTripleFree A) (hsA : s ∈ A) (hs : 0 < s) :
     2 * (firstBlock A s).card ≤ s := by
@@ -3145,8 +3085,6 @@ lemma two_mul_card_firstBlock_le {A : Finset ℕ} {s : ℕ}
   rw [card_union_of_disjoint hdisj, hcardNeg, hcardR] at hunion
   omega
 
-/-- A property-P set with least element `s` is controlled by the first
-block above `s` and the completely trivial tail above `2s`. -/
 lemma card_le_of_least {A : Finset ℕ} {N s : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hsA : s ∈ A) (hleast : ∀ x ∈ A, s ≤ x) :
@@ -3185,8 +3123,6 @@ lemma card_le_of_least {A : Finset ℕ} {N s : ℕ}
   have hTcard := card_Icc_le hTsub
   omega
 
-/-- Once the least element is just past `4N/9`, the elementary opposite
-residue pairing already gives the required one-third estimate. -/
 lemma three_mul_card_le_of_large_least {A : Finset ℕ} {N s : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hsA : s ∈ A) (hleast : ∀ x ∈ A, s ≤ x)
@@ -3203,10 +3139,6 @@ lemma three_mul_card_le_of_large_least {A : Finset ℕ} {N s : ℕ}
     · omega
     · omega
 
-/- ### The large-top-third branch -/
-
-/-- A sufficiently large subset of the top third cannot occupy one residue
-class modulo an integer greater than one. -/
 lemma commonDifference_eq_one_of_large_high {H : Finset ℕ} {N d : ℕ}
     (hH : H ⊆ Icc (2 * N / 3 + 1) N)
     (hlarge : 2 * N + 12 ≤ 9 * H.card) (hd : 0 < d)
@@ -3235,9 +3167,6 @@ lemma commonDifference_eq_one_of_large_high {H : Finset ℕ} {N d : ℕ}
     exact (Nat.mul_le_mul_right k hd2).trans hspan
   omega
 
-/-- A long unit-step progression in the high-high sumset excludes every
-central-or-lower member of `A` whose value is no larger than the progression
-length. -/
 lemma not_mem_of_le_long_high_sumAP {A H : Finset ℕ} {N a len q : ℕ}
     (hP : IsForbiddenTripleFree A)
     (hH : ∀ x ∈ H, x ∈ A ∧ 2 * N < 3 * x)
@@ -3281,8 +3210,6 @@ lemma three_mul_card_high_sum_le {A : Finset ℕ} {N : ℕ} (hsub : A ⊆ Icc 1 
   have hc := card_Icc_le hsumsub
   omega
 
-/-- Bedert's first case, isolated from the additive-combinatorial theorem.
-The only structural input is `BGAlternative H H`. -/
 lemma caseOne_of_BG {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hlarge : 2 * N + 12 ≤ 9 * (highThird A N).card)
@@ -3342,11 +3269,6 @@ lemma caseOne {A : Finset ℕ} {N : ℕ}
     3 * A.card ≤ N + 3 :=
   caseOne_of_BG hP hsub hlarge (bgAlternative_self _)
 
-/- ### Uniform packing estimate for the medium case -/
-
-/-- This is inequalities (6) and (7) of Bedert at once.  A piece of the
-central image whose `k`-fold dilate lies in one residue class of the
-high-high sum interval satisfies the displayed denominator-cleared bound. -/
 lemma medium_packing_bound {A B₀ : Finset ℕ} {N k : ℕ} {r : ZMod 12}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hmedium : N + 144 ≤ 6 * (highThird A N).card)
@@ -3410,11 +3332,9 @@ lemma medium_packing_bound {A B₀ : Finset ℕ} {N k : ℕ} {r : ZMod 12}
     omega
   omega
 
-/-- The left half of the central image, split modulo three. -/
 noncomputable def centralLeft (A : Finset ℕ) (N i : ℕ) : Finset ℕ :=
   (centralImage A N).filter fun b ↦ 2 * b ≤ N ∧ b % 3 = i % 3
 
-/-- The right half of the central image, split modulo four. -/
 noncomputable def centralRight (A : Finset ℕ) (N i : ℕ) : Finset ℕ :=
   (centralImage A N).filter fun b ↦ N < 2 * b ∧ b % 4 = i % 4
 
@@ -3446,7 +3366,6 @@ lemma medium_right_bound {A : Finset ℕ} {N i : ℕ}
       simpa using hbi.mul_left' 3
     simpa [Nat.cast_mul] using (ZMod.natCast_eq_natCast_iff (3 * b) (3 * i) 12).mpr hm
 
-/-- The seven medium-case slices partition the central image. -/
 lemma card_centralImage_eq_slices (A : Finset ℕ) (N : ℕ) :
     (centralImage A N).card =
       (centralLeft A N 0).card + (centralLeft A N 1).card +
@@ -3508,7 +3427,6 @@ lemma medium_done_of_large_right_slice {A : Finset ℕ} {N i : ℕ}
   have hcard := card_centralImage_add_high hP hsub
   omega
 
-/-- One parity fiber of a finset. -/
 def parityPart (H : Finset ℕ) (r : ℕ) : Finset ℕ :=
   H.filter fun x ↦ x % 2 = r % 2
 
@@ -3549,8 +3467,6 @@ lemma parityPart_sum_even {H : Finset ℕ} {r z : ℕ}
   have hr : r % 2 < 2 := Nat.mod_lt _ (by omega)
   interval_cases r % 2 <;> decide
 
-/-- In the medium case, the structural progression in the self-sum of the
-larger parity class necessarily has common difference two. -/
 lemma medium_structural_step_eq_two {O : Finset ℕ} {N q d : ℕ}
     (hOI : O ⊆ Icc (2 * N / 3 + 1) N)
     (hOlarge : N + 144 ≤ 12 * O.card)
@@ -3593,11 +3509,12 @@ lemma medium_structural_step_eq_two {O : Finset ℕ} {N q d : ℕ}
     simpa [Nat.add_mod, heq] using heqd
   omega
 
-/- ### The packing alternative in the medium case -/
-
-/-- Dilation of a natural-number finset. -/
 def dilate (k : ℕ) (S : Finset ℕ) : Finset ℕ :=
   S.image fun x ↦ k * x
+
+lemma mem_dilate {k x : ℕ} {S : Finset ℕ} :
+    x ∈ dilate k S ↔ ∃ y ∈ S, k * y = x := by
+  simp [dilate]
 
 lemma card_dilate {k : ℕ} (hk : 0 < k) (S : Finset ℕ) :
     (dilate k S).card = S.card := by
@@ -3612,7 +3529,6 @@ lemma disjoint_of_zmod_ne {X Y : Finset ℕ} {q : ℕ} {r s : ZMod q}
   intro z hzX hzY
   exact hrs ((hX z hzX).symm.trans (hY z hzY))
 
-/-- The four dilated slices used in (14) of Bedert's proof. -/
 noncomputable def mediumPack (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   dilate 4 (centralLeft A N 0) ∪
   dilate 4 (centralLeft A N 1) ∪
@@ -3781,9 +3697,6 @@ lemma selfSum_subset_even_interval {A O : Finset ℕ} {N : ℕ}
   rw [ZMod.natCast_eq_zero_iff]
   exact heven (x + y) (Finset.add_mem_add hx hy)
 
-/-- The growth alternative `|O+O| ≥ 3|O|-3` completes Case 2.  The
-three omitted right slices are small, while four distinct dilates and the
-self-sum pack into the even part of `(4N/3,2N]`. -/
 lemma medium_done_of_sumset_growth {A O : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hmedium : N + 144 ≤ 6 * (highThird A N).card)
@@ -3813,11 +3726,17 @@ lemma medium_done_of_sumset_growth {A O : Finset ℕ} {N : ℕ}
   change 2 * U.card ≤ (2 * N + 2) - (4 * N / 3 + 1) at hUcap
   omega
 
-/- ### Quotients extracted from a long progression -/
-
-/-- Divide precisely those members of `S` which are divisible by `k`. -/
 def quotientPart (S : Finset ℕ) (k : ℕ) : Finset ℕ :=
   (S.filter fun z ↦ k ∣ z).image fun z ↦ z / k
+
+lemma mem_quotientPart {S : Finset ℕ} {k x : ℕ} :
+    x ∈ quotientPart S k ↔ ∃ z ∈ S, k ∣ z ∧ z / k = x := by
+  simp only [quotientPart, Finset.mem_image, Finset.mem_filter]
+  constructor
+  · rintro ⟨z, ⟨hzS, hkz⟩, hzx⟩
+    exact ⟨z, hzS, hkz, hzx⟩
+  · rintro ⟨z, hzS, hkz, hzx⟩
+    exact ⟨z, ⟨hzS, hkz⟩, hzx⟩
 
 lemma card_quotientPart {S : Finset ℕ} {k : ℕ} (_hk : 0 < k) :
     (quotientPart S k).card = (S.filter fun z ↦ k ∣ z).card := by
@@ -3925,9 +3844,6 @@ lemma centralImage_disjoint_quotientPart {A H S : Finset ℕ} {N k : ℕ}
   rw [hbc]
   exact hax.mul_left k
 
-/-- The long difference-two progression alternative completes Case 2.
-This is equations (8)--(12) of Bedert, with every floor loss retained as
-an integer inequality. -/
 lemma medium_done_of_long_AP {A O : Finset ℕ} {N q : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hmedium : N + 144 ≤ 6 * (highThird A N).card)
@@ -4128,8 +4044,6 @@ lemma medium_done_of_long_AP {A O : Finset ℕ} {N q : ℕ}
     (Icc (N / 3 + 1) (2 * N / 3)).card at hcentralCapacity
   omega
 
-/-- Complete Case 2 once the Bardaji--Grynkiewicz alternative is available
-for the two parity fibers of the top third. -/
 lemma caseTwo_of_BG {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hmedium : N + 144 ≤ 6 * (highThird A N).card)
@@ -4178,18 +4092,12 @@ lemma caseTwo {A : Finset ℕ} {N : ℕ}
     3 * A.card ≤ N + 6 :=
   caseTwo_of_BG hP hsub hmedium hupper fun _ _ ↦ bgAlternative_self _
 
-/- ### Strengthened-induction infrastructure for Case 3 -/
-
-/-- Integer-cleared form of Bedert's strengthened induction statement,
-with `δ = 1/300000`. -/
 def CoarseBound (C N : ℕ) (A : Finset ℕ) : Prop :=
   3 * A.card ≤ N + C
 
-/-- The part of `A` in the initial interval ending at `N-a`. -/
 def initialPart (A : Finset ℕ) (N a : ℕ) : Finset ℕ :=
   A.filter fun x ↦ x ≤ N - a
 
-/-- The terminal interval of length `a`. -/
 def terminalPart (A : Finset ℕ) (N a : ℕ) : Finset ℕ :=
   A.filter fun x ↦ N - a < x
 
@@ -4230,8 +4138,6 @@ lemma initialPart_property {A : Finset ℕ} {N a : ℕ}
     (hP : IsForbiddenTripleFree A) : IsForbiddenTripleFree (initialPart A N a) :=
   hP.mono (filter_subset _ _)
 
-/-- If the strengthened conclusion fails at `N`, every terminal interval
-has density strictly larger than `1/3-δ`; this is Bedert's estimate (T). -/
 lemma terminal_dense_of_not_coarseBound {A : Finset ℕ} {N a C : ℕ}
     (_ha : 0 < a) (haN : a ≤ N)
     (hfail : ¬ CoarseBound C N A)
@@ -4246,9 +4152,12 @@ lemma terminal_dense_of_not_coarseBound {A : Finset ℕ} {N a C : ℕ}
   have hNa : N - a + a = N := Nat.sub_add_cancel haN
   omega
 
-/-- Elements divisible by `k` in an initial rational segment. -/
 def divisibleInitial (A : Finset ℕ) (N k ell : ℕ) : Finset ℕ :=
   A.filter fun x ↦ k ∣ x ∧ ell * x ≤ N
+
+lemma mem_divisibleInitial {A : Finset ℕ} {N k ell x : ℕ} :
+    x ∈ divisibleInitial A N k ell ↔ x ∈ A ∧ k ∣ x ∧ ell * x ≤ N := by
+  simp [divisibleInitial]
 
 lemma card_image_div_divisibleInitial {A : Finset ℕ} {N k ell : ℕ} (_hk : 0 < k) :
     ((divisibleInitial A N k ell).image fun x ↦ x / k).card =
@@ -4295,7 +4204,6 @@ lemma image_div_divisibleInitial_property {A : Finset ℕ} {N k ell : ℕ}
   intro x hx
   exact (mem_divisibleInitial.mp hx).2.1
 
-/-- The induction estimate for multiples, corresponding to (M). -/
 lemma divisibleInitial_card_bound_coarse {A : Finset ℕ} {N k ell C : ℕ}
     (hk : 0 < k) (_hell : 0 < ell) (_hP : IsForbiddenTripleFree A)
     (_hsub : A ⊆ Icc 1 N)
@@ -4309,17 +4217,12 @@ lemma divisibleInitial_card_bound_coarse {A : Finset ℕ} {N k ell C : ℕ}
   rw [← hcard]
   exact hind
 
-/- ### The basic quotient packing in Case 3 -/
-
-/-- `A ∩ (N/2,N]`. -/
 def upperHalf (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   ratSection A N 1 2 1 1
 
-/-- `A ∩ (N/2,2N/3]`. -/
 def middleSixth (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   ratSection A N 1 2 2 3
 
-/-- One residue class modulo three in the upper half. -/
 def upperHalfResidue (A : Finset ℕ) (N r : ℕ) : Finset ℕ :=
   (upperHalf A N).filter fun x ↦ x % 3 = r % 3
 
@@ -4330,6 +4233,11 @@ lemma mem_upperHalf {A : Finset ℕ} {N x : ℕ} :
 lemma mem_middleSixth {A : Finset ℕ} {N x : ℕ} :
     x ∈ middleSixth A N ↔ x ∈ A ∧ N < 2 * x ∧ 3 * x ≤ 2 * N := by
   simp [middleSixth, mem_ratSection]
+
+lemma mem_upperHalfResidue {A : Finset ℕ} {N r x : ℕ} :
+    x ∈ upperHalfResidue A N r ↔
+      x ∈ upperHalf A N ∧ x % 3 = r % 3 := by
+  simp [upperHalfResidue]
 
 lemma upperHalf_subset_interval {A : Finset ℕ} {N : ℕ} (hsub : A ⊆ Icc 1 N) :
     upperHalf A N ⊆ Icc (N / 2 + 1) N := by
@@ -4389,8 +4297,6 @@ lemma card_upperHalf_residues (A : Finset ℕ) (N : ℕ) :
     (upperHalfResidue A N 1).card + (upperHalfResidue A N 2).card at hfiber
   omega
 
-/-- The sums from the upper half which are divisible by three, divided by
-three (Bedert's `A'''`). -/
 def thirdSumQuotient (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   quotientPart (zmodFiber (upperHalf A N + upperHalf A N) (0 : ZMod 3)) 3
 
@@ -4425,9 +4331,6 @@ lemma thirdSumQuotient_subset_central {A : Finset ℕ} {N : ℕ}
   have hvN := (mem_Icc.mp (hsub hv'.1)).2
   exact mem_Icc.mpr ⟨by omega, by omega⟩
 
-/-- Equation (18): the central power-of-two image and `A'''` are
-disjoint.  The proof includes the exceptional possibility that the low
-divisor is not smaller than both upper-half summands. -/
 lemma centralImage_disjoint_thirdSumQuotient {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
     Disjoint (centralImage A N) (thirdSumQuotient A N) := by
@@ -4552,8 +4455,6 @@ lemma thirdSumQuotient_lower {A : Finset ℕ} {N : ℕ}
   rw [thirdSumQuotient_card]
   exact upperHalf_sum_residue_zero_lower hV1 hV2
 
-/-- If the middle sixth is larger than half the top third, equation (18)
-already gives the ceiling branch of the induction. -/
 lemma caseThree_of_large_middle {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hV1 : (upperHalfResidue A N 1).Nonempty)
@@ -4571,8 +4472,6 @@ lemma caseThree_of_large_middle {A : Finset ℕ} {N : ℕ}
   have hAcard := card_centralImage_add_high hP hsub
   omega
 
-/- ### The modified half-window image (Bedert's Lemma 5) -/
-
 def lowHalf (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   A.filter fun a ↦ 2 * a ≤ N
 
@@ -4582,6 +4481,16 @@ noncomputable def halfImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
 lemma mem_lowHalf {A : Finset ℕ} {N a : ℕ} :
     a ∈ lowHalf A N ↔ a ∈ A ∧ 2 * a ≤ N := by
   simp [lowHalf]
+
+lemma halfImage_mem_iff {A : Finset ℕ} {N b : ℕ} :
+    b ∈ halfImage A N ↔
+      ∃ a ∈ A, 2 * a ≤ N ∧ scaledMove 0 N 4 a = b := by
+  simp only [halfImage, Finset.mem_image, mem_lowHalf]
+  constructor
+  · rintro ⟨a, ⟨ha, haN⟩, rfl⟩
+    exact ⟨a, ha, haN, rfl⟩
+  · rintro ⟨a, ha, haN, rfl⟩
+    exact ⟨a, ⟨ha, haN⟩, rfl⟩
 
 lemma halfImage_subset_window {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N) :
@@ -4618,8 +4527,6 @@ lemma mem_modFourPart {H : Finset ℕ} {r x : ℕ} :
     x ∈ modFourPart H r ↔ x ∈ H ∧ x % 4 = r % 4 := by
   simp [modFourPart]
 
-/-- The odd part is the disjoint union of the classes `1` and `3` modulo
-four. -/
 lemma card_modFour_one_add_three (H : Finset ℕ) :
     (modFourPart H 1).card + (modFourPart H 3).card =
       (parityPart H 1).card := by
@@ -4644,12 +4551,9 @@ lemma card_modFour_one_add_three (H : Finset ℕ) :
       interval_cases x % 4 <;> simp_all
   rw [← card_union_of_disjoint hdisj, hunion]
 
-/-- Four times every member of the modified half image is a multiple of
-an element of `A` lying in the lower half. -/
 def highFourSums (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   zmodFiber (highThird A N + highThird A N) (0 : ZMod 4)
 
-/-- Bedert's packing inequality for the modified half image. -/
 lemma card_lowHalf_add_upperHalf {A : Finset ℕ} {N : ℕ}
     (hsub : A ⊆ Icc 1 N) :
     (lowHalf A N).card + (upperHalf A N).card = A.card := by
@@ -4671,8 +4575,6 @@ lemma card_lowHalf_add_upperHalf {A : Finset ℕ} {N : ℕ}
       · exact Or.inr ⟨hx, by omega, hxN⟩
   rw [← card_union_of_disjoint hdisj, hunion]
 
-/-- Bedert's middle-sixth reserve.  The constant `832` records all floor
-losses from the preceding integer estimates. -/
 lemma caseThree_zero_growth_coarse {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hdom : (upperHalf A N).card ≤
@@ -4725,9 +4627,6 @@ lemma caseThree_zero_growth_coarse {A : Finset ℕ} {N : ℕ}
   change Y.card + H.card = V.card at hYH
   omega
 
-/-- In the nonzero-residue branch, sumset growth finishes as soon as the
-two residue classes (including the smaller one once more) cover the top
-third. -/
 lemma caseThree_nonzero_growth {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hgrowth :
@@ -4780,10 +4679,6 @@ lemma caseThree_nonzero_growth {A : Finset ℕ} {N : ℕ}
     omega
   omega
 
-/-- A dense subset of the upper half lying in one class modulo three has
-the same residue-rich self-sums as a dense subset of a compressed interval.
-The coprimality assumption lets a `q`-fiber and the fixed mod-three class
-combine into one class modulo `3q`. -/
 lemma dense_residue_upperHalf_fixed_three {U : Finset ℕ} {N q r : ℕ}
     (hq : 0 < q) (hcop : Nat.Coprime 3 q)
     (hU : U ⊆ Icc (N / 2 + 1) N)
@@ -4820,8 +4715,6 @@ lemma dense_residue_upperHalf_fixed_three {U : Finset ℕ} {N q r : ℕ}
   · have hFe : F = ∅ := not_nonempty_iff_eq_empty.mp hF
     simp [F, hFe]
 
-/-- The power-of-two half-window image of lower-half elements not divisible
-by three. -/
 noncomputable def lowNonthreeImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   ((lowHalf A N).filter fun x ↦ x % 3 ≠ 0).image (scaledMove 0 N 4)
 
@@ -4892,8 +4785,6 @@ lemma lowNonthreeImage_subset_interval {A : Finset ℕ} {N : ℕ}
     lowNonthreeImage A N ⊆ Icc (N / 4 + 1) (N / 2) :=
   (lowNonthreeImage_subset_halfImage A N).trans (halfImage_subset_window hP hsub)
 
-/-- The modulus-four packing estimate used when one nonzero class modulo
-three dominates the upper half. -/
 lemma upperThreeClass_pack_four {A U B : Finset ℕ} {N r : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hU : U ⊆ upperHalf A N) (hthree : ∀ x ∈ U, x % 3 = r % 3)
@@ -4956,7 +4847,6 @@ lemma upperThreeClass_pack_four {A U B : Finset ℕ} {N r : ℕ}
   change 12 * W.card ≤ (2 * N + 12) - (N + 1) at hcap
   omega
 
-/-- The companion modulus-five packing estimate. -/
 lemma upperThreeClass_pack_five {A U B : Finset ℕ} {N r : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hU : U ⊆ upperHalf A N) (hthree : ∀ x ∈ U, x % 3 = r % 3)
@@ -5019,9 +4909,6 @@ lemma upperThreeClass_pack_five {A U B : Finset ℕ} {N r : ℕ}
   change 15 * W.card ≤ (5 * N / 2 + 15) - (N + 1) at hcap
   omega
 
-/-- If one nonzero residue class is absent in the nonzero-dominant branch,
-the two coprime residue packings and induction on the multiples of three
-give a linear saving. -/
 lemma caseThree_nonzero_empty {A : Finset ℕ} {N C : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hN : 1000 ≤ N)
@@ -5228,8 +5115,6 @@ lemma caseThree_nonzero_empty_one {A : Finset ℕ} {N C : ℕ}
   change 3 * A.card ≤ N + C
   omega
 
-/-- The first term of a nonempty progression lying in `V₁ + V₂` is divisible
-by three. -/
 lemma nonzero_AP_start_dvd_three {A : Finset ℕ} {N a d : ℕ}
     (hV₁ : (upperHalfResidue A N 1).Nonempty)
     (hV₂ : (upperHalfResidue A N 2).Nonempty)
@@ -5251,8 +5136,6 @@ lemma nonzero_AP_start_dvd_three {A : Finset ℕ} {N a d : ℕ}
   have hy3 := (mem_upperHalfResidue.mp hy).2
   omega
 
-/-- In the structural nonzero-residue branch the common difference is one
-of `3,6,9`. -/
 lemma nonzero_structural_step {A : Finset ℕ} {N a d : ℕ}
     (hsub : A ⊆ Icc 1 N) (hN : 1000 ≤ N)
     (hV₁ : (upperHalfResidue A N 1).Nonempty)
@@ -5343,8 +5226,6 @@ lemma nonzero_structural_step {A : Finset ℕ} {N a d : ℕ}
   have hklt : k < 4 := by nlinarith
   interval_cases k <;> omega
 
-/-- Move lower-half nonmultiples of three into the upper half by powers of
-two. -/
 noncomputable def upperNonthreeImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   ((lowHalf A N).filter fun x ↦ x % 3 ≠ 0).image (scaledMove 0 N 2)
 
@@ -5416,8 +5297,6 @@ lemma upperNonthreeImage_disjoint_upperHalf {A : Finset ℕ} {N : ℕ}
   have hlt := lt_scaledMove (b := 0) (T := N) (q := 2) (by omega) hxpos
   exact hP.not_dvd_of_lt hxL.1 hzV'.1 (by omega) (dvd_scaledMove 0 N 2 x)
 
-/-- A set in the upper half consisting of even nonmultiples of three uses
-only the residue classes `2,4 (mod 6)`. -/
 lemma six_mul_card_even_nonthree_upper_le {S : Finset ℕ} {N : ℕ}
     (hI : S ⊆ Icc (N / 2 + 1) N)
     (heven : ∀ x ∈ S, x % 2 = 0) (hthree : ∀ x ∈ S, x % 3 ≠ 0) :
@@ -5458,8 +5337,6 @@ lemma six_mul_card_even_nonthree_upper_le {S : Finset ℕ} {N : ℕ}
   change 6 * S₄.card ≤ (N + 6) - (N / 2 + 1) at hcap₄
   omega
 
-/-- An odd subset of the upper half contained in one class modulo nine is
-contained in one class modulo eighteen. -/
 lemma thirtysix_mul_card_odd_one_mod_nine_upper_le {S : Finset ℕ} {N : ℕ}
     (hI : S ⊆ Icc (N / 2 + 1) N) (hodd : ∀ x ∈ S, x % 2 = 1)
     (hres : InOneResidue S 9) : 36 * S.card ≤ N + 36 := by
@@ -5481,10 +5358,6 @@ lemma thirtysix_mul_card_odd_one_mod_nine_upper_le {S : Finset ℕ} {N : ℕ}
   · have he : S = ∅ := not_nonempty_iff_eq_empty.mp hS
     simp [he]
 
-/-- When the step-nine progression consists of multiples of nine, its
-quotient fills essentially the whole zero residue class in the central
-third.  Consequently only constantly many lower-half multiples of three
-can remain. -/
 lemma caseThree_step_nine_zero_low_multiples {A : Finset ℕ} {N a : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (htail : (N + 1) / 2 < 3 * (upperHalf A N).card)
@@ -5590,8 +5463,6 @@ lemma caseThree_step_nine_zero_low_multiples {A : Finset ℕ} {N a : ℕ}
   change 3 * L₀.card ≤ 9
   omega
 
-/-- The `0 (mod 9)` part of the step-nine structural case.  This is the
-eight-residue packing in Bedert's equation (34), with explicit floor loss. -/
 lemma caseThree_nonzero_step_nine_zero {A : Finset ℕ} {N a : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hV₁ : (upperHalfResidue A N 1).Nonempty)
@@ -5722,8 +5593,6 @@ lemma caseThree_nonzero_step_nine_zero {A : Finset ℕ} {N a : ℕ}
   change L.card + V.card = A.card at hAV
   omega
 
-/-- Move a point of `(N/4,N/2]` into the central third, doubling precisely
-the points in its left part. -/
 def halfCentralize (N z : ℕ) : ℕ := if 3 * z ≤ N then 2 * z else z
 
 lemma halfCentralize_injOn_interval (N : ℕ) :
@@ -5754,8 +5623,6 @@ lemma card_image_halfCentralize {S : Finset ℕ} {N : ℕ}
     (S.image (halfCentralize N)).card = S.card := by
   exact card_image_iff.mpr ((halfCentralize_injOn_interval N).mono hS)
 
-/-- Centralizing the half-window image preserves the fact that each point is
-a multiple of an originating lower-half member of `A`. -/
 lemma halfCentralize_lowNonthree_has_divisor {A : Finset ℕ} {N z : ℕ}
     (hz : z ∈ (lowNonthreeImage A N).image (halfCentralize N)) :
     ∃ a ∈ A, 2 * a ≤ N ∧ a ∣ z := by
@@ -5784,9 +5651,6 @@ lemma halfCentralized_lowNonthree_disjoint_thirdSum {A : Finset ℕ} {N : ℕ}
   rw [hxy]
   exact haz.mul_left 3
 
-/-- If the step-nine progression has nonzero residue after division by
-three, nearly all of the half-window image is forced into one residue in
-each of `(N/4,N/3]` and `(N/3,N/2]`. -/
 lemma caseThree_step_nine_nonzero_low_nonthree_data
     {A : Finset ℕ} {N q len : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
@@ -5960,8 +5824,6 @@ lemma caseThree_step_nine_nonzero_low_nonthree {A : Finset ℕ} {N a : ℕ}
       simpa using hz
   exact caseThree_step_nine_nonzero_low_nonthree_data hP hsub hlen hat hQsub
 
-/-- Common final estimate for a step-nine progression whose divided start
-is nonzero modulo three. -/
 lemma caseThree_step_nine_nonzero_data {A : Finset ℕ} {N C : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hN : 1000 ≤ N)
@@ -6082,9 +5944,6 @@ lemma caseThree_nonzero_step_nine_nonzero {A : Finset ℕ} {N C a : ℕ}
   change 3 * A.card ≤ N + C
   omega
 
-/-- The step-six structural case.  Exact terminal density removes the small
-linear error used in the paper: the even and odd alternatives both close by
-packing into the two parity classes of the central third. -/
 lemma caseThree_step_six_data {A : Finset ℕ} {N q len : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hVcap : 4 * (upperHalf A N).card ≤ N + 12)
@@ -6347,10 +6206,6 @@ lemma caseThree_nonzero_step_six {A : Finset ℕ} {N a : ℕ}
       simpa using hz
   exact caseThree_step_six_data hP hsub hVcap hdomlen hoddcover hQsub
 
-/- ### The step-three structural branch -/
-
-/-- A unit-step interval in the divided upper-half sumset excludes every
-member of `A` no larger than the interval. -/
 lemma not_mem_of_le_thirdSum_interval {A : Finset ℕ} {N q len x : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hI : natAP q 1 len ⊆ thirdSumQuotient A N)
@@ -6370,8 +6225,6 @@ lemma not_mem_of_le_thirdSum_interval {A : Finset ℕ} {N q len x : ℕ}
   rw [hbc]
   exact hxy.mul_left 3
 
-/-- The same divided interval excludes every multiple of three up to three
-times its length. -/
 lemma not_mem_three_of_le_thirdSum_interval {A : Finset ℕ} {N q len x : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hI : natAP q 1 len ⊆ thirdSumQuotient A N)
@@ -6402,9 +6255,6 @@ lemma not_mem_three_of_le_thirdSum_interval {A : Finset ℕ} {N q len x : ℕ}
     _ = (3 * (x / 3)) * k := by ring
     _ = x * k := by rw [hxeq]
 
-/-- Bedert's piecewise compression of the lower half in the step-three
-case.  Its five branches are, in order, multiplication by `3`, by `2`, by
-`3/2`, and the identity on each of the two remaining intervals. -/
 def stepThreeCompress (N x : ℕ) : ℕ :=
   if 6 * x ≤ N then 3 * x
   else if 4 * x ≤ N then 2 * x
@@ -6422,8 +6272,6 @@ lemma dvd_two_stepThreeCompress (N x : ℕ) : x ∣ 2 * stepThreeCompress N x :=
   · exact ⟨2, by ring⟩
   · exact ⟨2, by ring⟩
 
-/-- The step-three compression maps the relevant lower-half window into
-`(N/4,N/2]`. -/
 lemma stepThreeCompress_mem_window {N x : ℕ} (hsmall : N / 9 < x)
     (hhalf : 2 * x ≤ N) : stepThreeCompress N x ∈ Icc (N / 4 + 1) (N / 2) := by
   simp only [stepThreeCompress]
@@ -6441,7 +6289,6 @@ lemma stepThreeCompress_mem_window {N x : ℕ} (hsmall : N / 9 < x)
   · apply mem_Icc.mpr
     omega
 
-/-- Every compressed value has its source dividing four times the value. -/
 lemma dvd_four_stepThreeCompress (N x : ℕ) : x ∣ 4 * stepThreeCompress N x := by
   simp only [stepThreeCompress]
   split_ifs with h6 h4 h3 heven
@@ -6453,8 +6300,6 @@ lemma dvd_four_stepThreeCompress (N x : ℕ) : x ∣ 4 * stepThreeCompress N x :
   · exact ⟨4, by ring⟩
   · exact ⟨4, by ring⟩
 
-/-- Values in the left third of the compression window are unchanged odd
-sources. -/
 lemma stepThreeCompress_left {N x : ℕ} (hx : N / 9 < x)
     (hz : stepThreeCompress N x ≤ N / 3) :
     stepThreeCompress N x = x ∧ x % 2 = 1 ∧ N < 4 * x ∧ 3 * x ≤ N := by
@@ -6469,9 +6314,6 @@ lemma stepThreeCompress_left {N x : ℕ} (hx : N / 9 < x)
     omega
   · omega
 
-/-- The piecewise compression is injective on a property-P lower set once
-the only exceptional collision is ruled out by excluding small multiples
-of three. -/
 lemma stepThreeCompress_injOn {A D : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A)
     (hD : ∀ x ∈ D, x ∈ A ∧ 2 * x ≤ N)
@@ -6507,7 +6349,6 @@ lemma stepThreeCompress_injOn {A D : Finset ℕ} {N : ℕ}
     | exact False.elim (contra x y hxD.1 hyD.1 (by omega) ⟨6, by omega⟩)
     | exact False.elim (contra y x hyD.1 hxD.1 (by omega) ⟨6, by omega⟩)
 
-/-- The compressed copy of the lower half used in Bedert's `B₂`. -/
 def stepThreeImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   (lowHalf A N).image (stepThreeCompress N)
 
@@ -6516,6 +6357,16 @@ def stepThreeImageLeft (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
 
 def stepThreeImageRight (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   (stepThreeImage A N).filter fun z ↦ N / 3 < z
+
+lemma mem_stepThreeImage {A : Finset ℕ} {N z : ℕ} :
+    z ∈ stepThreeImage A N ↔
+      ∃ x ∈ A, 2 * x ≤ N ∧ stepThreeCompress N x = z := by
+  simp only [stepThreeImage, mem_image, mem_lowHalf]
+  constructor
+  · rintro ⟨x, ⟨hxA, hxN⟩, hxz⟩
+    exact ⟨x, hxA, hxN, hxz⟩
+  · rintro ⟨x, hxA, hxN, hxz⟩
+    exact ⟨x, ⟨hxA, hxN⟩, hxz⟩
 
 lemma mem_stepThreeImageLeft {A : Finset ℕ} {N z : ℕ} :
     z ∈ stepThreeImageLeft A N ↔ z ∈ stepThreeImage A N ∧ z ≤ N / 3 := by
@@ -6606,8 +6457,6 @@ lemma card_modThree_parts (S : Finset ℕ) :
   rw [heq 0 (by omega), heq 1 (by omega), heq 2 (by omega)] at h
   omega
 
-/-- Any odd lower-window packing set and either odd residue class modulo
-four in the top third fit into one twelfth of the ambient interval. -/
 lemma oddLeft_add_high_odd_le {A B : Finset ℕ} {N i : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hBI : B ⊆ Icc (2 * N / 9 + 1) (N / 3))
@@ -6767,8 +6616,6 @@ lemma oddLeft_add_high_odd_le {A B : Finset ℕ} {N i : ℕ}
     change B.card + K.card ≤ N / 12 + 10
     omega
 
-/-- The left part of `B₂` is the principal instance of the abstract odd
-lower-window packing estimate. -/
 lemma stepThree_left_add_high_odd_le {A : Finset ℕ} {N i : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hsmall : ∀ x ∈ lowHalf A N, N / 9 < x)
@@ -6790,8 +6637,6 @@ lemma stepThree_left_add_high_odd_le {A : Finset ℕ} {N i : ℕ}
     exact ⟨z, hz'.1, by omega, dvd_mul_left z 6⟩
   · exact hi
 
-/-- Twice the right part of `B₂` packs against the even part of the top
-third. -/
 lemma stepThree_right_add_high_even_le {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hsmall : ∀ x ∈ lowHalf A N, N / 9 < x) :
@@ -6837,8 +6682,6 @@ lemma stepThree_right_add_high_even_le {A : Finset ℕ} {N : ℕ}
   change B.card + E.card ≤ N / 6 + 4
   omega
 
-/-- With small multiples of three excluded, the odd left part of `B₂`
-occupies only the two coprime residue classes `1,5 (mod 6)`. -/
 lemma stepThree_left_card_le {A : Finset ℕ} {N : ℕ}
     (hsmall : ∀ x ∈ lowHalf A N, N / 9 < x)
     (hno3 : ∀ x ∈ lowHalf A N, 3 ∣ x → x ≤ N / 3 → False) :
@@ -6894,10 +6737,6 @@ lemma stepThree_left_card_le {A : Finset ℕ} {N : ℕ}
   change 36 * B.card ≤ N + 72
   omega
 
-/-- Bedert's `B₂` dichotomy.  If both odd top-third classes occur, their
-cross-sum (together with the two even self-sums) packs against the right
-part.  If an odd class is absent, direct parity packing controls the whole
-compressed lower half together with the top third. -/
 lemma stepThree_image_dichotomy {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hsmall : ∀ x ∈ lowHalf A N, N / 9 < x) :
@@ -7042,8 +6881,6 @@ lemma stepThree_image_dichotomy {A : Finset ℕ} {N : ℕ}
     change B.card + H.card ≤ N / 4 + 24
     omega
 
-/-- Division by three turns a step-three progression in the nonzero
-upper-half sumset into a genuine interval in `thirdSumQuotient`. -/
 lemma stepThree_divided_interval {A : Finset ℕ} {N a len : ℕ}
     (ha3 : 3 ∣ a)
     (hQ : natAP a 3 len ⊆
@@ -7073,8 +6910,6 @@ lemma stepThree_divided_interval {A : Finset ℕ} {N a len : ℕ}
     rw [heq]
     simpa using hz
 
-/-- The first consequences of a step-three progression: the whole first
-ninth is empty and there are no multiples of three in the first third. -/
 lemma three_mul_card_nonthree_le {S : Finset ℕ} {L U : ℕ}
     (hI : S ⊆ Icc L U) (h3 : ∀ z ∈ S, z % 3 ≠ 0) :
     3 * S.card ≤ 2 * ((U + 3) - L) := by
@@ -7265,6 +7100,16 @@ lemma centralRemainder_upper_spec {A : Finset ℕ} {N z : ℕ}
     have hxlow : x ∈ lowHalf A N := mem_lowHalf.mpr ⟨hxA, by omega⟩
     exact hno3 x hxlow hx3 (by omega)
 
+lemma mem_natAP_one_iff {q len z : ℕ} :
+    z ∈ natAP q 1 len ↔ q ≤ z ∧ z < q + len := by
+  constructor
+  · intro hz
+    obtain ⟨j, hj, rfl⟩ := mem_natAP.mp hz
+    omega
+  · rintro ⟨hl, hu⟩
+    apply mem_natAP.mpr
+    exact ⟨z - q, by omega, by omega⟩
+
 lemma card_filter_lt_add_ge (S : Finset ℕ) (t : ℕ) :
     (S.filter fun z ↦ z < t).card + (S.filter fun z ↦ t ≤ z).card = S.card := by
   have hd : Disjoint (S.filter fun z ↦ z < t) (S.filter fun z ↦ t ≤ z) := by
@@ -7286,9 +7131,6 @@ lemma card_filter_le_add_gt (S : Finset ℕ) (t : ℕ) :
     (S.filter fun z ↦ z ≤ t).card + (S.filter fun z ↦ t < z).card = S.card := by
   simpa [Nat.lt_add_one_iff] using card_filter_lt_add_ge S (t + 1)
 
-/-- The complete step-three structural estimate.  The three branches are
-the late-start, crossing, and noncrossing positions of the divided
-interval. -/
 lemma caseThree_step_three_interval {A : Finset ℕ} {N q len : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (htail : (N + 1) / 2 < 3 * (upperHalf A N).card)
@@ -7619,8 +7461,6 @@ lemma caseThree_nonzero_step_three {A : Finset ℕ} {N a : ℕ}
     simpa [len] using hQ
   exact caseThree_step_three_interval hP hsub htail hcase3 hlenpos hlen hI
 
-/-- The first term of a nonempty progression lying in `V₀ + V₀` is divisible
-by three. -/
 lemma zero_AP_start_dvd_three {A : Finset ℕ} {N a d : ℕ}
     (hV₀ : (upperHalfResidue A N 0).Nonempty)
     (hQ : natAP a d (2 * (upperHalfResidue A N 0).card - 1) ⊆
@@ -7638,8 +7478,6 @@ lemma zero_AP_start_dvd_three {A : Finset ℕ} {N a d : ℕ}
   have hy3 := (mem_upperHalfResidue.mp hy).2
   omega
 
-/-- In the zero-dominant structural branch the common difference is again
-one of `3,6,9`. -/
 lemma zero_structural_step {A : Finset ℕ} {N a d : ℕ}
     (hsub : A ⊆ Icc 1 N) (hN : 1000 ≤ N)
     (hV₀ : (upperHalfResidue A N 0).Nonempty)
@@ -7702,10 +7540,6 @@ lemma zero_structural_step {A : Finset ℕ} {N a d : ℕ}
   have hklt : k < 4 := by nlinarith
   interval_cases k <;> omega
 
-/-- In the zero-dominant step-nine case the upper-half class cannot itself
-be `0 (mod 9)`.  After division by nine, its least element has more than
-half a complete block of successors, contradicting opposite-residue
-pairing modulo that least element. -/
 lemma zero_step_nine_start_nonzero {A : Finset ℕ} {N a : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hN : 1000 ≤ N)
@@ -7825,9 +7659,6 @@ lemma zero_step_nine_start_nonzero {A : Finset ℕ} {N a : ℕ}
   change W.card ≤ (N / 9 + 1) - s at hposition
   omega
 
-/-- The remaining zero-dominant step-nine branch has divided start `1` or
-`2 (mod 3)` and therefore closes by the common half-window packing plus
-induction on the lower-half multiples of three. -/
 lemma caseThree_zero_step_nine {A : Finset ℕ} {N C a : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hN : 1000 ≤ N)
@@ -7886,8 +7717,6 @@ lemma caseThree_zero_step_nine {A : Finset ℕ} {N C a : ℕ}
     hP hsub hlen hat hQsub
   exact caseThree_step_nine_nonzero_data hP hsub hN hVcap hZcap hind
 
-/-- The zero-dominant step-six alternative is an instance of the common
-parity packing argument above. -/
 lemma caseThree_zero_step_six {A : Finset ℕ} {N a : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hV₀ : (upperHalfResidue A N 0).Nonempty)
@@ -7943,8 +7772,6 @@ lemma caseThree_zero_step_six {A : Finset ℕ} {N a : ℕ}
       simpa using hz
   exact caseThree_step_six_data hP hsub hVcap hdomlen hoddcover hQsub
 
-/-- Division by three turns the zero-dominant step-three progression into
-the unit-step interval required by the complete step-three estimate. -/
 lemma caseThree_zero_step_three {A : Finset ℕ} {N a : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hV₀ : (upperHalfResidue A N 0).Nonempty)
@@ -7991,10 +7818,6 @@ lemma caseThree_zero_step_three {A : Finset ℕ} {N a : ℕ}
       simpa using hz
   exact caseThree_step_three_interval hP hsub htail hcase3 hlenpos hlen hI
 
-/- ### The enhanced central packing for the nonzero growth case -/
-
-/-- A power of three times one property-P element cannot equal twice a
-power of three times another.  This is Bedert's basic collision lemma. -/
 lemma three_pow_ne_two_three_pow {A : Finset ℕ} (hP : IsForbiddenTripleFree A)
     {a b i j : ℕ} (ha : a ∈ A) (hb : b ∈ A) (hapos : 0 < a)
     (hbpos : 0 < b) : 3 ^ i * a ≠ 2 * (3 ^ j * b) := by
@@ -8039,11 +7862,9 @@ lemma three_pow_ne_two_three_pow {A : Finset ℕ} (hP : IsForbiddenTripleFree A)
       apply hP.not_dvd_two_mul ha hb hab
       exact ⟨3 ^ (i - j), by simpa [mul_comm] using hcancel.symm⟩
 
-/-- First move the lower half by powers of three into `(N/6,N/2]`. -/
 noncomputable def tripleHalfBase (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   (lowHalf A N).image (scaledMove 1 N 6)
 
-/-- Double precisely the part of the power-three image at most `2N/9`. -/
 def tripleHalfAdjust (N z : ℕ) : ℕ := if 9 * z ≤ 2 * N then 2 * z else z
 
 noncomputable def tripleHalfImage (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
@@ -8125,7 +7946,6 @@ lemma tripleHalfImage_has_source {A : Finset ℕ} {N z : ℕ}
   · exact Or.inr rfl
   · exact Or.inl rfl
 
-/-- The four pieces of Bedert's power-three image. -/
 noncomputable def tripleOddLow (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
   (tripleHalfImage A N).filter fun z ↦ 3 * z ≤ N ∧ z % 2 = 1
 
@@ -8360,8 +8180,6 @@ lemma tripleUpperGood_add_high_even_le {A : Finset ℕ} {N : ℕ}
   change Z.card + E.card ≤ N / 6 + 3
   omega
 
-/-- With both odd classes present, the divisible-by-four high sumset has
-size at least the maximum used in Bedert's Lemma 10, up to one. -/
 lemma high_mod_four_max_le_sum_add_one {A : Finset ℕ} {N : ℕ}
     (h1 : (modFourPart (highThird A N) 1).Nonempty)
     (h3 : (modFourPart (highThird A N) 3).Nonempty) :
@@ -8471,7 +8289,6 @@ lemma card_modFour_parts (H : Finset ℕ) :
     (modFourPart H 2).card + (modFourPart H 3).card at h
   omega
 
-/-- The bad-image reserve used in the hard nonzero growth branch. -/
 lemma triple_bad_reserve {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hcase3 : 6 * (highThird A N).card < N + 144)
@@ -8547,8 +8364,6 @@ lemma triple_bad_reserve {A : Finset ℕ} {N : ℕ}
     have hAeq : A.card = B.card + Y.card + O.card + R.card + H.card := by
       omega
     omega
-
-/- ### Bedert's final auxiliary set `B₃` -/
 
 def tripleCentralMove (N z : ℕ) : ℕ := if 3 * z ≤ N then 2 * z else z
 
@@ -8962,10 +8777,6 @@ lemma modFour_self_subset {H : Finset ℕ} {r : ℕ} (hr : r = 0 ∨ r = 2) :
     Nat.add_mod, hx'.2, hy'.2]
   rcases hr with rfl | rfl <;> decide
 
-/-- Bedert's Lemma 10/Corollary 1 fork.  Either the middle-sixth/bad-set
-reserve is already of order `N/12`, or the divisible-by-four top sumset
-contains a progression whose length is at least half the size of the top
-third, up to one endpoint. -/
 lemma strong_reserve_or_fourAP {A : Finset ℕ} {N : ℕ}
     (hP : IsForbiddenTripleFree A) (hsub : A ⊆ Icc 1 N)
     (hlarge : N + 2 < 3 * A.card) :
@@ -9379,11 +9190,6 @@ lemma improved_same_part_bound {A : Finset ℕ} {N r a d len : ℕ}
   have hlenDiv : len ≤ 3 * (len / 3) + 2 := by omega
   omega
 
-/- The three numerical closures used in the hard nonzero-growth branch are
-kept separate from the combinatorial context.  Besides making the constants
-auditable, this prevents the Presburger procedure from having to normalize
-several dozen irrelevant set-theoretic hypotheses. -/
-
 lemma hard_finish_standard_strong {a y b d h n c : ℕ}
     (hn : 1000000000 ≤ n)
     (hd : 3 * d ≤ n / 3 + c)
@@ -9599,12 +9405,8 @@ lemma caseThree_nonzero_growth_hard {A : Finset ℕ} {N C : ℕ}
 
 end Bedert
 
-/- The remaining sections implement the quantitative form of Bedert's
-induction. -/
-
 open Bedert
 
-/-- Bedert's quantitative finite theorem, in the weaker form needed here. -/
 private theorem bedert_bound : ∃ C : ℕ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N,
     IsForbiddenTripleFree A → 3 * A.card ≤ N + C := by
   refine ⟨2000000000, ?_⟩
@@ -9751,8 +9553,6 @@ private theorem bedert_bound : ∃ C : ℕ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N,
           exact caseThree_nonzero_empty_one
             hP hsub hN1000 htail hdom hV1 hind3
 
-/-- If `A ⊆ {1, ..., N}` has no `a,b,c ∈ A` such that `a ∣ b+c` and
-`a < min b c`, then `|A| ≤ N/3 + O(1)`. -/
 theorem erdos_13 : ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, IsForbiddenTripleFree A →
     (A.card : ℝ) ≤ (N : ℝ) / 3 + C := by
   obtain ⟨C, hC⟩ := bedert_bound
@@ -9765,7 +9565,6 @@ theorem erdos_13 : ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, IsForbiddenTripl
 
 end E13R2
 
-/-- The `r = 2` case in the shape of the general statement (hypothesis over `Fin 2 → ℕ`). -/
 theorem r2_bound : ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N,
     (∀ a ∈ A, ∀ (b : Fin 2 → ℕ), (∀ i, b i ∈ A) → (∀ i, a < b i) → ¬ (a ∣ ∑ i, b i)) →
     (A.card : ℝ) ≤ (N : ℝ) / 3 + C := by
@@ -9780,7 +9579,6 @@ theorem r2_bound : ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N,
   rw [Fin.sum_univ_two] at key
   exact key
 
-/-- The hypothesis of the general Erdős 13 statement. -/
 def PR (r : ℕ) (A : Finset ℕ) : Prop :=
   ∀ a ∈ A, ∀ (b : Fin r → ℕ), (∀ i, b i ∈ A) → (∀ i, a < b i) → ¬ (a ∣ ∑ i, b i)
 
@@ -9794,7 +9592,6 @@ theorem pr_one_antichain (A : Finset ℕ) (h : PR 1 A) :
   intro a ha b hb hab hdvd
   exact h a ha (fun _ => b) (fun _ => hb) (fun _ => hab) (by simpa using hdvd)
 
-/-- A divisibility antichain inside `[1, N]` has at most `(N + 1) / 2` elements. -/
 theorem antichain_card_le (N : ℕ) (A : Finset ℕ) (hA : A ⊆ Icc 1 N)
     (h : ∀ a ∈ A, ∀ b ∈ A, a < b → ¬ a ∣ b) : A.card ≤ (N + 1) / 2 := by
   have hpos : ∀ a ∈ A, a ≠ 0 := by
@@ -9847,14 +9644,12 @@ theorem antichain_card_le (N : ℕ) (A : Finset ℕ) (hA : A ⊆ Icc 1 N)
             exact Nat.mul_dvd_mul_right (pow_dvd_pow 2 hpow) _
     _ = (N + 1) / 2 := Finset.card_range _
 
-/-- The statement for `r = 0`. -/
 theorem case_zero : ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR 0 A →
     (A.card : ℝ) ≤ (N : ℝ) / ((0 : ℕ) + 1) + C := by
   refine ⟨0, fun N A _ h => ?_⟩
   rw [pr_zero_empty A h]
   simp
 
-/-- The statement for `r = 1`. -/
 theorem case_one : ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR 1 A →
     (A.card : ℝ) ≤ (N : ℝ) / ((1 : ℕ) + 1) + C := by
   refine ⟨1, fun N A hA h => ?_⟩
@@ -9868,8 +9663,6 @@ theorem case_one : ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR 1 A →
     linarith
   linarith
 
-/-- The target statement follows from its restriction to `r ≥ 3`: the cases `r = 0, 1, 2` are
-`case_zero`, `case_one` and `r2_bound`. -/
 theorem general_of_ge_three
     (H3 : ∀ r : ℕ, 3 ≤ r → ∃ C : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A →
       (A.card : ℝ) ≤ (N : ℝ) / (r + 1) + C) :
@@ -9890,7 +9683,6 @@ theorem general_of_ge_three
   · obtain ⟨C, hC⟩ := H3 r h
     exact ⟨C, fun N A hA hP => hC N A hA hP⟩
 
-/-- Two-fold sums of a set with few gaps in `[s, M]` cover the middle of `[2s, 2M]`. -/
 theorem two_sum_interval (T : Finset ℕ) (s M γ : ℕ) (hT : T ⊆ Icc s M)
     (hγ : M - s + 1 ≤ T.card + γ) (z : ℕ) (h1 : 2 * s + 2 * γ ≤ z) (h2 : z + 2 * γ ≤ 2 * M) :
     ∃ x ∈ T, ∃ y ∈ T, x + y = z := by
@@ -9900,7 +9692,6 @@ theorem two_sum_interval (T : Finset ℕ) (s M γ : ℕ) (hT : T ⊆ Icc s M)
     omega
   by_contra hcon
   push Not at hcon
-  -- every candidate x is bad
   have hsub : Icc (max s (z - M)) (min M (z - s)) ⊆
       (Icc s M \ T) ∪ (Icc s M \ T).image (fun y => z - y) := by
     intro x hx
@@ -9935,8 +9726,6 @@ theorem two_sum_interval (T : Finset ℕ) (s M γ : ℕ) (hT : T ⊆ Icc s M)
       omega
   omega
 
-/-- `j`-fold sums (`j ≥ 2`) of a set with few gaps in `[s, M]` cover the middle of
-`[j s, j M]`. -/
 theorem sum_interval (T : Finset ℕ) (s M γ : ℕ) (hT : T ⊆ Icc s M) (hs : s ∈ T) (hM : M ∈ T)
     (hγ : M - s + 1 ≤ T.card + γ) (h5 : 5 * γ + 1 ≤ 2 * (M - s)) :
     ∀ j, 2 ≤ j → ∀ z, j * s + 2 * γ ≤ z → z + 2 * γ ≤ j * M →
@@ -9946,7 +9735,6 @@ theorem sum_interval (T : Finset ℕ) (s M γ : ℕ) (hT : T ⊆ Icc s M) (hs : 
     have h := Finset.card_sdiff_add_card_eq_card hT
     rw [Nat.card_Icc] at h
     omega
-  -- every window of length γ + 1 inside [s, M] meets T
   have hwin : ∀ lo, s ≤ lo → lo + γ ≤ M → ∃ x ∈ T, lo ≤ x ∧ x ≤ lo + γ := by
     intro lo hlo hhi
     by_contra hcon
@@ -9975,7 +9763,6 @@ theorem sum_interval (T : Finset ℕ) (s M γ : ℕ) (hT : T ⊆ Icc s M) (hs : 
     · simpa [Fin.sum_univ_two] using hxy
   | succ j hj ih =>
     intro z h1 h2
-    -- find x ∈ T with z - x in the range for j
     have hex : ∃ x ∈ T, j * s + 2 * γ + x ≤ z ∧ z + 2 * γ ≤ j * M + x := by
       have e1 : (j + 1) * s = j * s + s := by ring
       have e2 : (j + 1) * M = j * M + M := by ring
@@ -9987,7 +9774,6 @@ theorem sum_interval (T : Finset ℕ) (s M γ : ℕ) (hT : T ⊆ Icc s M) (hs : 
         exact ⟨s, hs, by omega, by omega⟩
       by_cases hc2 : j * s + 2 * γ + M ≤ z
       · exact ⟨M, hM, hc2, by omega⟩
-      -- interior case: window [z + 2γ - jM, z - js - 2γ]
       have hlo : s ≤ z + 2 * γ - j * M := by omega
       have hhi : z + 2 * γ - j * M + γ ≤ M := by omega
       obtain ⟨x, hx, hx1, hx2⟩ := hwin (z + 2 * γ - j * M) hlo hhi
@@ -10006,8 +9792,6 @@ theorem sum_interval (T : Finset ℕ) (s M γ : ℕ) (hT : T ⊆ Icc s M) (hs : 
       rw [hsum]
       omega
 
-/-- A dense segment forbids small elements below it: if `T = A ∩ [s, M]` has at most `γ` gaps
-and `a ∈ A` lies below `s`, then `a` exceeds `r (M - s) - 4 γ`. -/
 theorem dense_segment_forbids (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
     (s M γ : ℕ) (hs : s ∈ A) (hM : M ∈ A) (hsM : s ≤ M)
     (hγ : M - s + 1 ≤ (A.filter (fun x => s ≤ x ∧ x ≤ M)).card + γ)
@@ -10023,7 +9807,6 @@ theorem dense_segment_forbids (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : P
     Finset.mem_filter.mpr ⟨hs, le_refl _, hsM⟩
   have hMT : M ∈ A.filter (fun x => s ≤ x ∧ x ≤ M) :=
     Finset.mem_filter.mpr ⟨hM, hsM, le_refl _⟩
-  -- a multiple of a in [r s + 2γ, r M - 2γ]
   have hrd : r * (M - s) = r * M - r * s := Nat.mul_sub r M s
   have hrs : r * s ≤ r * M := Nat.mul_le_mul_left r hsM
   obtain ⟨z, hz1, hz2, hdvd⟩ : ∃ z, r * s + 2 * γ ≤ z ∧ z + 2 * γ ≤ r * M ∧ a ∣ z := by
@@ -10039,9 +9822,6 @@ theorem dense_segment_forbids (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : P
   rw [hsum]
   exact hdvd
 
-/-- A dense segment `[s, M]` of a `P_r` set whose top is the maximum of the set, in 'top interval
-shape' (hypotheses `hstop`, `hA`, `hB`): every smaller element `a` is matched injectively with a
-non-element `(r+1)a - (r-1)M` of the segment, so the whole set has at most `M - s + 1` elements. -/
 theorem segment_card_le (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
     (s M γ : ℕ) (hs : s ∈ A) (hM : M ∈ A) (hsM : s ≤ M)
     (hpos : ∀ a ∈ A, 0 < a) (hmax : ∀ a ∈ A, a ≤ M)
@@ -10059,7 +9839,6 @@ theorem segment_card_le (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
     Finset.mem_filter.mpr ⟨hs, le_refl _, hsM⟩
   have hMT : M ∈ A.filter (fun x => s ≤ x ∧ x ≤ M) :=
     Finset.mem_filter.mpr ⟨hM, hsM, le_refl _⟩
-  -- every low element has (r+1) a within 2γ of r M
   have key : ∀ a ∈ A, a < s → r * M < (r + 1) * a + 2 * γ := by
     intro a ha has
     by_contra hcon
@@ -10170,7 +9949,6 @@ theorem segment_card_le (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
       exact Nat.eq_of_mul_eq_mul_left (by omega) this
   omega
 
-/-- Arithmetic behind `top_nearly_full`. -/
 theorem tnf_arith (r s M γ W : ℕ) (hr : 2 ≤ r) (hsW : s + W = M)
     (hW : M ≤ (r + 1) * (W + 1 + γ))
     (hsmall : (r + 1) * ((r * r + 7 * r + 10) * γ + r * (r + 3)) ≤ r * M) :
@@ -10191,9 +9969,6 @@ theorem tnf_arith (r s M γ W : ℕ) (hr : 2 ≤ r) (hsW : s + W = M)
   · nlinarith [key, hWr, hrs, n1, n2, n3]
   · nlinarith [key, hWr, hrs, n1, n2, n3]
 
-/-- General-`r` analogue of Bedert's Case 1. Let `M = max A`. If the top interval
-`(rM/(r+1), M]` contains all but `γ` of its integers and `γ` is small compared with `M`, then
-`(r+1)|A| ≤ M + r`. -/
 theorem top_nearly_full (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
     (M : ℕ) (hM : M ∈ A) (hmax : ∀ a ∈ A, a ≤ M) (hpos : ∀ a ∈ A, 0 < a) (γ : ℕ)
     (hγ : ((Icc 1 M).filter (fun b => r * M < (r + 1) * b)).card
@@ -10214,7 +9989,6 @@ theorem top_nearly_full (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
   have hstop' : r * M < (r + 1) * s := (Finset.mem_filter.mp hsT).2
   have hsM : s ≤ M := hmax s hsA
   have hs0 : 0 < s := hpos s hsA
-  -- the top interval as a set of integers
   have hIccsub : Icc s M ⊆ (Icc 1 M).filter (fun b => r * M < (r + 1) * b) := by
     intro b hb
     rw [Finset.mem_Icc] at hb
@@ -10235,7 +10009,6 @@ theorem top_nearly_full (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
   have c3 := Finset.card_le_card hsegsub
   rw [Nat.card_Icc] at c1 c3
   have hγ' : M - s + 1 ≤ (A.filter (fun x => s ≤ x ∧ x ≤ M)).card + γ := by omega
-  -- size of the top interval
   have hsplit := Finset.card_filter_add_card_filter_not (s := Icc 1 M)
     (fun b => r * M < (r + 1) * b)
   rw [Nat.card_Icc] at hsplit
@@ -10271,7 +10044,6 @@ theorem top_nearly_full (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
   have hdiv1 := Nat.mul_div_le (r * M) (r + 1)
   have hdiv2 := Nat.div_add_mod (r * M) (r + 1)
   have hdiv3 := Nat.mod_lt (r * M) (show 0 < r + 1 by omega)
-  -- (r+1) |I| is between M and M + r
   have hI1 : M ≤ (r + 1) * ((Icc 1 M).filter (fun b => r * M < (r + 1) * b)).card := by
     have e : (r + 1) * ((Icc 1 M).filter (fun b => r * M < (r + 1) * b)).card
         + (r + 1) * (r * M / (r + 1)) = (r + 1) * M := by
@@ -10284,7 +10056,6 @@ theorem top_nearly_full (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
       rw [← Nat.mul_add, hsplit']
     have e2 : r * M + M = (r + 1) * M := by ring
     omega
-  -- arithmetic
   have hW : M ≤ (r + 1) * (M - s + 1 + γ) := by
     have h1 : ((Icc 1 M).filter (fun b => r * M < (r + 1) * b)).card ≤ M - s + 1 + γ := by omega
     exact le_trans hI1 (Nat.mul_le_mul_left _ h1)
@@ -10300,17 +10071,10 @@ theorem top_nearly_full (r : ℕ) (hr : 2 ≤ r) (A : Finset ℕ) (hPR : PR r A)
     Nat.mul_le_mul_left _ (le_trans hcard (by omega))
   omega
 
-/-- The dyadic engine (general-`r` form of Bedert's set `B₁`). Let `X ≤ N/2`. Every element
-`a ≤ X` of a `P_r` set `A ⊆ [1, N]` has a unique dyadic multiple `a·2^k` in `(X/2, X]`, these are
-distinct for distinct `a`, and none of them is a `y` such that `q·y` is a sum of `r` elements of
-`A ∩ (N/2, N]`. Hence the elements of `A` below `X` and the 'killed' `y` share `(X/2, X]`. -/
 theorem PR.mono' {r : ℕ} {A B : Finset ℕ} (h : PR r A) (hBA : B ⊆ A) : PR r B := by
   intro a ha b hb hlt
   exact h a (hBA ha) b (fun i => hBA (hb i)) hlt
 
-/-- The statement that remains open for `r ≥ 3`, in the form in which an induction on `N` needs
-it ('Case 3'): `N = max A`, the bound is known below `N`, every final segment `(m, N]` has more
-than `(N - m)/(r+1)` elements, and the top interval `(rN/(r+1), N]` is far from full. -/
 def Case3 (r C : ℕ) : Prop :=
   ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → N ∈ A →
     (∀ N' < N, ∀ A' ⊆ Icc 1 N', PR r A' → (r + 1) * A'.card ≤ N' + C) →
@@ -10320,7 +10084,6 @@ def Case3 (r C : ℕ) : Prop :=
       r * N < (r + 1) * ((r * r + 7 * r + 10) * γ + r * (r + 3))) →
     (r + 1) * A.card ≤ N + C
 
-/-- Induction frame: `Case3 r C` implies the bound `(r+1)|A| ≤ N + C` for all `P_r` sets. -/
 theorem frame (r C : ℕ) (hr : 2 ≤ r) (hCr : r ≤ C) (h3 : Case3 r C) :
     ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → (r + 1) * A.card ≤ N + C := by
   intro N
@@ -10373,7 +10136,6 @@ theorem frame (r C : ℕ) (hr : 2 ≤ r) (hCr : r ≤ C) (h3 : Case3 r C) :
         have := ih (N - 1) (by omega) A hsub hPR
         omega
 
-/-- Real form of the conclusion of `frame`. -/
 theorem frame_real (r C : ℕ) (hr : 2 ≤ r) (hCr : r ≤ C) (h3 : Case3 r C) :
     ∃ C' : ℝ, ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → (A.card : ℝ) ≤ (N : ℝ) / (r + 1) + C' := by
   refine ⟨(C : ℝ) / (r + 1), fun N A hAN hPR => ?_⟩
@@ -10383,7 +10145,6 @@ theorem frame_real (r C : ℕ) (hr : 2 ≤ r) (hCr : r ≤ C) (h3 : Case3 r C) :
   rw [← add_div, le_div_iff₀ hpos]
   linarith
 
-/-- The target follows from the open 'Case 3' statement for every `r ≥ 3`. -/
 theorem target_of_case3 (H : ∀ r : ℕ, 3 ≤ r → ∃ C : ℕ, r ≤ C ∧ Case3 r C) :
     type_of% @Erdos13.erdos_13.variants.general := by
   apply general_of_ge_three
@@ -10391,15 +10152,12 @@ theorem target_of_case3 (H : ∀ r : ℕ, 3 ≤ r → ∃ C : ℕ, r ≤ C ∧ C
   obtain ⟨C, hC, h3⟩ := H r hr
   exact frame_real r C (by omega) hC h3
 
-/-- The top part of `A` is a dense segment `[s, N]` with at most `γ` gaps whose span is at least
-about `N/(r+2)` (the hypotheses of `segment_card_le` with `M = N`). -/
 def DenseTop (r : ℕ) (A : Finset ℕ) (N s γ : ℕ) : Prop :=
   s ∈ A ∧ s ≤ N ∧ r * N < (r + 1) * s ∧ (∀ a ∈ A, a < s → (r + 1) * a ≤ r * N) ∧
   N - s + 1 ≤ (A.filter (fun x => s ≤ x ∧ x ≤ N)).card + γ ∧ 5 * γ + 1 ≤ 2 * (N - s) ∧
   r * s + 4 * r * γ + 10 * γ ≤ (r + 2) * (r * (N - s)) ∧
   (r + 2) * (r * s + 2 * γ) + 2 * (r + 1) * γ ≤ (r + 1) * (r * N)
 
-/-- A dense top segment of span at least about `N/(r+2)` gives the bound outright. -/
 theorem dense_top_bound (r : ℕ) (hr : 2 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N)
     (hPR : PR r A) (hN : N ∈ A) (s γ : ℕ) (h : DenseTop r A N s γ) :
     (r + 1) * A.card ≤ N + r := by
@@ -10415,9 +10173,6 @@ theorem dense_top_bound (r : ℕ) (hr : 2 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
   calc (r + 1) * A.card ≤ (r + 1) * (N - s + 1) := Nat.mul_le_mul_left _ hc
     _ ≤ N + r := h4
 
-/-- The open statement after removing every dense top segment of span at least about `N/(r+2)`:
-`N = max A`, the bound is known below `N`, final segments are dense, and no segment `[s, N]`
-with `s` in the top interval satisfies `DenseTop`. -/
 def Case3' (r C : ℕ) : Prop :=
   ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → N ∈ A →
     (∀ N' < N, ∀ A' ⊆ Icc 1 N', PR r A' → (r + 1) * A'.card ≤ N' + C) →
@@ -10434,7 +10189,6 @@ theorem case3_of_case3' (r C : ℕ) (hr : 2 ≤ r) (hCr : r ≤ C) (h : Case3' r
   · push Not at hD
     exact h N A hAN hPR hN hIH hdense hD
 
-/-- The target follows from the sharper open statement `Case3'` for every `r ≥ 3`. -/
 theorem target_of_case3' (H : ∀ r : ℕ, 3 ≤ r → ∃ C : ℕ, r ≤ C ∧ Case3' r C) :
     type_of% @Erdos13.erdos_13.variants.general := by
   apply target_of_case3
@@ -10442,17 +10196,12 @@ theorem target_of_case3' (H : ∀ r : ℕ, 3 ≤ r → ∃ C : ℕ, r ≤ C ∧ 
   obtain ⟨C, hC, h3⟩ := H r hr
   exact ⟨C, hC, case3_of_case3' r C (by omega) hC h3⟩
 
-/-- Type of a lower element relative to a dense segment `[s, M]` with `γ` gaps: the least multiple
-`a * k` of `a` that is at least `r s + 2γ` already exceeds `r M - 2γ`; so `a` lies in the sliver
-`((r M - 2γ)/k, (r s + 2γ)/(k - 1))` with `k ≥ r + 1`. -/
 def DenseSeg (r : ℕ) (A : Finset ℕ) (N s γ : ℕ) : Prop :=
   s ∈ A ∧ s ≤ N ∧ r * N < (r + 1) * s ∧
   N - s + 1 ≤ (A.filter (fun x => s ≤ x ∧ x ≤ N)).card + γ ∧ 5 * γ + 1 ≤ 2 * (N - s) ∧
   r * s + 4 * r * γ + 10 * γ ≤ (r + 2) * (r * (N - s)) ∧
   (r + 2) * (r * s + 2 * γ) + 2 * (r + 1) * γ ≤ (r + 1) * (r * N)
 
-/-- A dense segment `[s, N]` of span at least about `N/(r+2)` gives the bound, wherever it starts
-in the top interval: the elements of `A` between `rN/(r+1)` and `s` are counted trivially. -/
 theorem dense_seg_bound (r : ℕ) (hr : 2 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N)
     (hPR : PR r A) (hN : N ∈ A) (s γ : ℕ) (h : DenseSeg r A N s γ) :
     (r + 1) * A.card ≤ N + r := by
@@ -10511,8 +10260,6 @@ theorem dense_seg_bound (r : ℕ) (hr : 2 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
       = (r + 1) * A.card + (r + 1) * (r * N / (r + 1) + 1) := by ring
   linarith
 
-/-- The open statement after removing every dense segment `[s, N]` (any `s` in the top interval)
-of span at least about `N/(r+2)`. -/
 def Case3'' (r C : ℕ) : Prop :=
   ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → N ∈ A →
     (∀ N' < N, ∀ A' ⊆ Icc 1 N', PR r A' → (r + 1) * A'.card ≤ N' + C) →
@@ -10530,7 +10277,6 @@ theorem case3'_of_case3'' (r C : ℕ) (hr : 2 ≤ r) (hCr : r ≤ C) (h : Case3'
   · push Not at hD
     exact h N A hAN hPR hN hIH hdense hD
 
-/-- The target follows from the open statement `Case3''` for every `r ≥ 3`. -/
 theorem target_of_case3'' (H : ∀ r : ℕ, 3 ≤ r → ∃ C : ℕ, r ≤ C ∧ Case3'' r C) :
     type_of% @Erdos13.erdos_13.variants.general := by
   apply target_of_case3'
@@ -10555,7 +10301,6 @@ theorem card_le_of_mod_class (S : Finset ℕ) (L e : ℕ) (hS : S ⊆ Icc 1 L) :
           rw [← Nat.div_add_mod x e, ← Nat.div_add_mod x' e, hxx, hx.2, hx'.2]
     _ = L / e + 1 := Finset.card_range _
 
-/-- The real inequality behind the 'large period' case of the one-block theorem. -/
 theorem block_ineq (r e s L N x : ℝ) (hr : 3 ≤ r) (he : r + 2 ≤ e) (hes : 2 * e ≤ s)
     (h2L : 2 * L ≤ N) (h3 : 2 * (2 * L + s) ≤ 3 * N) (hx0 : 0 ≤ x) (hL0 : 0 ≤ L)
     (hN0 : 0 ≤ N)
@@ -10583,7 +10328,6 @@ theorem block_ineq (r e s L N x : ℝ) (hr : 3 ≤ r) (he : r + 2 ≤ e) (hes : 
     have h5 : ((r + 1) * x) * (2 * r) ≤ (N + 4 * (r + 1)) * (2 * r) := by nlinarith
     exact le_of_mul_le_mul_right h5 (by linarith)
 
-/-- Elements of an `r`-fold sumset of casts are casts of `r`-fold sums. -/
 theorem mem_rsum_natCast (s : ℕ) [NeZero s] (S : Finset ℕ) : ∀ (r : ℕ) (z : ZMod s),
     z ∈ rsum (S.image (fun n : ℕ => (n : ZMod s))) r →
     ∃ f : Fin r → ℕ, (∀ i, f i ∈ S) ∧ z = ((∑ i, f i : ℕ) : ZMod s)
@@ -10623,8 +10367,6 @@ theorem card_image_natCast_zmod (e : ℕ) (S : Finset ℕ) :
   have := (ZMod.natCast_eq_natCast_iff' _ _ _).mp hab
   simpa [Nat.mod_mod] using this
 
-/-- The shifted, scaled upper part of a one-block set has no `r`-fold zero sum modulo the
-minimum. -/
 theorem oneblock_zero_not_mem {r d : ℕ} {B : Finset ℕ} (hPR : PR r B)
     {s : ℕ} [NeZero s] (hs : s ∈ B) (hcong : ∀ b ∈ B, b % d = s % d) :
     (0 : ZMod s) ∉ rsum (((B.filter (fun b => s < b)).image (fun b => (b - s) / d)).image
@@ -10701,8 +10443,6 @@ theorem ob_arith5 (r m N y : ℕ) (h : (r + 1) * y ≤ N + (r + 1) * (6 + m)) :
   have h2 : (r + 1) * (6 + (m + 1)) = (r + 1) * (6 + m) + (r + 1) := by ring
   linarith
 
-/-- The one-block theorem with a class restriction, by induction on the room left for the
-modulus. -/
 theorem one_block_aux (r : ℕ) (hr : 3 ≤ r) : ∀ m d : ℕ, 1 ≤ d → r + 1 ≤ d + m →
     ∀ (N : ℕ) (B : Finset ℕ), B ⊆ Icc 1 N → PR r B → (∀ b ∈ B, N < 2 * b) →
       (∀ b ∈ B, ∀ b' ∈ B, b % d = b' % d) → (r + 1) * B.card ≤ N + (r + 1) * (6 + m) := by
@@ -10741,7 +10481,6 @@ theorem one_block_aux (r : ℕ) (hr : 3 ≤ r) : ∀ m d : ℕ, 1 ≤ d → r + 
     have hdvd : ∀ b ∈ B, s ≤ b → d ∣ b - s := by
       intro b hb hsb
       exact (Nat.modEq_iff_dvd' hsb).mp (hcong_s b hb).symm
-    -- cardinalities
     have hcard1 : (B.filter (fun b => s < b)).card + 1 = B.card := by
       have h1 := Finset.card_filter_add_card_filter_not (s := B) (p := fun b => s < b)
       have h2 : B.filter (fun b => ¬ s < b) = {s} := by
@@ -10786,7 +10525,6 @@ theorem one_block_aux (r : ℕ) (hr : 3 ≤ r) : ∀ m d : ℕ, 1 ≤ d → r + 
       have : B.card = 1 := by omega
       rw [this]
       nlinarith
-    -- Kneser
     have h0 := oneblock_zero_not_mem (r := r) (d := d) hPR hsB hcong_s
     obtain ⟨e, he, he2, hineq⟩ := kneser_zmod s _ (hSne.image _) r (by omega) h0
     rw [Finset.image_image] at hineq
@@ -10864,8 +10602,6 @@ theorem one_block_aux (r : ℕ) (hr : 3 ≤ r) : ∀ m d : ℕ, 1 ≤ d → r + 
       rw [← hcard1]
       exact ob_arith5 r m N _ hIH
 
-/-- One-block theorem: a set with the property all of whose elements exceed `N / 2` has at most
-`N / (r + 1) + r + 6` elements (for `r ≥ 3`). -/
 theorem one_block (r : ℕ) (hr : 3 ≤ r) (N : ℕ) (B : Finset ℕ) (hBN : B ⊆ Icc 1 N)
     (hPR : PR r B) (hbig : ∀ b ∈ B, N < 2 * b) :
     (r + 1) * B.card ≤ N + (r + 1) * (6 + r) :=
@@ -10885,30 +10621,23 @@ theorem cr_arith_small (r x c e L N s d : ℕ) (h1 : x ≤ (0 + 1) * c) (h2 : r 
 theorem cr_arith_big (r x c e q L N : ℕ) (hr : 2 ≤ r) (h1 : x ≤ (q + 1) * c)
     (h2 : r * c + 2 ≤ e + r) (h3 : q * e ≤ L) (h4 : r + 2 ≤ e) (h5 : e ≤ L)
     (h6 : 2 * L + e ≤ N) : (r + 1) * x ≤ N + (r + 1) := by
-  -- step 1: r x + 2 (q+1) ≤ (e + r)(q+1)
   have a1 : r * x ≤ r * ((q + 1) * c) := Nat.mul_le_mul_left r h1
   have a2 : r * ((q + 1) * c) + 2 * (q + 1) = (q + 1) * (r * c + 2) := by ring
   have a3 : (q + 1) * (r * c + 2) ≤ (q + 1) * (e + r) := Nat.mul_le_mul_left _ h2
   have a4 : (q + 1) * (e + r) = q * e + e + r * q + r := by ring
-  -- so r x + 2q + 2 ≤ q e + e + r q + r
   have a5 : r * x + 2 * q + 2 ≤ L + e + r * q + r := by linarith
-  -- (r+2) q ≤ L
   have a6 : (r + 2) * q ≤ q * e := by
     rw [Nat.mul_comm q e]
     exact Nat.mul_le_mul_right q h4
   have a7 : (r + 2) * q ≤ L := le_trans a6 h3
-  -- multiply a5 by (r+2):  (r+2) r x + 2(r+2)q + 2(r+2) ≤ (r+2)L + (r+2)e + r(r+2)q + r(r+2)
   have a8 : (r + 2) * (r * x + 2 * q + 2) ≤ (r + 2) * (L + e + r * q + r) :=
     Nat.mul_le_mul_left _ a5
-  -- r (r+2) q ≤ r L, so (r+2) r x + 2 (r+2) ≤ (r+2) L + (r+2) e + (r-2)(r+2) q + r (r+2)
   have a9 : r * ((r + 2) * q) ≤ r * L := Nat.mul_le_mul_left r a7
   have a10 : 2 * ((r + 2) * q) ≤ 2 * ((r + 2) * q) := le_refl _
-  -- combine into: r (r+2) x ≤ 2 r L + (r+2) e + (r+2) r
   have a11 : r * (r + 2) * x + 4 * L ≤ 2 * r * L + (r + 2) * e + r * (r + 2) + 2 * ((r + 2) * q)
       + 4 * L := by nlinarith [a8, a9]
   have a12 : r * (r + 2) * x ≤ 2 * r * L + (r + 2) * e + r * (r + 2) := by
     nlinarith [a8, a9, a7]
-  -- 3 (r+1) (2 r L + (r+2) e) ≤ (r+1)(3r+2) N
   have b1 : 3 * (r + 1) * (2 * r * L + (r + 2) * e)
       + 4 * (r + 1) * L = (r + 1) * (3 * r + 2) * (2 * L + e) + 4 * (r + 1) * e := by ring
   have b2 : (r + 1) * (3 * r + 2) * (2 * L + e) ≤ (r + 1) * (3 * r + 2) * N :=
@@ -10918,7 +10647,6 @@ theorem cr_arith_big (r x c e q L N : ℕ) (hr : 2 ≤ r) (h1 : x ≤ (q + 1) * 
   have b5 : (r + 1) * (3 * r + 2) * N ≤ 3 * r * (r + 2) * N := by
     apply Nat.mul_le_mul_right
     nlinarith
-  -- final
   have c1 : 3 * (r + 1) * (r * (r + 2) * x)
       ≤ 3 * (r + 1) * (2 * r * L + (r + 2) * e + r * (r + 2)) := Nat.mul_le_mul_left _ a12
   have c2 : 3 * r * (r + 2) * ((r + 1) * x) ≤ 3 * r * (r + 2) * (N + (r + 1)) := by
@@ -10926,8 +10654,6 @@ theorem cr_arith_big (r x c e q L N : ℕ) (hr : 2 ≤ r) (h1 : x ≤ (q + 1) * 
   have hpos : 0 < 3 * r * (r + 2) := by positivity
   exact Nat.le_of_mul_le_mul_left c2 hpos
 
-/-- Class-restricted sets: if all elements are congruent modulo `d ≥ 2`, the bound holds with no
-assumption on the minimum. Induction on the room left for the modulus. -/
 theorem class_aux (r : ℕ) (hr : 2 ≤ r) : ∀ m d : ℕ, 2 ≤ d → r + 1 ≤ d + m →
     ∀ (N : ℕ) (B : Finset ℕ), B ⊆ Icc 1 N → PR r B →
       (∀ b ∈ B, ∀ b' ∈ B, b % d = b' % d) → (r + 1) * B.card ≤ N + (r + 1) * (6 + m) := by
@@ -11070,15 +10796,11 @@ theorem class_aux (r : ℕ) (hr : 2 ≤ r) : ∀ m d : ℕ, 2 ≤ d → r + 1 �
       rw [← hcard1]
       exact ob_arith5 r m N _ hIH
 
-/-- Class-restricted sets satisfy the bound. -/
 theorem class_restricted (r : ℕ) (hr : 2 ≤ r) (d : ℕ) (hd : 2 ≤ d) (N : ℕ) (B : Finset ℕ)
     (hBN : B ⊆ Icc 1 N) (hPR : PR r B) (hcong : ∀ b ∈ B, ∀ b' ∈ B, b % d = b' % d) :
     (r + 1) * B.card ≤ N + (r + 1) * (6 + r) :=
   class_aux r hr r d hd (by omega) N B hBN hPR hcong
 
-/-- Structure at the minimum. Either the bound holds, or the minimum `s` is at most `N / 2` and
-the elements above `s` occupy at least two classes modulo a divisor `e ≥ r + 2` of `s`, with the
-Kneser bound `r c + 2 ≤ e + r` on the number `c` of classes. -/
 section Doubling
 
 theorem nsmul_mem_rsum {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
@@ -11088,13 +10810,8 @@ theorem nsmul_mem_rsum {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
       rw [rsum_succ, succ_nsmul]
       exact Finset.add_mem_add (nsmul_mem_rsum Y y hy n) hy
 
-/-- Doubling lemma: if both dilates `(r+1)·Y` and `(2r+2)·Y` avoid the `r`-fold sumset of `Y`
-(trivial stabiliser, multipliers invertible), then `(r + 2) |Y| ≤ e + r - 1`. -/
 end Doubling
 
-/-- Kneser's theorem for a set of natural numbers modulo `y`: if no sum of `r` elements of `U` is
-divisible by `y`, then `U` occupies at most `(e + r - 2)/r` residue classes modulo some divisor
-`e ≥ 2` of `y`. -/
 theorem card_le_of_mod_class_Icc (S : Finset ℕ) (a L e : ℕ) (hS : S ⊆ Icc (a + 1) (a + L)) :
     S.card ≤ (L / e + 1) * (S.image (· % e)).card := by
   apply Finset.card_le_mul_card_image
@@ -11112,7 +10829,6 @@ theorem card_le_of_mod_class_Icc (S : Finset ℕ) (a L e : ℕ) (hS : S ⊆ Icc 
           have hI := Finset.mem_Icc.mp (hS h1.1)
           have hI' := Finset.mem_Icc.mp (hS h2.1)
           simp only at hxx
-          -- x and x' are congruent modulo e and have the same quotient after the shift
           have hmod : (x - a - 1) % e = (x' - a - 1) % e := by
             have e1 : x = (x - a - 1) + (a + 1) := by omega
             have e2 : x' = (x' - a - 1) + (a + 1) := by omega
@@ -11125,9 +10841,6 @@ theorem card_le_of_mod_class_Icc (S : Finset ℕ) (a L e : ℕ) (hS : S ⊆ Icc 
           omega
     _ = L / e + 1 := Finset.card_range _
 
-/-- 'Tiny or huge': every element `a ≤ N/2` of a `P_r` set has a divisor `e ≥ 2` with
-`r·|U| ≤ (e + r - 2)·((N - N/2)/e + 1)`, where `U = A ∩ (N/2, N]`. For `|U|` well above `N/(2r)`
-this forces `e` to be bounded or comparable to `N`. -/
 theorem kneser_zmod_adm (s : ℕ) [NeZero s] (X : Finset (ZMod s)) (hX : X.Nonempty) (r : ℕ)
     (hr : 1 ≤ r) (h0 : (0 : ZMod s) ∉ rsum X r) :
     ∃ (e : ℕ) (he : e ∣ s), 2 ≤ e ∧
@@ -11173,7 +10886,6 @@ theorem kneser_zmod_adm (s : ℕ) [NeZero s] (X : Finset (ZMod s)) (hX : X.Nonem
     rw [ZMod.natCast_self]
     exact zero_mem_stb _
   have hne : NeZero e := ⟨Nat.pos_iff_ne_zero.mp hepos⟩
-  -- the kernel of the reduction map is the stabiliser
   have hker : univ.filter (fun z : ZMod s => (ZMod.castHom hedvd (ZMod e)) z = 0)
       = stb (rsum X r) := by
     ext z
@@ -11206,7 +10918,6 @@ theorem kneser_zmod_adm (s : ℕ) [NeZero s] (X : Finset (ZMod s)) (hX : X.Nonem
     obtain ⟨y, hy⟩ := ZMod.castHom_surjective hedvd t
     exact Finset.mem_image.mpr ⟨y, Finset.mem_univ y, hy⟩
   rw [huniv, himg, Finset.card_univ, Finset.card_univ, ZMod.card, ZMod.card] at hcardU
-  -- the sumset avoids the stabiliser
   have hdisj : Disjoint (rsum X r) (stb (rsum X r)) := by
     rw [Finset.disjoint_left]
     intro z hz hzH
@@ -11248,7 +10959,6 @@ theorem kneser_zmod_adm (s : ℕ) [NeZero s] (X : Finset (ZMod s)) (hX : X.Nonem
       exact ⟨Finset.mem_univ z, hcast⟩
     exact Finset.disjoint_left.mp hdisj hz hzH
 
-/-- Sums of `r` elements lie in the `r`-fold sumset (natural numbers cast to `ZMod s`). -/
 theorem sum_natCast_mem_rsum (s : ℕ) [NeZero s] (S : Finset ℕ) : ∀ (r : ℕ) (f : Fin r → ℕ),
     (∀ i, f i ∈ S) → ((∑ i, f i : ℕ) : ZMod s) ∈ rsum (S.image (fun n : ℕ => (n : ZMod s))) r
   | 0, f, _ => by simp [rsum_zero]
@@ -11258,8 +10968,6 @@ theorem sum_natCast_mem_rsum (s : ℕ) [NeZero s] (S : Finset ℕ) : ∀ (r : �
         (sum_natCast_mem_rsum s S r (fun i => f (Fin.castSucc i)) (fun i => hf _))
         (Finset.mem_image_of_mem _ (hf (Fin.last r)))
 
-/-- Kneser modulo `y` for natural numbers, with an admissible divisor: no sum of `r` elements of
-`U` is divisible by `e`. -/
 theorem kneser_nat_adm (U : Finset ℕ) (y r : ℕ) (hy : 0 < y) (hr : 1 ≤ r) (hU : U.Nonempty)
     (h : ∀ f : Fin r → ℕ, (∀ i, f i ∈ U) → ¬ y ∣ ∑ i, f i) :
     ∃ e : ℕ, e ∣ y ∧ 2 ≤ e ∧ r * (U.image (fun n => n % e)).card + 2 ≤ e + r ∧
@@ -11283,9 +10991,6 @@ theorem kneser_nat_adm (U : Finset ℕ) (y r : ℕ) (hy : 0 < y) (hr : 1 ≤ r) 
   rw [map_natCast]
   exact (ZMod.natCast_eq_zero_iff _ _).mpr hdvd
 
-/-- Kneser divisor at an element `a` of a `P_r` set: a divisor `e ≥ 2` of `a` such that the larger
-elements occupy few classes modulo `e`, no sum of `r` larger elements is divisible by `e`, and in
-particular no larger element is divisible by `e`. -/
 theorem kneser_divisor (r : ℕ) (hr : 1 ≤ r) (A : Finset ℕ) (hPR : PR r A) (a : ℕ) (ha : a ∈ A)
     (ha0 : 0 < a) (hne : (A.filter (fun b => a < b)).Nonempty) :
     ∃ e : ℕ, e ∣ a ∧ 2 ≤ e ∧
@@ -11303,8 +11008,6 @@ theorem kneser_divisor (r : ℕ) (hr : 1 ≤ r) (A : Finset ℕ) (hPR : PR r A) 
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
     exact Dvd.dvd.mul_left hdvd r
 
-/-- A choice of admissible divisors is injective: a divisor of `a` that divides no larger element
-of `A` cannot be the chosen divisor of a larger element. -/
 theorem admissible_divisor_injOn (A : Finset ℕ) (ε : ℕ → ℕ)
     (hdiv : ∀ a ∈ A, ε a ∣ a) (hadm : ∀ a ∈ A, ∀ b ∈ A, a < b → ¬ ε a ∣ b) :
     Set.InjOn ε (A : Set ℕ) := by
@@ -11316,7 +11019,6 @@ theorem admissible_divisor_injOn (A : Finset ℕ) (ε : ℕ → ℕ)
   · exact hadm a ha1 a' ha1' hlt (by rw [h]; exact hdiv a' ha1')
   · exact hadm a' ha1' a ha1 hgt (by rw [← h]; exact hdiv a ha1)
 
-/-- At most `E - 1` elements can have an admissible divisor `≤ E`. -/
 def DenseSegB (r : ℕ) (A : Finset ℕ) (N s γ : ℕ) : Prop :=
   s ∈ A ∧ s ≤ N ∧ N < 2 * s ∧
   N - s + 1 ≤ (A.filter (fun x => s ≤ x ∧ x ≤ N)).card + γ ∧ 5 * γ + 1 ≤ 2 * (N - s) ∧
@@ -11335,8 +11037,6 @@ theorem dense_segB_bound (r : ℕ) (hr : 3 ≤ r) (N : ℕ) (A : Finset ℕ) (hA
   have h1 := dense_segment_forbids r (by omega) A hPR s N γ hs hN hsN hγ h5 b hb hbs hpos
   omega
 
-/-- The open statement after removing also every dense top segment with
-`r (N - s) - 4γ ≥ N/2`. -/
 def Case3''' (r C : ℕ) : Prop :=
   ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → N ∈ A →
     (∀ N' < N, ∀ A' ⊆ Icc 1 N', PR r A' → (r + 1) * A'.card ≤ N' + C) →
@@ -11355,7 +11055,6 @@ theorem case3''_of_case3''' (r C : ℕ) (hr : 3 ≤ r) (hC : (r + 1) * (6 + r) �
   · push Not at hD
     exact h N A hAN hPR hN hIH hdense hDS hD
 
-/-- The target follows from the open statement `Case3'''` for every `r ≥ 3`. -/
 theorem target_of_case3''' (H : ∀ r : ℕ, 3 ≤ r →
     ∃ C : ℕ, (r + 1) * (6 + r) ≤ C ∧ Case3''' r C) :
     type_of% @Erdos13.erdos_13.variants.general := by
@@ -11365,10 +11064,8 @@ theorem target_of_case3''' (H : ∀ r : ℕ, 3 ≤ r →
   have hrC : r ≤ C := le_trans (by nlinarith) hC
   exact ⟨C, hrC, case3''_of_case3''' r C hr hC h3⟩
 
-/- ### Dense top part via the Freiman–Bardaji–Grynkiewicz alternative -/
-
 open E13R2.Bedert in
-/-- `kfold T j` is the `j`-fold sumset of `T`. -/
+
 def kfold (T : Finset ℕ) : ℕ → Finset ℕ
   | 0 => {0}
   | (j + 1) => kfold T j + T
@@ -11443,8 +11140,7 @@ theorem kfold_subset_Icc (T : Finset ℕ) (lo hi : ℕ) (hT : T ⊆ Icc lo hi) :
     omega
 
 open E13R2.Bedert in
-/-- Iterating the Bardaji–Grynkiewicz alternative: either the sumsets grow by `2|T| - 3` at every
-step, or some step produces a long progression. -/
+
 theorem bg_iter (T : Finset ℕ) (hT : T.Nonempty) : ∀ j : ℕ,
     ((2 * j + 1) * T.card ≤ (kfold T (j + 1)).card + 3 * j) ∨
     ∃ i, i < j ∧ (2 * i + 1) * T.card ≤ (kfold T (i + 1)).card + 3 * i ∧
@@ -11504,7 +11200,7 @@ theorem step_eq_one (T : Finset ℕ) (x : ℕ) (hx : x ∈ T) (hx1 : x + 1 ∈ T
   exact Nat.dvd_one.mp hd
 
 open E13R2.Bedert in
-/-- Adding a set with few gaps to a run of consecutive integers gives a longer run. -/
+
 theorem natAP_one_add_subset (S T : Finset ℕ) (a len t0 t1 : ℕ) (hS : natAP a 1 len ⊆ S)
     (hT : T ⊆ Icc t0 t1) (h0 : t0 ∈ T) (h1 : t1 ∈ T) (hgap : t1 + 1 < len + T.card + t0) :
     natAP (a + t0) 1 (len + (t1 - t0)) ⊆ S + T := by
@@ -11557,9 +11253,7 @@ theorem natAP_one_kfold (T : Finset ℕ) (t0 t1 : ℕ) (hT : T ⊆ Icc t0 t1) (h
     exact h
 
 open E13R2.Bedert in
-/-- A set `T` of more than half of the integers of `[lo, hi]`, containing `hi`, whose `r`-fold
-sumset cannot grow by `2|T| - 3` at every step, has an `r`-fold sumset containing a run of about
-`r |T|` consecutive integers. -/
+
 theorem long_run_in_kfold (r : ℕ) (hr : 2 ≤ r) (T : Finset ℕ) (lo hi : ℕ)
     (hT : T ⊆ Icc lo hi) (hhi : hi ∈ T) (c : ℕ) (hc : c + 1 = 2 * r)
     (hbig : r * hi + 3 * r < c * T.card + r * lo + 2)
@@ -11569,7 +11263,6 @@ theorem long_run_in_kfold (r : ℕ) (hr : 2 ≤ r) (T : Finset ℕ) (lo hi : ℕ
   have hlohi : lo ≤ hi := (Finset.mem_Icc.mp (hT hhi)).1
   have hrlohi : r * lo ≤ r * hi := Nat.mul_le_mul_left r hlohi
   have ht2 : 2 ≤ T.card := by omega
-  -- the least element of T
   set t0 := T.min' hTne with ht0def
   have ht0 : t0 ∈ T := Finset.min'_mem T hTne
   have ht0lo : lo ≤ t0 := (Finset.mem_Icc.mp (hT ht0)).1
@@ -11601,7 +11294,6 @@ theorem long_run_in_kfold (r : ℕ) (hr : 2 ≤ r) (T : Finset ℕ) (lo hi : ℕ
     have hrun := natAP_one_kfold T t0 hi hT' ht0 hhi (i + 2) a len hAPsub hgap n
     rw [hn] at hrun
     refine ⟨a + n * t0, len + n * (hi - t0), hrun, ?_⟩
-    -- arithmetic: r|T| ≤ len + n (hi - t0) + r
     have h1 : n * T.card ≤ n * (hi - t0) + n := by
       have := Nat.mul_le_mul_left n hspan
       linarith
@@ -11702,8 +11394,7 @@ theorem dense_top_arith3 (c r N t s m2 I a : ℕ) (hc : c + 1 = 2 * r) (hr : 2 �
   exact Nat.le_of_mul_le_mul_left e9 (by omega)
 
 open E13R2.Bedert in
-/-- The run produced by a dense top part: every positive `x` up to `len` divides a sum of `r`
-elements of the top part, and `len` is about `r |T|`. -/
+
 theorem dense_top_run (r : ℕ) (hr : 3 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N)
     (hN : N ∈ A) (c : ℕ) (hc : c + 1 = 2 * r)
     (hT : r * N + 2 * (c * (r + 1)) ≤
@@ -11742,7 +11433,6 @@ theorem dense_top_run (r : ℕ) (hr : 3 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN :
   obtain ⟨f, hf, hsum⟩ := exists_fin_sum_of_mem_kfold _ r y (hrun hy)
   exact ⟨f, hf, hsum ▸ hxy⟩
 
-/-- Counting in two blocks above the minimum `s` when the Kneser divisor at `s` is `s`. -/
 theorem two_block_count (N s : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N) (hs0 : 0 < s)
     (hsmin : ∀ b ∈ A, s ≤ b) :
     A.card ≤ 1 + ((A.filter (fun b => s < b)).image (fun n => n % s)).card + (N + 1 - 2 * s) := by
@@ -11787,8 +11477,6 @@ theorem two_block_count (N s : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N) (hs0 
       (A.filter (fun b => 2 * s ≤ b))
   omega
 
-/-- Dense top part: if the top interval `(rN/(r+1), N]` contains at least about `rL/(2r-1)`
-elements of `A`, then `(r+1)|A| ≤ N + (r+1)(r+6)`. -/
 theorem dense_top_BG (r : ℕ) (hr : 3 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N)
     (hPR : PR r A) (hN : N ∈ A)
     (hT : r * N + 2 * (2 * r - 1) * (r + 1) ≤
@@ -11893,12 +11581,10 @@ theorem dense_top_BG (r : ℕ) (hr : 3 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : 
         hAcard hm2 (by omega)
       omega
 
-/-- The top interval contains at least about `rL/(2r-1)` elements of `A`. -/
 def DenseTopBG (r : ℕ) (A : Finset ℕ) (N : ℕ) : Prop :=
   r * N + 2 * (2 * r - 1) * (r + 1) ≤
     (2 * r - 1) * (r + 1) * (A.filter (fun x => r * N < (r + 1) * x)).card
 
-/-- The open statement with the dense-top case removed as well. -/
 def Case3'''' (r C : ℕ) : Prop :=
   ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → N ∈ A →
     (∀ N' < N, ∀ A' ⊆ Icc 1 N', PR r A' → (r + 1) * A'.card ≤ N' + C) →
@@ -11916,7 +11602,6 @@ theorem case3'''_of_case3'''' (r C : ℕ) (hr : 3 ≤ r) (hC : (r + 1) * (6 + r)
     omega
   · exact h N A hAN hPR hN hIH hdense hDS hDSB hD
 
-/-- The target follows from the open statement `Case3''''` for every `r ≥ 3`. -/
 theorem target_of_case3'''' (H : ∀ r : ℕ, 3 ≤ r →
     ∃ C : ℕ, (r + 1) * (6 + r) ≤ C ∧ Case3'''' r C) :
     type_of% @Erdos13.erdos_13.variants.general := by
@@ -11924,8 +11609,6 @@ theorem target_of_case3'''' (H : ∀ r : ℕ, 3 ≤ r →
   intro r hr
   obtain ⟨C, hC, h4⟩ := H r hr
   exact ⟨C, hC, case3'''_of_case3'''' r C hr hC h4⟩
-
-/- ### Half-full top part (r ≥ 4): growth alternative -/
 
 theorem kfold_mono {S T : Finset ℕ} (h : S ⊆ T) : ∀ j, kfold S j ⊆ kfold T j := by
   intro j
@@ -11936,8 +11619,7 @@ theorem kfold_mono {S T : Finset ℕ} (h : S ⊆ T) : ∀ j, kfold S j ⊆ kfold
     exact Finset.add_subset_add ih h
 
 open E13R2.Bedert in
-/-- From a long progression in some `(i+2)`-fold sumset to a run of about `r|T|` consecutive
-integers in the `r`-fold sumset. -/
+
 theorem run_of_AP (r : ℕ) (T : Finset ℕ) (lo hi : ℕ) (hT : T ⊆ Icc lo hi) (hhi : hi ∈ T)
     (hhalf : hi / 2 + 1 < T.card + lo / 2) (hthree : hi + 2 < 3 * T.card + lo)
     (i : ℕ) (hi' : i + 2 ≤ r) (hGi : (2 * i + 1) * T.card ≤ (kfold T (i + 1)).card + 3 * i)
@@ -11982,7 +11664,6 @@ theorem run_of_AP (r : ℕ) (T : Finset ℕ) (lo hi : ℕ) (hT : T ⊆ Icc lo hi
   rw [h5] at hGi
   omega
 
-/-- Either the `(r-1)`-fold sumset of `T` is large, or the `r`-fold sumset contains a long run. -/
 theorem growth_or_run (r : ℕ) (hr : 3 ≤ r) (T : Finset ℕ) (lo hi : ℕ)
     (hT : T ⊆ Icc lo hi) (hhi : hi ∈ T)
     (hhalf : hi / 2 + 1 < T.card + lo / 2) (hthree : hi + 2 < 3 * T.card + lo) :
@@ -11998,12 +11679,10 @@ theorem growth_or_run (r : ℕ) (hr : 3 ≤ r) (T : Finset ℕ) (lo hi : ℕ)
   · right
     exact run_of_AP r T lo hi hT hhi hhalf hthree i (by omega) hGi hAP
 
-/-- Residues modulo `e` of a set inside a window of `k` full periods and a remainder `ρ ≤ e`. -/
 theorem card_le_periods (T : Finset ℕ) (lo hi e : ℕ) (hT : T ⊆ Icc lo hi) (he : 0 < e)
     (k ρ : ℕ) (hk : hi + 1 = lo + k * e + ρ) (hρ : ρ ≤ e) :
     T.card ≤ k * (T.image (fun n => n % e)).card + min (T.image (fun n => n % e)).card ρ := by
   have hsplit := Finset.card_filter_add_card_filter_not (s := T) (fun x => x < lo + k * e)
-  -- the main part
   have h1 : (T.filter (fun x => x < lo + k * e)).card ≤ k * (T.image (fun n => n % e)).card := by
     have hle : (T.filter (fun x => x < lo + k * e)).card ≤
         k * ((T.filter (fun x => x < lo + k * e)).image (fun n => n % e)).card := by
@@ -12047,7 +11726,6 @@ theorem card_le_periods (T : Finset ℕ) (lo hi e : ℕ) (hT : T ⊆ Icc lo hi) 
     calc (T.filter (fun x => x < lo + k * e)).card
         ≤ k * ((T.filter (fun x => x < lo + k * e)).image (fun n => n % e)).card := hle
       _ ≤ k * (T.image (fun n => n % e)).card := Nat.mul_le_mul_left k hmono
-  -- the remainder
   have h2a : (T.filter (fun x => ¬ x < lo + k * e)).card ≤ ρ := by
     have hsub : T.filter (fun x => ¬ x < lo + k * e) ⊆ Icc (lo + k * e) hi := by
       intro x hx
@@ -12082,8 +11760,6 @@ theorem card_le_periods (T : Finset ℕ) (lo hi e : ℕ) (hT : T ⊆ Icc lo hi) 
       min (T.image (fun n => n % e)).card ρ := le_min h2b h2a
   omega
 
-/-- A set of more than half of the integers of a window cannot lie in `(e+r-2)/r` classes modulo
-a modulus `e` not longer than the window. -/
 theorem no_small_modulus_arith (r e k ρ c t K : ℕ) (hr : 3 ≤ r) (he : 2 ≤ e) (hk : 1 ≤ k)
     (hc : r * c + 2 ≤ e + r) (ht : t ≤ k * c + min c ρ) (hK : 2 ≤ K)
     (hbig : k * e + ρ + K ≤ 2 * t) : False := by
@@ -12137,15 +11813,12 @@ theorem compl_mod_inj (s u v : ℕ) (hu : u < s) (hv : v < s)
       have h2 : (s - v) % s = s - v := Nat.mod_eq_of_lt (by omega)
       omega
 
-/-- Growth case: the residues modulo `s` of the elements of `A ∩ (s, 2s)` give forbidden values
-of the `(r1)`-fold top sums (`r1 + 1 = r`), inside a window of at least `s` consecutive integers. -/
 theorem growth_case_count (r r1 : ℕ) (hr1 : r1 + 1 = r) (N s lo W : ℕ) (A T : Finset ℕ)
     (hPR : PR r A) (hs : s ∈ A) (hs0 : 0 < s) (hTA : ∀ x ∈ T, x ∈ A ∧ s < x)
     (hTlo : T ⊆ Icc lo N) (hW : lo + W = N) (hwin : s ≤ r1 * W + 1) :
     (A.filter (fun b => s < b ∧ b < 2 * s)).card + (kfold T r1).card ≤ r1 * W + 1 := by
   have hkf : kfold T r1 ⊆ Icc (r1 * lo) (r1 * N) := kfold_subset_Icc T lo N hTlo r1
   have hNexp : r1 * N = r1 * lo + r1 * W := by rw [← hW]; ring
-  -- the map b ↦ the element of the window congruent to -b modulo s
   have hmaps : ∀ b ∈ A.filter (fun b => s < b ∧ b < 2 * s),
       r1 * lo + (s - (b + r1 * lo) % s) % s ∈ Icc (r1 * lo) (r1 * N) \ kfold T r1 := by
     intro b hb
@@ -12216,7 +11889,6 @@ theorem growth_case_arith (r2 W t kc a1 acard : ℕ) (hr2 : 1 ≤ r2)
   have e5 : 1 ≤ r2 * r2 := Nat.mul_pos hr2 hr2
   omega
 
-/-- The half-full top part, growth alternative. -/
 theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N)
     (hPR : PR r A) (hN : N ∈ A) (lo W : ℕ) (hlo : lo = r * N / (r + 1) + 1) (hW : lo + W = N)
     (hK : W + 1 + 2 * r + 2 ≤ 2 * (A.filter (fun x => r * N < (r + 1) * x)).card)
@@ -12256,7 +11928,6 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
     omega
   have hWexp : (r + 1) * lo + (r + 1) * W = (r + 1) * N := by rw [← hW]; ring
   have hNexp : (r + 1) * N = r * N + N := by ring
-  -- Kneser divisor at s
   have hsN : s < N := by omega
   have hne : (A.filter (fun b => s < b)).Nonempty := ⟨N, Finset.mem_filter.mpr ⟨hN, hsN⟩⟩
   obtain ⟨e, hes, he2, hcnt, hadm, -⟩ := kneser_divisor r (by omega) A hPR s hs hspos hne
@@ -12270,7 +11941,6 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
       e + r := by
     have := Nat.mul_le_mul_left r hcT
     omega
-  -- e exceeds the window
   have heW : W + 1 < e := by
     by_contra hcon
     push Not at hcon
@@ -12285,7 +11955,6 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
     have := Nat.div_add_mod (W + 1) e
     have e1 : (W + 1) / e * e = e * ((W + 1) / e) := Nat.mul_comm _ _
     omega
-  -- T is injective modulo e
   have hTinj : ((A.filter (fun x => r * N < (r + 1) * x)).image (fun n => n % e)).card =
       (A.filter (fun x => r * N < (r + 1) * x)).card := by
     apply Finset.card_image_of_injOn
@@ -12301,14 +11970,12 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
       have : x - x' = 0 := Nat.eq_zero_of_dvd_of_lt (Nat.dvd_of_mod_eq_zero h0) (by omega)
       omega
   rw [hTinj] at hcT'
-  -- 2(r+1)|T| ≥ N + (r+1)(2r+2)
   have hT2 : N + (r + 1) * (2 * r + 2) ≤
       (r + 1) * (2 * (A.filter (fun x => r * N < (r + 1) * x)).card) := by
     have := Nat.mul_le_mul_left (r + 1) hK
     have e1 : (r + 1) * (W + 1 + 2 * r + 2) = (r + 1) * W + (r + 1) * (2 * r + 2) + (r + 1) := by
       ring
     omega
-  -- e = s
   have hes' : e = s := by
     by_contra hne'
     obtain ⟨k, hk⟩ := hes
@@ -12321,7 +11988,6 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
     have he_le : 2 * e ≤ s := by
       have := Nat.mul_le_mul_left e hk2
       rw [hk]; omega
-    -- 4e ≤ N but e + r ≥ r|T| + 2
     have h1 := Nat.mul_le_mul_left (2 * (r + 1)) hcT'
     have e1 : 2 * (r + 1) * (r * (A.filter (fun x => r * N < (r + 1) * x)).card + 2) =
         r * ((r + 1) * (2 * (A.filter (fun x => r * N < (r + 1) * x)).card)) + 4 * (r + 1) := by
@@ -12339,7 +12005,6 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
     have h5 : N ≤ r * N := Nat.le_mul_of_pos_left N (by omega)
     omega
   rw [hes'] at hcT'
-  -- non-top elements are below 2s
   have hbelow : ∀ b ∈ A, (r + 1) * b ≤ r * N → b < 2 * s := by
     intro b hb hbT
     by_contra hcon
@@ -12355,7 +12020,6 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
     have e5 : r * ((r + 1) * (2 * r + 2)) = 2 * (r * (r * r)) + 4 * (r * r) + 2 * r := by ring
     have h6 : r * r ≤ r * (r * r) := Nat.le_mul_of_pos_left (r * r) (by omega)
     omega
-  -- the window contains s consecutive integers
   obtain ⟨r2, hr2⟩ : ∃ r2, r2 + 2 = r := ⟨r - 2, by omega⟩
   have hTle : (A.filter (fun x => r * N < (r + 1) * x)).card ≤ W + 1 := by
     have := Finset.card_le_card hTsub
@@ -12368,7 +12032,6 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
     have h3 : 3 * W ≤ (r2 + 1) * W := Nat.mul_le_mul_right W (by omega)
     omega
   have hcount := growth_case_count r (r2 + 1) (by omega) N s lo W A _ hPR hs hspos hTA hTsub hW hwin
-  -- |A| ≤ 1 + |A ∩ (s, 2s)| + |T|
   have hAcard : A.card ≤ 1 + (A.filter (fun b => s < b ∧ b < 2 * s)).card +
       (A.filter (fun x => r * N < (r + 1) * x)).card := by
     have hsub : A ⊆ insert s ((A.filter (fun b => s < b ∧ b < 2 * s)) ∪
@@ -12401,8 +12064,6 @@ theorem half_top_growth (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN
   have := Nat.mul_le_mul_left (r + 1) hfin
   omega
 
-/- ### Half-full top part (r ≥ 4): progression alternative -/
-
 theorem sum_ite_fin (r m s : ℕ) (hm : m ≤ r) :
     ∑ j : Fin r, (if (j : ℕ) < m then s else 0) = m * s := by
   rw [Fin.sum_univ_eq_sum_range (fun i => if i < m then s else 0) r, Finset.sum_ite,
@@ -12414,7 +12075,6 @@ theorem sum_ite_fin (r m s : ℕ) (hm : m ≤ r) :
     omega
   rw [this, Finset.card_range]
 
-/-- A dyadic piece of the overlap set `{b : b, b + s ∈ A}`, shifted by `s`, is a `P_r` set. -/
 theorem derived_piece_PR (r : ℕ) (hr : 1 ≤ r) (A : Finset ℕ) (hPR : PR r A) (s x' x : ℕ)
     (hx : x ≤ 2 * x' + 1) :
     PR r (((A.filter (fun b => s < b ∧ b + s ∈ A)).filter
@@ -12431,7 +12091,6 @@ theorem derived_piece_PR (r : ℕ) (hr : 1 ≤ r) (A : Finset ℕ) (hPR : PR r A
     have h3 := hbeq j
     exact ⟨h2.1, h2.2.1, h2.2.2, h1.2.2, by omega⟩
   obtain ⟨q, hq⟩ := hdvd
-  -- bounds for the sum
   have hsum_lo : r * (b0 - s + 1) ≤ ∑ j, f j := by
     have : ∑ _j : Fin r, (b0 - s + 1) ≤ ∑ j, f j :=
       Finset.sum_le_sum (fun j _ => by have := hlt j; omega)
@@ -12441,7 +12100,6 @@ theorem derived_piece_PR (r : ℕ) (hr : 1 ≤ r) (A : Finset ℕ) (hPR : PR r A
       Finset.sum_le_sum (fun j _ => by have := (hbj j).2.2.2; omega)
     simpa using this
   have hi0 : x' + 1 ≤ b0 - s := by omega
-  -- r < q < 2r
   have hq1 : r < q := by
     by_contra hcon
     push Not at hcon
@@ -12460,7 +12118,6 @@ theorem derived_piece_PR (r : ℕ) (hr : 1 ≤ r) (A : Finset ℕ) (hPR : PR r A
     omega
   obtain ⟨m, hm⟩ : ∃ m, q = r + m := ⟨q - r, by omega⟩
   have hmr : m ≤ r := by omega
-  -- the forbidden sum
   refine hPR b0 hb0P.1 (fun j => b j + (if (j : ℕ) < m then s else 0)) ?_ ?_ ?_
   · intro j
     by_cases hjm : (j : ℕ) < m
@@ -12484,7 +12141,6 @@ theorem derived_piece_PR (r : ℕ) (hr : 1 ≤ r) (A : Finset ℕ) (hPR : PR r A
     calc (b0 - s) * (r + m) + r * s + m * s = ((b0 - s) + s) * (r + m) := by ring
       _ = b0 * (r + m) := by rw [← hb0s]
 
-/-- Cardinality of a dyadic piece of the overlap set. -/
 theorem derived_piece_card (r : ℕ) (hr : 3 ≤ r) (A : Finset ℕ) (hPR : PR r A) (s x' x : ℕ)
     (hx : x ≤ 2 * x' + 1) :
     (r + 1) * ((A.filter (fun b => s < b ∧ b + s ∈ A)).filter
@@ -12510,7 +12166,6 @@ theorem derived_piece_card (r : ℕ) (hr : 3 ≤ r) (A : Finset ℕ) (hPR : PR r
     have h1 := (Finset.mem_filter.mp hb).2
     omega
 
-/-- The overlap set has density below `1/2`: `4(r+1)·#{b ≤ s + x} ≤ (r+5)x + C₀`. -/
 theorem derived_halving (r : ℕ) (hr : 4 ≤ r) (A : Finset ℕ) (hPR : PR r A) (s : ℕ) :
     ∀ x : ℕ, 4 * ((r + 1) * ((A.filter (fun b => s < b ∧ b + s ∈ A)).filter
       (fun b => b ≤ s + x)).card) ≤ (r + 5) * x + 24 * (r * ((r + 1) * (r + 6))) := by
@@ -12596,7 +12251,6 @@ theorem half_run_arith (r N s t I p a C0 ν : ℕ) (hr : 4 ≤ r)
     (hp : 4 * ((r + 1) * p) ≤ (r + 5) * ν + C0) (hν : ν + 2 * s = N)
     (hs : r * t + 1 ≤ s + r) (ht : N + (r + 1) * (2 * r + 2) ≤ (r + 1) * (2 * t)) :
     (r + 1) * a ≤ N + 2 * r + 2 + C0 := by
-  -- 2(r+1)s ≥ rN
   have hII : r * N ≤ 2 * ((r + 1) * s) := by
     have h1 := Nat.mul_le_mul_left (2 * (r + 1)) hs
     have e1 : 2 * (r + 1) * (r * t + 1) = r * ((r + 1) * (2 * t)) + 2 * (r + 1) := by ring
@@ -12636,8 +12290,6 @@ theorem half_run_arith (r N s t I p a C0 ν : ℕ) (hr : 4 ≤ r)
   have e5 : (r + 1) * ν = r * ν + ν := by ring
   omega
 
-/-- With `N < 3s` every residue class modulo `s` holds at most two elements above `s`; the
-classes holding two are counted by the overlap set `{b : b, b + s ∈ A}`. -/
 theorem card_le_overlap (N s : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N) (hs0 : 0 < s)
     (hsmin : ∀ b ∈ A, s ≤ b) (h3s : N < 3 * s) :
     A.card ≤ 1 + ((A.filter (fun b => s < b)).image (fun n => n % s)).card +
@@ -12721,8 +12373,7 @@ theorem card_le_overlap (N s : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N) (hs0 
   omega
 
 open E13R2.Bedert in
-/-- Half-full top part, progression alternative: a long run in the `r`-fold sumset of the top
-part. -/
+
 theorem half_top_run (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N)
     (hPR : PR r A) (hN : N ∈ A) (lo W : ℕ) (hlo : lo = r * N / (r + 1) + 1) (hW : lo + W = N)
     (hK : W + 1 + 2 * r + 2 ≤ 2 * (A.filter (fun x => r * N < (r + 1) * x)).card)
@@ -12773,7 +12424,6 @@ theorem half_top_run (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : 
   have e_W : (r + 1) * W = r * W + W := by ring
   have h4len : N ≤ 4 * len := by omega
   have h3s : N < 3 * s := by omega
-  -- the Kneser divisor at s is s
   have hsN : s < N := by omega
   have hne : (A.filter (fun b => s < b)).Nonempty := ⟨N, Finset.mem_filter.mpr ⟨hN, hsN⟩⟩
   obtain ⟨e, hes, he2, hcnt, hadm, -⟩ := kneser_divisor r (by omega) A hPR s hs hspos hne
@@ -12815,8 +12465,6 @@ theorem half_top_run (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : 
     omega
   exact half_run_arith r N s _ _ _ A.card _ ν hr hcnt hAcard hp hν (by omega) ht
 
-/-- Half-full top part, `r ≥ 4`: if the top interval `(rN/(r+1), N]` contains at least
-`(N - rN/(r+1))/2 + r + 1` elements of `A`, then `(r+1)|A| ≤ N + C`. -/
 theorem half_top_bound (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN : A ⊆ Icc 1 N)
     (hPR : PR r A) (hN : N ∈ A)
     (hK : N + 2 * r + 2 ≤
@@ -12872,11 +12520,9 @@ theorem half_top_bound (r : ℕ) (hr : 4 ≤ r) (N : ℕ) (A : Finset ℕ) (hAN 
       omega
     · exact half_top_run r hr N A hAN hPR hN _ W rfl hW hK' a len hrun hlen _ hs hsmin hsT h2s
 
-/-- The top interval is more than half full (with a margin `r + 1`). -/
 def HalfTop (r : ℕ) (A : Finset ℕ) (N : ℕ) : Prop :=
   N + 2 * r + 2 ≤ r * N / (r + 1) + 2 * (A.filter (fun x => r * N < (r + 1) * x)).card
 
-/-- The open statement with the half-full-top case removed for `r ≥ 4`. -/
 def Case3''''' (r C : ℕ) : Prop :=
   ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → N ∈ A →
     (∀ N' < N, ∀ A' ⊆ Icc 1 N', PR r A' → (r + 1) * A'.card ≤ N' + C) →
@@ -12896,7 +12542,6 @@ theorem case3''''_of_case3''''' (r C : ℕ) (hr : 3 ≤ r)
     omega
   · exact h N A hAN hPR hN hIH hdense hDS hDSB hDT (fun h4 hHT => hH ⟨h4, hHT⟩)
 
-/-- The target follows from the open statement `Case3'''''` for every `r ≥ 3`. -/
 theorem target_of_case3''''' (H : ∀ r : ℕ, 3 ≤ r →
     ∃ C : ℕ, 2 * r + 2 + 24 * (r * ((r + 1) * (r + 6))) ≤ C ∧ Case3''''' r C) :
     type_of% @Erdos13.erdos_13.variants.general := by
@@ -12910,15 +12555,10 @@ theorem target_of_case3''''' (H : ∀ r : ℕ, 3 ≤ r →
 
 end
 
-/- Source: lean/SolBlocks.lean -/
-/- Core and residue counts for two and three blocks in the `r = 3` case. -/
-
 section
 
 open Finset
 
-/-- Residues occurring at each of the first `k` positive levels of width `a`,
-with the residue itself at most `s`. The two-level construction is from SOLO blocks 152–153. -/
 def levelCore (A : Finset ℕ) (a k s : ℕ) : Finset ℕ :=
   (Icc 1 s).filter fun c => ∀ i : Fin k, (i.val + 1) * a + c ∈ A
 
@@ -12943,7 +12583,6 @@ theorem pr3_ne_sum_mul {A : Finset ℕ} (hPR : PR 3 A) {a x y z q : ℕ}
     Matrix.cons_val_two]
   simpa [add_assoc, Nat.mul_comm] using heq
 
-/-- Above `3t/(3k+1)`, every putative divisible sum in a core fits within its levels. -/
 theorem levelCore_pr_high {A B : Finset ℕ} {a k s t : ℕ} (hPR : PR 3 A)
     (hB : B ⊆ levelCore A a k s) (hhi : ∀ c ∈ B, c ≤ t ∧ 3 * t < (3 * k + 1) * c) :
     PR 3 B := by
@@ -12990,7 +12629,6 @@ theorem levelCore_pr_high {A B : Finset ℕ} {a k s t : ℕ} (hPR : PR 3 A)
         (i + j + l) * a + (b 0 + b 1 + b 2) := by ring
     _ = q * (a + c) := by rw [hs, hsum]; ring
 
-/-- The upper dyadic slice of the two-level core has the one-block bound. -/
 def solRow (A : Finset ℕ) (a j : ℕ) : Finset ℕ :=
   (Icc 1 (a - 1)).filter fun c => j * a + c ∈ A
 
@@ -13022,7 +12660,6 @@ theorem solRow_card_image (A : Finset ℕ) (a j : ℕ) :
     ((solRow A a j).image (fun c => j * a + c)).card = (solRow A a j).card :=
   Finset.card_image_of_injOn (fun _ _ _ _ h => Nat.add_left_cancel h)
 
-/-- Count a two-block set by its residue classes and its double incidences. -/
 theorem two_block_card_core {A : Finset ℕ} {N a : ℕ} (hAN : A ⊆ Icc 1 N)
     (hPR : PR 3 A) (ha : a ∈ A) (hamin : ∀ x ∈ A, a ≤ x) (hN : N < 3 * a) :
     A.card ≤ 1 + ((A.filter fun x => a < x).image (· % a)).card +
@@ -13067,7 +12704,6 @@ theorem two_block_card_core {A : Finset ℕ} {N a : ℕ} (hAN : A ⊆ Icc 1 N)
   have hV : V.card = S.card := solRow_card_image A a 2
   omega
 
-/-- Count a three-block set by two copies of its residues and its triple incidences. -/
 theorem three_block_card_core {A : Finset ℕ} {N a : ℕ} (hAN : A ⊆ Icc 1 N)
     (hPR : PR 3 A) (ha : a ∈ A) (hamin : ∀ x ∈ A, a ≤ x) (hN : N < 4 * a) :
     A.card ≤ 1 + 2 * ((A.filter fun x => a < x).image (· % a)).card +
@@ -13182,8 +12818,6 @@ theorem levelCore_two_card_le_residues {A : Finset ℕ} {a s : ℕ} (hs : s < a)
   exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨h1, by omega⟩,
     levelCore_mem_level hc (by omega) (by omega)⟩
 
-/-- Absolute two-block bound used as an input to the three-level core estimate.
-This uses the two-level core from SOLO, with a finite dyadic decomposition. -/
 theorem card_filter_cut (D : Finset ℕ) {u t : ℕ} (hut : u ≤ t) :
     (D.filter (fun c => c ≤ t)).card = (D.filter (fun c => c ≤ t ∧ u < c)).card +
       (D.filter (fun c => c ≤ u)).card := by
@@ -13197,11 +12831,7 @@ theorem card_filter_cut (D : Finset ℕ) {u t : ℕ} (hut : u ≤ t) :
   rw [heq] at h
   exact h.symm
 
-/-- The part of a three-level core above one third of its scale is a two-block `P₃` set. -/
 end
-
-/- Source: lean/AstraMarks.lean -/
-/- Disjoint physical marks for all zero-triple-free projections of each anchor. -/
 
 section
 
@@ -13291,9 +12921,6 @@ theorem simultaneous_mark_trim {N : ℕ} (hN : 0 < N) {A : Finset ℕ} (hAN : A 
   exact ⟨S, Finset.filter_subset _ _, by omega, fun b hb => (Finset.mem_filter.mp hb).2⟩
 
 end
-
-/- Source: lean/AstraDyadic.lean -/
-/- Signed doubling and the number of residues hit by a finite initial segment. -/
 
 section
 
@@ -13391,9 +13018,6 @@ theorem modulo_two_block_increment (f : G ≃ G) (B : Finset G)
 end SignedHits
 end
 
-/- Source: lean/SolGeneralBlocks.lean -/
-/- Residue caps and the absolute few-block argument for general r. -/
-
 section
 
 open Finset
@@ -13414,8 +13038,6 @@ theorem prResidueError_pos {r : ℕ} (hr : 0 < r) : 0 < prResidueError r := by
   unfold prResidueError
   positivity
 
-/-- After discarding a bounded number of elements, every remaining base has a near-generic
-residue cap for the entire suffix of the original set. -/
 theorem pr_good_residues {r N : ℕ} {A : Finset ℕ} (hr : 1 ≤ r)
     (hAN : A ⊆ Icc 1 N) (hPR : PR r A) :
     ∃ S ⊆ A, A.card ≤ S.card + prGoodCutoff r ∧
@@ -13617,9 +13239,6 @@ theorem pr_block_core_count {r N a k : ℕ} {A : Finset ℕ} (hAN : A ⊆ Icc 1 
   omega
 
 end
-
-/- Source: lean/SolFewBlocks.lean -/
-/- Absolute bound for fewer than r positive blocks when r is at least five. -/
 
 section
 
@@ -13903,9 +13522,6 @@ theorem pr_few_blocks_absolute {r k : ℕ} (hr : 5 ≤ r) (hk : 1 ≤ k) (hkr : 
 
 end
 
-/- Source: lean/SolResiduePairs.lean -/
-/- A uniform bound on successful additions inside a zero-sum-avoiding residue set. -/
-
 section
 
 open Finset
@@ -14119,8 +13735,6 @@ theorem residue_exit_card_eq_missing {G : Type*} [AddCommGroup G] [DecidableEq G
   change W.card + (C.filter (fun z => z - x ∉ C)).card = C.card at hC2
   omega
 
-/-- Among any nonempty subset of a zero-sum-avoiding residue set, some period exits
-at least half that subset's cardinality of residue classes. -/
 theorem rsum_row_worst_exit {G : Type*} [AddCommGroup G] [DecidableEq G] [Fintype G]
     {r : ℕ} (hr : 3 ≤ r) {C X : Finset G} (hzero : (0 : G) ∉ rsum C r)
     (hX : X ⊆ C) (hne : X.Nonempty) :
@@ -14152,9 +13766,6 @@ theorem rsum_row_worst_exit {G : Type*} [AddCommGroup G] [DecidableEq G] [Fintyp
   exact (not_lt_of_ge (hM.trans hTotal)) hstrict
 
 end
-
-/- Source: lean/SolLargeR.lean -/
-/- Uniform many-block bound from counting failed shifts in a dense-suffix frame. -/
 
 section
 
@@ -14586,7 +14197,6 @@ theorem pr_dense_many_good_rows {r N a : ℕ} {A S : Finset ℕ} (hr : 20 ≤ r)
   exact shift_pair_contradiction K J.card F X.card U.card P.card Q.card
     (by exact_mod_cast (show 0 < K by omega)) hF hXi hT hU hP hQ (by exact_mod_cast hPQ)
 
-/-- The general Erdős 13 bound for each fixed r at least twenty. -/
 theorem pr_ge_twenty (r : ℕ) (hr : 20 ≤ r) :
     ∃ C : ℕ, r ≤ C ∧ ∀ N : ℕ, ∀ A ⊆ Icc 1 N, PR r A → (r + 1) * A.card ≤ N + C := by
   obtain ⟨c, hc, hFew⟩ := pr_few_blocks_absolute (r := r) (k := r - 1)
@@ -14635,9 +14245,6 @@ theorem pr_ge_twenty (r : ℕ) (hr : 20 ≤ r) :
     exact pr_dense_many_good_rows hr hAN hPR hS ha hdense hres hbulk (hr.trans (Nat.le_of_not_gt hK))
 
 end
-
-/- Source: lean/AstraOddRoots.lean -/
-/- Counting the first four possible lengths of an odd-root doubling chain. -/
 
 section
 
@@ -14822,9 +14429,6 @@ theorem four_length_blocks {b r T : ℕ} [NeZero b] {A : Finset ℕ}
 
 end
 
-/- Source: lean/AstraPhysicalRuns.lean -/
-/- Runs on physical doubling chains and the exact two-period increment. -/
-
 section
 
 open Finset
@@ -14957,9 +14561,6 @@ theorem physical_period_transfer {b n : ℕ} [NeZero b] (B : Finset (ZMod b))
 
 end
 
-/- Source: lean/AstraMixedUpperBuckets.lean -/
-/- Counting private and shared vacancies by their actual residue class. -/
-
 namespace MixedUpper
 
 open Finset
@@ -15054,9 +14655,6 @@ theorem bucket_slots {b : ℕ} [NeZero b] {D S : Finset ℕ} {C : Finset (ZMod b
   omega
 
 end MixedUpper
-
-/- Source: lean/AstraMidRayNine.lean -/
-/- Vacant odd-part slots for matched residues from nine periods onward. -/
 
 namespace MixedUpper
 
@@ -15194,8 +14792,6 @@ private theorem nine_doubled_vacancy {b N : ℕ} [NeZero b] (hb : Odd b) (hN : 9
       pr3_ne_sum_mul (q:=9) hpr haIn hjIn h2 h2 (by omega) (by omega) (by omega) (by omega)
     exact ⟨x,vacant2 hxc (by omega) (by omega) (by omega) (by omega) hn hd,hxc,by omega⟩
 
-/-- Matched residues admit one vacant whole odd-part slot per charge. Two charges
-in the same residue have two distinct choices. -/
 theorem nine_buckets {b N : ℕ} [NeZero b] (hb : Odd b) (hN : 9*b≤N)
     (B : Finset (ZMod b)) (f : ZMod b ≃ ZMod b) (hf : ∀ z, f z=2*z)
     (S : Finset ℕ) (hSD : S⊆residueInterval B b N) (hpr : PR 3 S) :
@@ -15227,9 +14823,6 @@ theorem nine_buckets {b N : ℕ} [NeZero b] (hb : Odd b) (hN : 9*b≤N)
     · exact ⟨v,x,hv,hx,hvc,hxc,eq⟩
 
 end MixedUpper
-
-/- Source: lean/AstraOddAnchor.lean -/
-/- The four-length count at a retained odd anchor in the dense induction frame. -/
 
 section
 
@@ -15323,9 +14916,6 @@ theorem signed_good_odd_anchor_late {A : Finset ℕ} {b N : ℕ} [NeZero b] (hb 
   omega
 
 end
-
-/- Source: lean/AstraSignedRays.lean -/
-/- Signed words and exact stationarity after folding the two representatives. -/
 
 section
 
@@ -15433,9 +15023,6 @@ theorem rayDomain_perm {b : ℕ} [NeZero b] (f : ZMod b ≃ ZMod b) (hf : ∀ x,
     rw [rayRep_after_perm f hf,f.apply_symm_apply]
 
 end
-
-/- Source: lean/AstraRayCounts.lean -/
-/- Exact physical marginals of a signed residue word. -/
 
 section
 
@@ -15553,9 +15140,6 @@ theorem signed_residue_marginal {b : ℕ} [NeZero b] (B : Finset (ZMod b))
 
 end
 
-/- Source: lean/AstraOddObjectiveTransfer.lean -/
-/- Exact physical dyadic run budgets and missing-pair transfers. -/
-
 namespace OddObjective
 
 open Finset
@@ -15563,7 +15147,6 @@ open Finset
 def runBudget {b : ℕ} (B : Finset (ZMod b)) (n : ℕ) : ℤ :=
   ((residueInterval B b n).card : ℤ) - (dyadicSources (residueInterval B b n)).card
 
-/-- The count of runs is nondecreasing, with at most one new run per integer. -/
 theorem runBudget_diff {b m n : ℕ} (B : Finset (ZMod b)) (hmn : m ≤ n) :
     0 ≤ runBudget B n - runBudget B m ∧ runBudget B n - runBudget B m ≤ (n : ℤ) - m := by
   classical
@@ -15615,7 +15198,6 @@ theorem runBudget_transfer {b n : ℕ} [NeZero b] (B : Finset (ZMod b))
   push_cast
   ring
 
-/-- Count the lifts of each nonzero residue individually, also at a truncated endpoint. -/
 theorem residueInterval_lifts {b n : ℕ} [NeZero b] (B : Finset (ZMod b)) (h0 : 0 ∉ B) :
     (residueInterval B b n).card = ∑ z ∈ B, (n-z.val)/b := by
   classical
@@ -15663,7 +15245,6 @@ def missingPairRays {b : ℕ} [NeZero b] (B : Finset (ZMod b)) (f : ZMod b ≃ Z
     Finset (ZMod b) :=
   (positiveRays b).filter (fun z => raySign B z = 0 ∧ raySign B (f z) = 0)
 
-/-- The full two-period gain misses one site for each absent pair of adjacent digits. -/
 theorem missing_pair_identity {b : ℕ} [NeZero b] (B : Finset (ZMod b)) (f : ZMod b ≃ ZMod b)
     (hf : ∀ x, f (-x) = -(f x)) (hB : ∀ x ∈ B, -x ∉ B) (hc : ∀ x, -x ∈ B → f x ∉ B) :
     2 * B.card + (missingPairRays B f).card = b/2 + (B ∩ hitPre f B).card := by
@@ -15717,14 +15298,10 @@ theorem runBudget_transfer_missing {b n : ℕ} [NeZero b] (B : Finset (ZMod b))
 
 end OddObjective
 
-/- Source: lean/AstraCertificate.lean -/
-/- Soundness of rational upper-bound rows for a profile in a coordinate box. -/
-
 namespace AstraCertificate
 
 open scoped BigOperators
 
-/-- One selected upper-bound inequality, with its proposed multiplier. -/
 structure Row (n : ℕ) where
   coefficient : Fin n → ℚ
   rhs : ℚ
@@ -15732,7 +15309,6 @@ structure Row (n : ℕ) where
 
 variable {m n : ℕ}
 
-/-- Sparse input permits repeated coordinates, which contribute additively. -/
 structure IntervalTerm where
   start : ℕ
   stop : ℕ
@@ -15744,20 +15320,16 @@ def combinedCoefficient (rows : Fin m → Row n) (j : Fin n) : ℚ :=
 def combinedRhs (rows : Fin m → Row n) : ℚ :=
   ∑ i, (rows i).weight * (rows i).rhs
 
-/-- The upper contribution of coefficient `r` on the interval `[lo, hi]`. -/
 def boxTerm (r lo hi : ℚ) : ℚ :=
   if 0 ≤ r then r * hi else r * lo
 
-/-- Apply the weighted rows, then charge the residual objective to the box. -/
 def upperBound (rows : Fin m → Row n) (objective lo hi : Fin n → ℚ) : ℚ :=
   combinedRhs rows +
     ∑ j, boxTerm (objective j - combinedCoefficient rows j) (lo j) (hi j)
 
-/-- Positive for an infeasibility certificate, in the units of its weights. -/
 def margin (rows : Fin m → Row n) (lo hi : Fin n → ℚ) : ℚ :=
   -upperBound rows (fun _ => 0) lo hi
 
-/-- Both checkers perform only finite rational arithmetic. -/
 def checksMargin (rows : Fin m → Row n) (lo hi : Fin n → ℚ) (claimed : ℚ) : Bool :=
   decide ((∀ i, 0 ≤ (rows i).weight) ∧ 0 < claimed ∧ margin rows lo hi = claimed)
 
@@ -15766,7 +15338,6 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 def evaluate (c : Fin n → ℚ) (x : Fin n → K) : K :=
   ∑ j, (c j : K) * x j
 
-/-- Explicit charge for real or rational row errors, before any normalization. -/
 def errorCharge (rows : Fin m → Row n) (error : Fin m → K) : K :=
   ∑ i, ((rows i).weight : K) * error i
 
@@ -15794,8 +15365,6 @@ theorem boxTerm_sound (r lo hi : ℚ) (y : K) (hl : (lo : K) ≤ y) (hu : y ≤ 
   · rw [boxTerm, ite_eq_right h, Rat.cast_mul]
     exact mul_le_mul_of_nonpos_left hl (Rat.cast_nonpos.mpr (le_of_lt (lt_of_not_ge h)))
 
-/-- Works for signed objectives and signed box endpoints. Errors may already be
-included in the rational right sides, in which case take `error = 0`. -/
 theorem upperBound_sound (rows : Fin m → Row n) (objective lo hi : Fin n → ℚ)
     (x : Fin n → K) (error : Fin m → K) (hw : ∀ i, 0 ≤ (rows i).weight)
     (hl : ∀ j, (lo j : K) ≤ x j) (hu : ∀ j, x j ≤ (hi j : K))
@@ -15831,18 +15400,11 @@ theorem checksMargin_elim (rows : Fin m → Row n) (lo hi : Fin n → ℚ)
 
 end AstraCertificate
 
-/- Source: lean/AstraOddCertificates.lean -/
-/- Integer dual certificates for the periodic signed-word model. The original
-model and dual weights are due to Astra. The finite certificate translation and
-the profile soundness proof were prepared by Codex for Jordan's Erdős 13 work. -/
-
 namespace AstraOddCertificates
 
 open Finset
 open scoped BigOperators
 
-/-- The angular cells have width `1/angular`. Pack `q` is cell `q/2` and
-parameter parity `q%2`. A positive or negative digit selects that representative. -/
 structure Scheme where
   grid : ℕ
   depth : ℕ
@@ -15867,8 +15429,6 @@ def canonicalWord (w : List ℤ) : List ℤ :=
 def layer (s : Scheme) (j cell par : ℕ) : ℕ := 2*(s.grid*j+cell)+par
 def wordStart (s : Scheme) : ℕ := 2*s.grid*s.depth
 
-/-- Carried cell and parity of the signed residue `z * 2^j * t`. All
-coordinates are evaluated at the interior midpoint using signed Euclidean division. -/
 def layerFeature (s : Scheme) (q j : ℕ) (z : ℤ) : ℕ :=
   let den : ℤ := 2*s.angular
   let h : ℤ := 2^j
@@ -15878,7 +15438,6 @@ def layerFeature (s : Scheme) (q j : ℕ) (z : ℤ) : ℕ :=
   let par := ((h*(q%2 : ℕ)-carry)%2).toNat
   layer s j cell par
 
-/-- Shift zero is the prefix. Shift one is the suffix after folding. -/
 def wordFeature (s : Scheme) (q shift : ℕ) (w : List ℤ) : ℕ :=
   let short := (w.drop shift).take (s.depth-1)
   if s.stationary = 1 then wordStart s + wordCode (canonicalWord short)
@@ -15901,7 +15460,6 @@ def observed (s : Scheme) (q : ℕ) (w : List ℤ) : Terms :=
   if s.stationary = 0 then levels else
     (wordFeature s q 1 w, 1) :: (wordFeature s q 0 w, -1) :: levels
 
-/-- Strictly between the anchor and the indicated height in units of `den`. -/
 def initialCount (den target signedMid : ℤ) : ℤ :=
   max 0 ((target-signedMid-1)/den - (den-signedMid)/den)
 
@@ -15909,8 +15467,6 @@ def runs : List ℤ → ℤ → ℕ
   | [], _ => 0
   | h::t, z => (if h = z ∧ t.headD 0 ≠ z then 1 else 0) + runs t z
 
-/-- One entry for each root, with its sign and the number of retained powers.
-Repeated entries count distinct physical roots at that parameter. -/
 def roots (s : Scheme) (q : ℕ) : List (ℤ × ℕ) :=
   let den : ℤ := 2*s.angular
   let mid : ℤ := (2*(q/2)+1 : ℕ)
@@ -15922,7 +15478,6 @@ def roots (s : Scheme) (q : ℕ) : List (ℤ × ℕ) :=
         some (z, ((List.range s.depth).filter fun j => decide ((2:ℤ)^j*y < cap)).length)
       else none
 
-/-- Numerator `endpoint` parametrises the reduced height `endpoint/angular`. -/
 def objective (s : Scheme) (endpoint q : ℕ) (w : List ℤ) : ℤ :=
   let den : ℤ := 2*s.angular
   let mid : ℤ := (2*(q/2)+1 : ℕ)
@@ -15942,15 +15497,22 @@ inductive Key where
   | word (tag : ℕ) (side : ℤ)
   | triple (i j k p q z : ℕ)
 
-/-- The word tag excludes the common feature offset. Triple rows are valid
-when one of the two possible carries gives the indicated output parity. -/
+def Key.valid (s : Scheme) : Key → Bool
+  | .cap => true
+  | .marginal j c p side =>
+    decide (0 < j ∧ j < s.depth ∧ c < s.grid ∧ p < 2 ∧ (side = -1 ∨ side = 1))
+  | .word _ side => decide (s.stationary ≠ 0 ∧ (side = -1 ∨ side = 1))
+  | .triple i j k p q z =>
+    decide (i < s.grid ∧ j < s.grid ∧ k < s.grid ∧ p < 2 ∧ q < 2 ∧ z < 2) &&
+      [1,2].any (fun a => let n := i+j+k+a
+        decide (n%s.grid = 0 ∧ (n/s.grid)%2 = (p+q+z)%2))
+
 def Key.terms (s : Scheme) : Key → Terms
   | .cap => (List.range (2*s.grid)).map (fun n => (n,1))
   | .marginal j c p side => [(layer s j c p,side),(layer s 0 c p,-side)]
   | .word tag side => [(wordStart s + tag,side)]
   | .triple i j k p q z => [(layer s 0 i p,1),(layer s 0 j q,1),(layer s 0 k z,1)]
 
-/-- The common right-hand-side denominator is 10800 for grids 4 and 8. -/
 def Key.rhs (s : Scheme) : Key → ℤ
   | .cap => 3601
   | .triple .. => 10800 / (s.grid : ℤ)
@@ -15973,8 +15535,6 @@ noncomputable def packMass (s : Scheme) (x : Mass) (q : ℕ) : ℝ :=
 noncomputable def rowValue (s : Scheme) (x : Mass) (k : Key) : ℝ :=
   score s x (fun q w => applyPrices (observed s q w) (coefficient (k.terms s)))
 
-/-- Counts may be unnormalised. `b` is the reference modulus. Both sides of
-the pack error are needed because a pack's residual coefficient may be negative. -/
 structure Profile (s : Scheme) (x : Mass) (b : ℝ)
     (rowError : Key → ℝ) (packError : ℕ → ℝ) : Prop where
   nonneg : ∀ q < s.angular, ∀ w ∈ words s.depth, 0 ≤ x q w
@@ -16005,6 +15565,16 @@ structure Dual where
 
 def Dual.price (c : Dual) (s : Scheme) (i : ℕ) : ℤ :=
   if h : i < c.prices.size then c.prices[i] else rawPrice s c.entries i
+
+def Dual.validRows (c : Dual) (s : Scheme) : Bool :=
+  c.entries.all fun e => e.key.valid s
+
+def Dual.validPrices (c : Dual) (s : Scheme) : Bool :=
+  (List.range c.prices.size).all fun i => c.prices[i]! == rawPrice s c.entries i
+
+def Dual.validPack (c : Dual) (s : Scheme) (endpoint q : ℕ) : Bool :=
+  (words s.depth).all fun w => decide (100000000 * objective s endpoint q w ≤
+    applyPrices (observed s q w) (c.price s) + c.packUpper[q]!)
 
 def Dual.upperSum (c : Dual) (s : Scheme) : ℤ :=
   ∑ q ∈ range s.angular, c.packUpper[q]!
@@ -16056,8 +15626,6 @@ private theorem price_eq (c : Dual) (s : Scheme) (hp : c.validPrices s = true)
     simpa [getElem!_pos, h] using hh
   · rfl
 
-/-- A checked integer receipt gives the upper bound with its complete weighted
-row and pack errors in the original, unnormalised units. -/
 theorem integer_bound {s : Scheme} {x : Mass} {b : ℝ} {er ep}
     (P : Profile s x b er ep) (c : Dual) (obj : ℕ → List ℤ → ℤ)
     (hrows : c.validRows s = true) (hp : c.validPrices s = true)
@@ -16116,6 +15684,45 @@ theorem endpoint_bound {s : Scheme} {x : Mass} {b : ℝ} {er ep}
   rw [hscale] at h
   linarith only [h]
 
+def totalWeight : List Entry → ℕ
+  | [] => 0
+  | e::es => e.weight + totalWeight es
+
+def Dual.packWeight (c : Dual) (s : Scheme) : ℕ :=
+  ∑ q ∈ range s.angular, (c.packUpper[q]!).natAbs
+
+def Dual.validErrors (c : Dual) (s : Scheme) (rowBudget : ℕ := 35) (packBudget : ℕ := 86) : Bool :=
+  decide (totalWeight c.entries ≤ rowBudget*100000000 ∧ c.packWeight s ≤ packBudget*100000000)
+
+private theorem rowCharge_bound (er : Key → ℝ) (a : ℝ) (h : ∀ k, er k ≤ a) (es : List Entry) :
+    rowCharge er es ≤ (totalWeight es : ℝ)*a := by
+  induction es with
+  | nil => simp [totalWeight, rowCharge]
+  | cons e es ih =>
+    have he := mul_le_mul_of_nonneg_left (h e.key) (show (0 : ℝ) ≤ e.weight by positivity)
+    simp only [rowCharge, totalWeight, Nat.cast_add, add_mul]
+    exact add_le_add he ih
+
+theorem Dual.error_le (c : Dual) (s : Scheme) {rowBudget packBudget : ℕ}
+    (hv : c.validErrors s rowBudget packBudget = true)
+    {er : Key → ℝ} {ep : ℕ → ℝ} {a t : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t)
+    (hrow : ∀ k, er k ≤ a) (hpack : ∀ q < s.angular, ep q ≤ t) :
+    c.error s er ep ≤ rowBudget*a+packBudget*t := by
+  obtain ⟨hw, hp⟩ := of_decide_eq_true hv
+  have hw' : (totalWeight c.entries : ℝ) ≤ rowBudget*100000000 := by exact_mod_cast hw
+  have hp' : (c.packWeight s : ℝ) ≤ packBudget*100000000 := by exact_mod_cast hp
+  have h₁ := (rowCharge_bound er a hrow c.entries).trans (mul_le_mul_of_nonneg_right hw' ha)
+  have identity (q : ℕ) : ((c.packUpper[q]!).natAbs : ℝ) = |(c.packUpper[q]! : ℝ)| := by
+    rw [Nat.cast_natAbs, Int.cast_abs]
+  have rhs : (c.packWeight s : ℝ)*t = ∑ q ∈ range s.angular, |(c.packUpper[q]! : ℝ)| * t := by
+    simp only [Dual.packWeight, Nat.cast_sum, identity, Finset.sum_mul]
+  have h₂ := Finset.sum_le_sum (s := range s.angular) (fun (q : ℕ) hq =>
+    mul_le_mul_of_nonneg_left (hpack q (Finset.mem_range.mp hq)) (abs_nonneg (c.packUpper[q]! : ℝ)))
+  rw [← rhs] at h₂
+  have h₃ := h₂.trans (mul_le_mul_of_nonneg_right hp' ht)
+  unfold Dual.error
+  linarith only [h₁,h₃]
+
 def Certified (s : Scheme) (e : ℕ) (cap : ℚ) : Prop :=
   ∀ {x : Mass} {b : ℝ} {er ep} {a t : ℝ}, Profile s x b er ep →
     0 ≤ a → 0 ≤ t → (∀ k, er k ≤ a) → (∀ q < s.angular, ep q ≤ t) →
@@ -16132,8 +15739,6 @@ theorem certify {s : Scheme} {e : ℕ} {cap : ℚ} (c : Dual)
   rw [hvalue] at h₁
   linarith only [h₁,h₂]
 
-/-- A reduced physical count `y` inherits the endpoint score with unit rightward
-growth and monotonicity to the left. The transport error is in cardinality units. -/
 def Transport (s : Scheme) (x : Mass) (b v y transportError : ℝ) : Prop :=
   ∀ e, 2*s.angular ≤ e → e ≤ 4*s.angular →
     y ≤ score s x (objective s e) + max 0 ((v - (e : ℝ)/s.angular)*b) + transportError
@@ -16195,9 +15800,6 @@ private theorem transfer_layer (s : Scheme) (p q : ℕ) (c : Dual) (xs : List (�
     · have h₁ := h (z,j) (List.mem_cons_self ..) hz
       simpa [packLayers2, applyPrices, hz] using add_le_add h₁ ht
 
-/-- Forward only when all nonzero letters at all active layers become at least
-    as profitable, both head choices become no larger, and the constant pack
-    allowance grows. Equal retained-root lists preserve the complete gap cost. -/
 def oddPackDominates (c : Dual) (s : Scheme) (e p q : ℕ) : Bool :=
   decide (s.stationary ≤ 1 ∧ roots s p = roots s q ∧ c.packUpper[p]! ≤ c.packUpper[q]!) &&
     (([-1,0,1] : List ℤ).all fun z =>
@@ -16253,9 +15855,6 @@ theorem oddPackDominates_sound {c : Dual} {s : Scheme} {e p q : ℕ}
     (old.trans (add_le_add hobs hup))
 
 end AstraOddCertificates
-
-/- Source: lean/AstraOddObjectiveMidpoint.lean -/
-/- Sharp one-sided midpoint lift bounds at every odd-period endpoint. -/
 
 namespace OddObjective
 
@@ -16349,9 +15948,6 @@ private theorem oriented_midpoint {D b t j : ℕ} (_hD : 0 < D) (hj : j < D)
     · nlinarith only [hu,hp,hav]
     · nlinarith only [hl,hq,hav]
 
-/-- The doubled endpoint is constant on an open cell. For an odd endpoint
-numerator the edge threshold can sit at the midpoint, where the strict
-midpoint convention gives the lower estimate required by the subtraction. -/
 theorem endpoint_lift_bounds {D b t j e : ℕ} (hb : 0 < b) (hD : 0 < D) (hj : j < D)
     (ht : t ≤ b) (hl : j*b < D*t) (hu : D*t < (j+1)*b) (he : 2*D ≤ e)
     (z : ℤ) (hz : z = 1 ∨ z = -1) :
@@ -16397,9 +15993,6 @@ theorem endpoint_lift_bounds {D b t j e : ℕ} (hb : 0 < b) (hD : 0 < D) (hj : j
     exact_mod_cast hlow
 
 end OddObjective
-
-/- Source: lean/AstraOddObjectiveHoles.lean -/
-/- Disjoint isolated holes in the terminal half of the modulus interval. -/
 
 namespace OddObjective
 
@@ -16457,7 +16050,6 @@ private theorem terminal_hole {b N : ℕ} [NeZero b] (hb : Odd b) (hn : 49*b ≤
   · exact ⟨u,mem_filter.mpr ⟨mem_Ioc.mpr ⟨hu.1,hu.2.1⟩,huz.symm ▸ hr.1⟩,hsu,
       hup,hu.2.2.1,by rwa [ite_eq_right (by omega)]⟩
 
-/-- One unused isolated site in the final half for each active adjacent residue pair. -/
 theorem terminal_packing {b N : ℕ} [NeZero b] (hb : Odd b) (hn : 49*b ≤ N)
     (B : Finset (ZMod b)) (f : ZMod b ≃ ZMod b) (hf : ∀ x, f x = 2*x)
     {S : Finset ℕ} (hPR : PR 3 S) :
@@ -16486,11 +16078,7 @@ theorem terminal_packing {b N : ℕ} [NeZero b] (hb : Odd b) (hn : 49*b ≤ N)
   obtain ⟨-,ha,hb,hc,-⟩ := hg z hz
   exact ⟨ha,hb,hc⟩
 
-/-- The early-run deduction and isolated terminal holes can be subtracted together. -/
 end OddObjective
-
-/- Source: lean/AstraThreeCells.lean -/
-/- Integer sumset inequalities for the angular cells in the three-summand receipts. -/
 
 section
 
@@ -16498,9 +16086,6 @@ open Finset
 open scoped Pointwise
 
 end
-
-/- Source: lean/AstraGrid.lean -/
-/- Parity-lattice grid counts and zero-triple rows with explicit endpoint errors. -/
 
 section
 
@@ -16623,9 +16208,6 @@ theorem triple_lattice_row {X Y Z : Finset ℤ} (hx : X.Nonempty) (hy : Y.Nonemp
   omega
 
 end
-
-/- Source: lean/AstraWordMass.lean -/
-/- The physical mass in each signed-word pack of the odd-reference model. -/
 
 section
 
@@ -16793,7 +16375,6 @@ theorem physicalWordScore {b : ℕ} (hb : 0<b) (s : Scheme) (hD : 0 < s.angular)
 
 end
 
-/- Source: lean/AstraOddObjectiveTerms.lean -/
 namespace OddObjective
 
 open Finset AstraOddCertificates
@@ -16805,9 +16386,6 @@ def gapSum {b : ℕ} (s : Scheme) (B : Finset (ZMod b)) (f : ZMod b → ZMod b) 
   ∑ t ∈ Icc 1 (b/2), gapTerm s (gridPack s.angular b t) (actualWord B f s.depth t)
 
 end OddObjective
-
-/- Source: lean/AstraCellGeometry.lean -/
-/- Exact affine arithmetic on open angular cells. -/
 
 section
 
@@ -16876,9 +16454,6 @@ theorem odd_angular_nonboundary {b t : ℕ} (hOdd : Odd b) (htpos : 0<t) (htb : 
   exact (Nat.not_dvd_of_pos_of_lt htpos htb) (hcop.dvd_of_dvd_mul_left h)
 
 end
-
-/- Source: lean/AstraOddObjectiveCore.lean -/
-/- The physical endpoint score, transfer, and four-block instance. -/
 
 section
 namespace OddObjective
@@ -16997,9 +16572,6 @@ theorem endpoint_runBudget_sum {b D e : ℕ} [NeZero b] (hD : 0 < D) (he : 2*D �
   rw [ZMod.natCast_zmod_val]
   exact ray_head_bound hD hj he B f (fun x => by rw [hf,hf,mul_neg]) hB u hu h₁ h₂
 
-/-- Each certified nonfinal run-end has a later allowed point on the same
-doubling chain. Every occupied chain still has a final representative after all
-such ends and isolated upper-half holes have been excluded. -/
 theorem subtract_nonfinal_ends {D S F H : Finset ℕ} {r N : ℕ}
     (hSD : S⊆D) (hD : ∀ x∈D, 0 < x ∧ x ≤ N) (hPR : PR r S)
     (hH : H⊆D) (hh : ∀ x∈H, x∉S ∧ x%2 = 1 ∧ N < 2*x)
@@ -17171,9 +16743,6 @@ theorem objective_score_split {b : ℕ} [NeZero b] (s : Scheme) (e : ℕ) (hd : 
   rw [hscore,hscore]
   exact_mod_cast hraw
 
-/-- Once the finitely many root credits have been placed in distinct physical
-sites, all reduced endpoints share the same physical profile and a one-site
-rounding allowance. -/
 theorem physical_transport_of_gap {b N n L : ℕ} [NeZero b] (s : Scheme)
     (hd : 2 ≤ s.depth) (hD : 0 < s.angular) (hEven : 2∣s.angular)
     (hnobound : ∀ t ∈ Icc 1 (b/2), ¬b∣s.angular*t) (hn : 2*b ≤ n) (hN : N = n+2*L*b)
@@ -17244,9 +16813,6 @@ theorem transport_cut_four {b N n L : ℕ} [NeZero b] (hbodd : Odd b) (s : Schem
 
 end OddObjective
 end
-
-/- Source: lean/AstraOddObjectiveEnumeration.lean -/
-/- The numerical signed-word root list and its distinct nonfinal run indices. -/
 
 namespace OddObjective.RootGeometry
 
@@ -17375,9 +16941,6 @@ theorem rootGapSum (s : Scheme) (q : ℕ) (w : List ℤ) :
 
 end OddObjective.RootGeometry
 
-/- Source: lean/AstraOddObjectiveLists.lean -/
-/- Matching the finite root-list entries to the sampled physical words. -/
-
 namespace OddObjective.RootGeometry
 
 open Finset AstraOddCertificates
@@ -17478,9 +17041,6 @@ theorem rootExtra_spec {b : ℕ} {s : Scheme} {B : Finset (ZMod b)} {f : ZMod b 
   exact Option.some.inj ((lookup k hkd).symm.trans hk)
 
 end OddObjective.RootGeometry
-
-/- Source: lean/AstraOddObjectiveRoots.lean -/
-/- Integer realization and uniqueness of the signed midpoint root coordinates. -/
 
 namespace OddObjective.RootGeometry
 
@@ -17675,15 +17235,11 @@ theorem oddRootSlot_pow (j w : ℕ) : oddRootSlot (2^j*w) = oddRootSlot w := by
 
 end OddObjective.RootGeometry
 
-/- Source: lean/AstraOddObjective.lean -/
-/- The physical odd-reference transport theorem for the certificate bank. -/
-
 section
 namespace OddObjective
 
 open Finset AstraOddCertificates RootGeometry
 
-/-- Additional isolated holes which can be charged alongside all earlier runs. -/
 def TerminalPacking {b : ℕ} (s : Scheme) (N : ℕ) (B : Finset (ZMod b))
     (f : ZMod b ≃ ZMod b) (S : Finset ℕ) : Prop :=
   ∃ H ⊆ residueInterval B b N, H.card = s.terminal*(B ∩ hitPre f B).card ∧
@@ -17789,8 +17345,6 @@ private theorem nonfinal_slot_count {D F : Finset ℕ} {N : ℕ}
   change _ + E.card + F.card ≤ D.card
   omega
 
-/-- Every odd-part chain retains a representative after the listed nonfinal
-ends have been subtracted from the physical run budget. -/
 theorem physical_root_slot_budget {b N : ℕ} [NeZero b] (hb : Odd b) (s : Scheme)
     (hd : 0 < s.angular) (hbnd : ∀ t ∈ Icc 1 (b/2), ¬b∣s.angular*t)
     (hpow : ∀ j < s.depth, (2:ℕ)^j∣2*s.angular) (hN : s.cutoff*b ≤ N)
@@ -17844,8 +17398,6 @@ theorem physical_gap_budget_of_slot_packing {b N : ℕ} [NeZero b] (hb : Odd b) 
       ((residueInterval B b N).image oddRootSlot).card := by exact_mod_cast slots
   linarith only [hp,hbgt]
 
-/-- All periodic schemes used by the odd bank have dyadic angular modulus,
-dyadic grid support through their last sign, and at most one terminal packet. -/
 theorem physical_transport_of_packing {b N n L : ℕ} [NeZero b] (hb : Odd b) (s : Scheme)
     (hd : 2 ≤ s.depth) (hD : 0 < s.angular) (hEven : 2∣s.angular)
     (ha : ∃ a : ℕ, s.angular = 2^a) (hpow : ∀ j < s.depth, (2:ℕ)^j∣2*s.angular)
@@ -17948,14 +17500,10 @@ theorem exists_reduced_transport {b N : ℕ} [NeZero b] (hb : Odd b) (s : Scheme
 end OddObjective
 end
 
-/- Source: lean/SolParity.lean -/
-/- Odd and even subfamilies for the `r = 3` induction. -/
-
 section
 
 open Finset
 
-/-- Count the full blocks of length `e`, then bound the partial block by both capacities. -/
 theorem card_le_mod_blocks {S : Finset ℕ} {L e : ℕ} (hS : S ⊆ Icc 1 L) (he : 0 < e) :
     S.card ≤ (L / e) * (S.image (· % e)).card + min (S.image (· % e)).card (L % e) := by
   let q := L / e
@@ -18011,8 +17559,6 @@ theorem card_le_mod_blocks {S : Finset ℕ} {L e : ℕ} (hS : S ⊆ Icc 1 L) (he
   change S.card ≤ q * κ + min κ t
   omega
 
-/-- All-odd `P₃` sets have at most `(N+6)/5` elements.
-The residue count from SOLO block 149 is expressed using the partial-block bound. -/
 theorem odd_pr3_bound {A : Finset ℕ} {N : ℕ} (hAN : A ⊆ Icc 1 N) (hPR : PR 3 A)
     (hodd : ∀ a ∈ A, a % 2 = 1) : 5 * A.card ≤ N + 6 := by
   rcases A.eq_empty_or_nonempty with rfl | hA
@@ -18084,7 +17630,6 @@ theorem odd_pr3_bound {A : Finset ℕ} {N : ℕ} (hAN : A ⊆ Icc 1 N) (hPR : PR
   have hLN : 2 * L + a ≤ N := by dsimp [L]; omega
   omega
 
-/-- Dividing a subfamily of multiples by the common factor preserves `PR`. -/
 theorem pr_div_image {r d : ℕ} {A : Finset ℕ} (hd : 0 < d) (hPR : PR r A)
     (hdiv : ∀ x ∈ A, d ∣ x) : PR r (A.image (· / d)) := by
   have hmem (x : ℕ) (hx : x ∈ A.image (· / d)) : d * x ∈ A := by
@@ -18098,26 +17643,17 @@ theorem pr_div_image {r d : ℕ} {A : Finset ℕ} (hd : 0 < d) (hPR : PR r A)
 
 end
 
-/- Source: lean/AstraParityWindows.lean -/
-/- Physical interval counts on one parity above an even divisor. -/
-
 section
 
 open Finset
 
 end
 
-/- Source: lean/SolThreeBlock.lean -/
-/- Modular constraints on a three-level core. -/
-
 section
 
 open Finset
 open scoped Pointwise
 
-/-- If three levels share these residues, both dilates `4c` and `5c` avoid their
-three-fold sumset modulo the width. The middle level serves as the divisor for
-the `4c` relation when its carry is at most one. -/
 theorem levelCore_three_mod_exclusion {A : Finset ℕ} {a s c x y z q : ℕ}
     (hPR : PR 3 A) (hs : s < a) (hc : c ∈ levelCore A a 3 s)
     (hx : x ∈ levelCore A a 3 s) (hy : y ∈ levelCore A a 3 s) (hz : z ∈ levelCore A a 3 s)
@@ -18217,7 +17753,6 @@ theorem levelCore_three_mod_exclusion {A : Finset ℕ} {a s c x y z q : ℕ}
     (m₁ * a + x) + (m₂ * a + y) + (m₃ * a + z) = (m₁ + m₂ + m₃) * a + (x + y + z) := by ring
     _ = q * (j * a + c) := by rw [hm.2.2.2.2.2.2, ← hM]; ring
 
-/-- The cyclic stabilizer quotient, using the least positive period as in `kneser_zmod_adm`. -/
 theorem cyclic_stabilizer_kernel (a : ℕ) [NeZero a] (S : Finset (ZMod a)) :
     ∃ (d : ℕ) (hda : d ∣ a), 0 < d ∧
       univ.filter (fun z : ZMod a => ZMod.castHom hda (ZMod d) z = 0) = stb S := by
@@ -18293,7 +17828,6 @@ theorem zmod_cast_kernel_card {a d : ℕ} [NeZero a] [NeZero d] (hda : d ∣ a) 
   exact (Nat.mul_div_cancel _ (Nat.pos_of_ne_zero (NeZero.ne d))).symm.trans
     (congrArg (· / d) hc.symm)
 
-/-- The forbidden dilates survive passage to the period quotient of the triple sumset. -/
 theorem cyclic_three_core_period (a : ℕ) [NeZero a] (X : Finset (ZMod a))
     (hX : X.Nonempty) (hzero : (0 : ZMod a) ∉ rsum X 3)
     (hforbid : ∀ q : ℕ, (q = 4 ∨ q = 5) → ∀ x ∈ X, (q : ZMod a) * x ∉ rsum X 3) :
@@ -18369,7 +17903,6 @@ theorem cyclic_three_core_period (a : ℕ) [NeZero a] (X : Finset (ZMod a))
   rw [hV] at hzeroV hforbidV hsum
   exact ⟨d, hda, hd4, hzeroV, hforbidV, hsum, hLift⟩
 
-/-- Kneser in the period quotient, with one of the two forbidden dilates acting injectively. -/
 theorem levelCore_three_exclusions {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A) (ha : a ∈ A) (hs : s < a) :
     let X := (levelCore A a 3 s).image (fun n : ℕ => (n : ZMod a))
     (0 : ZMod a) ∉ rsum X 3 ∧
@@ -18403,9 +17936,6 @@ theorem levelCore_three_exclusions {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A) (
   exact ⟨hzero, hforbid⟩
 
 end
-
-/- Source: lean/SolTwoBlock.lean -/
-/- The two-block bound for `r = 3`, including the small admissible moduli. -/
 
 section
 
@@ -18443,7 +17973,6 @@ theorem interval_mod5_two_lower (a L u v : ℕ) (hu : u < 5) (hv : v < 5) (huv :
   have hV : L / 5 ≤ V.card := interval_mod5_lower a L v hv
   omega
 
-/-- An admissible two-element residue set modulo 5 consists of opposite nonzero residues. -/
 theorem mod5_opposite_pair {X : Finset ℕ} {u v : ℕ}
     (hX : X.image (· % 5) = {u, v}) (hne : u ≠ v)
     (havoid : ∀ b : Fin 3 → ℕ, (∀ i, b i ∈ X) → ¬ 5 ∣ ∑ i, b i) :
@@ -18477,8 +18006,6 @@ theorem mod5_opposite_pair {X : Finset ℕ} {u v : ℕ}
   clear h1 h2 h3 h4
   interval_cases u <;> interval_cases v <;> omega
 
-/-- The opposite-class hole count from the 12 November review of Erdős #13.
-The second summand class supplies both members of a reflected pair. -/
 theorem mod5_two_class_bound {A : Finset ℕ} {N a u v : ℕ} (hAN : A ⊆ Icc 1 N)
     (hPR : PR 3 A) (ha : a ∈ A) (hamin : ∀ x ∈ A, a ≤ x) (hNa : 3 * N ≤ 10 * a)
     (hu : 0 < u) (hv : 0 < v) (huv : u + v = 5)
@@ -18613,15 +18140,10 @@ theorem mod5_two_class_bound {A : Finset ℕ} {N a u v : ℕ} (hAN : A ⊆ Icc 1
 
 end
 
-/- Source: lean/SolCoreStability.lean -/
-/- A loss across two dyadic slices of a two-level core. -/
-
 section
 
 open Finset
 
-/-- A dense one-block set has a large minimum, by the generic case of Kneser.
-The nongeneric possibilities have a uniform density gap below `11/50`. -/
 theorem one_block_pr3_dense_min {B : Finset ℕ} {t : ℕ} (hBN : B ⊆ Icc 1 t)
     (hPR : PR 3 B) (hhi : ∀ x ∈ B, t < 2 * x) (hdense : 11 * t + 5000 < 50 * B.card) :
     ∃ b ∈ B, (∀ x ∈ B, b ≤ x) ∧ 3 * B.card ≤ b + 4 := by
@@ -18732,7 +18254,6 @@ theorem one_block_pr3_dense_min {B : Finset ℕ} {t : ℕ} (hBN : B ⊆ Icc 1 t)
       _ = 101 * t := by rw [hlen]; ring
   omega
 
-/-- A two-level core excludes `6c` as a triple sum of its residues. -/
 theorem levelCore_two_no_six {A : Finset ℕ} {a s c x y z : ℕ} (hPR : PR 3 A) (hs : s < a)
     (hc : c ∈ levelCore A a 2 s) (hx : x ∈ levelCore A a 2 s)
     (hy : y ∈ levelCore A a 2 s) (hz : z ∈ levelCore A a 2 s) : x + y + z ≠ 6 * c := by
@@ -18820,7 +18341,6 @@ theorem two_core_dyadic_loss {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A) (hs : s
   change 80 * (D.filter (fun c => c ≤ t)).card ≤ 29 * t + 8720 + 80 * (D.filter (fun c => c ≤ t / 4)).card
   omega
 
-/-- Five pairs of dyadic slices give an absolute density below `1/2`. -/
 theorem two_core_stable_cap {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A) (hs : s < a) (t : ℕ) :
     250 * ((levelCore A a 2 s).filter (fun c => c ≤ t)).card ≤ 121 * t + 136250 := by
   have h0 := two_core_dyadic_loss hPR hs t
@@ -18845,9 +18365,6 @@ theorem two_core_stable_cap {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A) (hs : s 
   omega
 
 end
-
-/- Source: lean/SolBlocksAbsolute.lean -/
-/- Absolute two-block estimates and their use in a three-level core. -/
 
 section
 
@@ -18968,9 +18485,6 @@ theorem levelCore_three_absolute_cap {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A)
   omega
 
 end
-
-/- Source: lean/SolCoreDensity.lean -/
-/- Improved absolute densities of the two- and three-level cores. -/
 
 section
 
@@ -19116,7 +18630,6 @@ theorem two_core_441_cap {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A) (hs : s < a
     · have hlow := ih (t / 2) (by omega)
       omega
 
-/-- Trim the bounded set of elements that have been assigned a small Kneser divisor. -/
 theorem pr3_trim_large_moduli {A : Finset ℕ} {N : ℕ} (hAN : A ⊆ Icc 1 N) (hPR : PR 3 A) :
     ∃ S ⊆ A, A.card ≤ S.card + 10000 ∧
       ∀ a ∈ S, 30000 * ((S.filter (fun x => a < x)).image (· % a)).card ≤ 10001 * a := by
@@ -19274,9 +18787,6 @@ theorem three_core_3465_cap {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A) (hs : s 
 
 end
 
-/- Source: lean/SolCoreTorsion.lean -/
-/- Uniform treatment of the forbidden dilates in the period quotient of a three-level core. -/
-
 section
 
 open Finset
@@ -19431,7 +18941,6 @@ theorem cyclic_core_032 {d : ℕ} [NeZero d] (X : Finset (ZMod d))
   have heq := Nat.mul_div_cancel' he
   nlinarith
 
-/-- Multiplication by g embeds Z/(d/g) as the kernel of reduction modulo g. -/
 theorem zmod_cast_kernel_embedding {d g : ℕ} [NeZero d] (hgd : g ∣ d) :
     ∃ f : ZMod (d / g) →+ ZMod d, Function.Injective f ∧
       ∀ y : ZMod d, ZMod.castHom hgd (ZMod g) y = 0 ↔ ∃ x, f x = y := by
@@ -19632,7 +19141,6 @@ theorem three_block_absolute_large_classes {A : Finset ℕ} {N a : ℕ}
       interval_mod_ratio hsub hκ
     omega
 
-/-- The absolute three-block theorem, with no assumption on the stabilizer or parity. -/
 theorem pr3_fewer_than_four_blocks {A : Finset ℕ} {N : ℕ} (hAN : A ⊆ Icc 1 N) (hPR : PR 3 A)
     (hlo : ∀ a ∈ A, N < 4 * a) : 4 * A.card ≤ N + 51000000000 := by
   obtain ⟨S, hS, hdel, hres⟩ := pr3_trim_large_moduli hAN hPR
@@ -19650,9 +19158,6 @@ theorem pr3_fewer_than_four_blocks {A : Finset ℕ} {N : ℕ} (hAN : A ⊆ Icc 1
     omega
 
 end
-
-/- Source: lean/AstraFirstOdd.lean -/
-/- Induction and least-member bounds for the three-summand odd-reference proof. -/
 
 section
 
@@ -19730,9 +19235,6 @@ theorem retained_at_most_three_blocks {A S : Finset ℕ} {N E C : ℕ}
   omega
 
 end
-
-/- Source: lean/AstraFourFew.lean -/
-/- The absolute one-, two- and three-block bounds for four summands. -/
 
 section
 
@@ -19846,9 +19348,6 @@ theorem pr_four_fewer_than_four : fourFewCut 4 := by
     linarith
 
 end
-
-/- Source: lean/AstraFrame.lean -/
-/- Retained primary and odd references in the exact induction frame. -/
 
 section
 
@@ -19997,9 +19496,6 @@ theorem target_of_remaining_cases
 
 end
 
-/- Source: lean/AstraCleanData.lean -/
-/- Physical hypotheses of each signed certificate at a genuine admissible odd member. -/
-
 section
 
 open Finset AstraOddCertificates
@@ -20051,9 +19547,6 @@ abbrev ActualProfile {b : ℕ} (s : Scheme) (B : Finset (ZMod b)) (f : ZMod b �
   Profile s (physicalWordMass s B f) (b : ℝ) (fun _ => 2) (fun _ => 2)
 
 end
-
-/- Source: lean/AstraThreeDispatch.lean -/
-/- Passing from absolute odd-reference tail savings to the exact three-summand induction. -/
 
 section
 
@@ -20115,10 +19608,6 @@ theorem three_case_of_references (M C₀ : ℕ) (hM : 10000000≤M)
 
 end
 
-/- Source: lean/AstraMixedUpperNum.lean -/
-/- The cut-29 duals have the ordinary row allowance and a larger absolute
-pack allowance at their last selected endpoint. -/
-
 namespace AstraOddCertificates
 
 def Certified29 (s : Scheme) (e : ℕ) (cap : ℚ) : Prop :=
@@ -20137,12 +19626,21 @@ theorem certify29 {s : Scheme} {e : ℕ} {cap : ℚ} (c : Dual)
   rw [hv] at h₁
   linarith only [h₁,h₂]
 
+theorem interpolate29 {s : Scheme} {x : Mass} {e : ℕ} {cap : ℚ} {er ep}
+    {b v y err a t : ℝ} (h : Certified29 s e cap) (P : Profile s x b er ep)
+    (hb : 0≤b) (ha : 0≤a) (ht : 0≤t) (hrow : ∀ k, er k≤a) (hpack : ∀ q < s.angular, ep q≤t)
+    (physical : Transport s x b v y err) (he₀ : 2*s.angular≤e) (he₁ : e≤4*s.angular)
+    (hl : 4*((cap:ℝ)+127/1000)≤v) (hr : 3*v≤4*((e:ℝ)/s.angular-(cap:ℝ)-127/1000)) :
+    y≤(v/4-127/1000)*b+35*a+128*t+err := by
+  have hcap := h P ha ht hrow hpack
+  have hy := physical e he₀ he₁
+  have h1 : 0≤(v/4-127/1000-(cap:ℝ))*b := mul_nonneg (by linarith only [hl]) hb
+  have h2 : (v-(e:ℝ)/s.angular)*b≤(v/4-127/1000-(cap:ℝ))*b :=
+    mul_le_mul_of_nonneg_right (by linarith only [hr]) hb
+  linarith only [hcap,hy,max_le h1 h2]
+
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12E138.lean -/
-/- Astra's original multipliers from radius 17/8, repriced at 69/32. Source astra_deepgap_49_4d5m16.json, SHA-256
-be82ddb6b310a360e75623b31a783e5e89a6a50f119d7553abb085f88319b13b. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t12e138 : Dual :=
@@ -20154,125 +19652,125 @@ private theorem t12e138P10 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 10 = tr
 private theorem t12e138P11 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 11 = true := by decide +kernel
 private theorem t12e138P21 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 21 = true := by decide +kernel
 private theorem t12e138P32 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 32 = true := by decide +kernel
-private theorem t12e138P0 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 0 = true := 
+private theorem t12e138P0 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 0 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P1 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 1 = true := 
+private theorem t12e138P1 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 1 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P2 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 2 = true := 
+private theorem t12e138P2 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 2 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P3 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 3 = true := 
+private theorem t12e138P3 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 3 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P4 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 4 = true := 
+private theorem t12e138P4 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 4 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P5 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 5 = true := 
+private theorem t12e138P5 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 5 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P6 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 6 = true := 
+private theorem t12e138P6 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 6 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P7 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 7 = true := 
+private theorem t12e138P7 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 7 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P8 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 8 = true := 
+private theorem t12e138P8 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 8 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P9 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 9 = true := 
+private theorem t12e138P9 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 9 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P12 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 12 = true := 
+private theorem t12e138P12 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 12 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P13 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 13 = true := 
+private theorem t12e138P13 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 13 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P14 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 14 = true := 
+private theorem t12e138P14 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 14 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P15 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 15 = true := 
+private theorem t12e138P15 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 15 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P16 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 16 = true := 
+private theorem t12e138P16 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 16 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P17 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 17 = true := 
+private theorem t12e138P17 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 17 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P18 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 18 = true := 
+private theorem t12e138P18 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 18 = true :=
   oddPackDominates_sound t12e138P10 (by decide +kernel)
-private theorem t12e138P19 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 19 = true := 
+private theorem t12e138P19 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 19 = true :=
   oddPackDominates_sound t12e138P11 (by decide +kernel)
-private theorem t12e138P20 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 20 = true := 
+private theorem t12e138P20 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 20 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P22 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 22 = true := 
+private theorem t12e138P22 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 22 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P23 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 23 = true := 
+private theorem t12e138P23 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 23 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P24 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 24 = true := 
+private theorem t12e138P24 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 24 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P25 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 25 = true := 
+private theorem t12e138P25 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 25 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P26 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 26 = true := 
+private theorem t12e138P26 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 26 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P27 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 27 = true := 
+private theorem t12e138P27 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 27 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P28 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 28 = true := 
+private theorem t12e138P28 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 28 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P29 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 29 = true := 
+private theorem t12e138P29 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 29 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P30 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 30 = true := 
+private theorem t12e138P30 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 30 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P31 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 31 = true := 
+private theorem t12e138P31 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 31 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P33 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 33 = true := 
+private theorem t12e138P33 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 33 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P34 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 34 = true := 
+private theorem t12e138P34 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 34 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P35 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 35 = true := 
+private theorem t12e138P35 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 35 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P36 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 36 = true := 
+private theorem t12e138P36 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 36 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P37 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 37 = true := 
+private theorem t12e138P37 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 37 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P38 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 38 = true := 
+private theorem t12e138P38 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 38 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P39 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 39 = true := 
+private theorem t12e138P39 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 39 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P40 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 40 = true := 
+private theorem t12e138P40 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 40 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P41 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 41 = true := 
+private theorem t12e138P41 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 41 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P42 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 42 = true := 
+private theorem t12e138P42 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 42 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P43 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 43 = true := 
+private theorem t12e138P43 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 43 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P44 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 44 = true := 
+private theorem t12e138P44 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 44 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P45 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 45 = true := 
+private theorem t12e138P45 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 45 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P46 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 46 = true := 
+private theorem t12e138P46 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 46 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P47 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 47 = true := 
+private theorem t12e138P47 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 47 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P48 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 48 = true := 
+private theorem t12e138P48 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 48 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P49 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 49 = true := 
+private theorem t12e138P49 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 49 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P50 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 50 = true := 
+private theorem t12e138P50 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 50 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P51 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 51 = true := 
+private theorem t12e138P51 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 51 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P52 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 52 = true := 
+private theorem t12e138P52 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 52 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P53 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 53 = true := 
+private theorem t12e138P53 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 53 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P54 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 54 = true := 
+private theorem t12e138P54 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 54 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P55 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 55 = true := 
+private theorem t12e138P55 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 55 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P56 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 56 = true := 
+private theorem t12e138P56 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 56 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P57 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 57 = true := 
+private theorem t12e138P57 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 57 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P58 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 58 = true := 
+private theorem t12e138P58 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 58 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P59 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 59 = true := 
+private theorem t12e138P59 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 59 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P60 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 60 = true := 
+private theorem t12e138P60 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 60 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P61 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 61 = true := 
+private theorem t12e138P61 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 61 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
-private theorem t12e138P62 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 62 = true := 
+private theorem t12e138P62 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 62 = true :=
   oddPackDominates_sound t12e138P32 (by decide +kernel)
-private theorem t12e138P63 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 63 = true := 
+private theorem t12e138P63 : t12e138.validPack ⟨4,5,64,12,4,1,1⟩ 138 63 = true :=
   oddPackDominates_sound t12e138P21 (by decide +kernel)
 
 private theorem t12e138Packs (q : ℕ) (hq : q < 64) :
@@ -20349,10 +19847,6 @@ theorem t12e138Bound : Certified29 ⟨4,5,64,12,4,1,1⟩ 138 (47/128) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12E152.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 19/8, repriced at 19/8. Source astra_odd_retarget/probe_c12m1t1_r19q8.json, SHA-256
-41107441022078025207b94fba442d2c3e3f2cb690b0f6984f043d6b4a2aea66. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t12e152 : Dual :=
@@ -20411,31 +19905,31 @@ private theorem t12e152P58 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 58 = tr
 private theorem t12e152P59 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 59 = true := by decide +kernel
 private theorem t12e152P62 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 62 = true := by decide +kernel
 private theorem t12e152P63 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 63 = true := by decide +kernel
-private theorem t12e152P2 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 2 = true := 
+private theorem t12e152P2 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 2 = true :=
   oddPackDominates_sound t12e152P0 (by decide +kernel)
-private theorem t12e152P12 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 12 = true := 
+private theorem t12e152P12 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 12 = true :=
   oddPackDominates_sound t12e152P14 (by decide +kernel)
-private theorem t12e152P13 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 13 = true := 
+private theorem t12e152P13 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 13 = true :=
   oddPackDominates_sound t12e152P15 (by decide +kernel)
-private theorem t12e152P28 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 28 = true := 
+private theorem t12e152P28 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 28 = true :=
   oddPackDominates_sound t12e152P30 (by decide +kernel)
-private theorem t12e152P29 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 29 = true := 
+private theorem t12e152P29 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 29 = true :=
   oddPackDominates_sound t12e152P31 (by decide +kernel)
-private theorem t12e152P44 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 44 = true := 
+private theorem t12e152P44 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 44 = true :=
   oddPackDominates_sound t12e152P46 (by decide +kernel)
-private theorem t12e152P45 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 45 = true := 
+private theorem t12e152P45 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 45 = true :=
   oddPackDominates_sound t12e152P47 (by decide +kernel)
-private theorem t12e152P50 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 50 = true := 
+private theorem t12e152P50 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 50 = true :=
   oddPackDominates_sound t12e152P48 (by decide +kernel)
-private theorem t12e152P51 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 51 = true := 
+private theorem t12e152P51 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 51 = true :=
   oddPackDominates_sound t12e152P49 (by decide +kernel)
-private theorem t12e152P52 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 52 = true := 
+private theorem t12e152P52 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 52 = true :=
   oddPackDominates_sound t12e152P54 (by decide +kernel)
-private theorem t12e152P53 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 53 = true := 
+private theorem t12e152P53 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 53 = true :=
   oddPackDominates_sound t12e152P55 (by decide +kernel)
-private theorem t12e152P60 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 60 = true := 
+private theorem t12e152P60 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 60 = true :=
   oddPackDominates_sound t12e152P62 (by decide +kernel)
-private theorem t12e152P61 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 61 = true := 
+private theorem t12e152P61 : t12e152.validPack ⟨4,5,64,12,4,1,1⟩ 152 61 = true :=
   oddPackDominates_sound t12e152P63 (by decide +kernel)
 
 private theorem t12e152Packs (q : ℕ) (hq : q < 64) :
@@ -20512,10 +20006,6 @@ theorem t12e152Bound : Certified29 ⟨4,5,64,12,4,1,1⟩ 152 (5406376833/1280000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12E162.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 79/32, repriced at 81/32. Source astra_odd_retarget/adaptive_m4d5c12s1t1_r79q32.json, SHA-256
-26e3c2eec0a495117c02e8bd1873bc9ec337d69c9d84b4fed08b52a4d7751063. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t12e162 : Dual :=
@@ -20547,85 +20037,85 @@ private theorem t12e162P56 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 56 = tr
 private theorem t12e162P57 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 57 = true := by decide +kernel
 private theorem t12e162P60 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 60 = true := by decide +kernel
 private theorem t12e162P61 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 61 = true := by decide +kernel
-private theorem t12e162P2 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 2 = true := 
+private theorem t12e162P2 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 2 = true :=
   oddPackDominates_sound t12e162P0 (by decide +kernel)
-private theorem t12e162P3 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 3 = true := 
+private theorem t12e162P3 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 3 = true :=
   oddPackDominates_sound t12e162P1 (by decide +kernel)
-private theorem t12e162P6 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 6 = true := 
+private theorem t12e162P6 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 6 = true :=
   oddPackDominates_sound t12e162P4 (by decide +kernel)
-private theorem t12e162P7 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 7 = true := 
+private theorem t12e162P7 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 7 = true :=
   oddPackDominates_sound t12e162P5 (by decide +kernel)
-private theorem t12e162P10 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 10 = true := 
+private theorem t12e162P10 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 10 = true :=
   oddPackDominates_sound t12e162P8 (by decide +kernel)
-private theorem t12e162P11 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 11 = true := 
+private theorem t12e162P11 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 11 = true :=
   oddPackDominates_sound t12e162P9 (by decide +kernel)
-private theorem t12e162P12 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 12 = true := 
+private theorem t12e162P12 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 12 = true :=
   oddPackDominates_sound t12e162P8 (by decide +kernel)
-private theorem t12e162P13 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 13 = true := 
+private theorem t12e162P13 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 13 = true :=
   oddPackDominates_sound t12e162P9 (by decide +kernel)
-private theorem t12e162P14 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 14 = true := 
+private theorem t12e162P14 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 14 = true :=
   oddPackDominates_sound t12e162P8 (by decide +kernel)
-private theorem t12e162P15 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 15 = true := 
+private theorem t12e162P15 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 15 = true :=
   oddPackDominates_sound t12e162P9 (by decide +kernel)
-private theorem t12e162P16 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 16 = true := 
+private theorem t12e162P16 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 16 = true :=
   oddPackDominates_sound t12e162P20 (by decide +kernel)
-private theorem t12e162P17 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 17 = true := 
+private theorem t12e162P17 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 17 = true :=
   oddPackDominates_sound t12e162P21 (by decide +kernel)
-private theorem t12e162P18 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 18 = true := 
+private theorem t12e162P18 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 18 = true :=
   oddPackDominates_sound t12e162P20 (by decide +kernel)
-private theorem t12e162P19 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 19 = true := 
+private theorem t12e162P19 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 19 = true :=
   oddPackDominates_sound t12e162P21 (by decide +kernel)
-private theorem t12e162P22 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 22 = true := 
+private theorem t12e162P22 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 22 = true :=
   oddPackDominates_sound t12e162P20 (by decide +kernel)
-private theorem t12e162P23 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 23 = true := 
+private theorem t12e162P23 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 23 = true :=
   oddPackDominates_sound t12e162P21 (by decide +kernel)
-private theorem t12e162P26 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 26 = true := 
+private theorem t12e162P26 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 26 = true :=
   oddPackDominates_sound t12e162P24 (by decide +kernel)
-private theorem t12e162P27 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 27 = true := 
+private theorem t12e162P27 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 27 = true :=
   oddPackDominates_sound t12e162P25 (by decide +kernel)
-private theorem t12e162P30 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 30 = true := 
+private theorem t12e162P30 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 30 = true :=
   oddPackDominates_sound t12e162P28 (by decide +kernel)
-private theorem t12e162P31 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 31 = true := 
+private theorem t12e162P31 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 31 = true :=
   oddPackDominates_sound t12e162P29 (by decide +kernel)
-private theorem t12e162P32 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 32 = true := 
+private theorem t12e162P32 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 32 = true :=
   oddPackDominates_sound t12e162P34 (by decide +kernel)
-private theorem t12e162P33 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 33 = true := 
+private theorem t12e162P33 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 33 = true :=
   oddPackDominates_sound t12e162P35 (by decide +kernel)
-private theorem t12e162P38 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 38 = true := 
+private theorem t12e162P38 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 38 = true :=
   oddPackDominates_sound t12e162P36 (by decide +kernel)
-private theorem t12e162P39 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 39 = true := 
+private theorem t12e162P39 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 39 = true :=
   oddPackDominates_sound t12e162P37 (by decide +kernel)
-private theorem t12e162P42 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 42 = true := 
+private theorem t12e162P42 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 42 = true :=
   oddPackDominates_sound t12e162P40 (by decide +kernel)
-private theorem t12e162P43 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 43 = true := 
+private theorem t12e162P43 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 43 = true :=
   oddPackDominates_sound t12e162P41 (by decide +kernel)
-private theorem t12e162P44 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 44 = true := 
+private theorem t12e162P44 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 44 = true :=
   oddPackDominates_sound t12e162P40 (by decide +kernel)
-private theorem t12e162P45 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 45 = true := 
+private theorem t12e162P45 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 45 = true :=
   oddPackDominates_sound t12e162P41 (by decide +kernel)
-private theorem t12e162P46 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 46 = true := 
+private theorem t12e162P46 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 46 = true :=
   oddPackDominates_sound t12e162P40 (by decide +kernel)
-private theorem t12e162P47 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 47 = true := 
+private theorem t12e162P47 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 47 = true :=
   oddPackDominates_sound t12e162P41 (by decide +kernel)
-private theorem t12e162P48 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 48 = true := 
+private theorem t12e162P48 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 48 = true :=
   oddPackDominates_sound t12e162P52 (by decide +kernel)
-private theorem t12e162P49 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 49 = true := 
+private theorem t12e162P49 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 49 = true :=
   oddPackDominates_sound t12e162P53 (by decide +kernel)
-private theorem t12e162P50 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 50 = true := 
+private theorem t12e162P50 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 50 = true :=
   oddPackDominates_sound t12e162P52 (by decide +kernel)
-private theorem t12e162P51 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 51 = true := 
+private theorem t12e162P51 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 51 = true :=
   oddPackDominates_sound t12e162P53 (by decide +kernel)
-private theorem t12e162P54 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 54 = true := 
+private theorem t12e162P54 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 54 = true :=
   oddPackDominates_sound t12e162P52 (by decide +kernel)
-private theorem t12e162P55 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 55 = true := 
+private theorem t12e162P55 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 55 = true :=
   oddPackDominates_sound t12e162P53 (by decide +kernel)
-private theorem t12e162P58 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 58 = true := 
+private theorem t12e162P58 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 58 = true :=
   oddPackDominates_sound t12e162P56 (by decide +kernel)
-private theorem t12e162P59 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 59 = true := 
+private theorem t12e162P59 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 59 = true :=
   oddPackDominates_sound t12e162P57 (by decide +kernel)
-private theorem t12e162P62 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 62 = true := 
+private theorem t12e162P62 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 62 = true :=
   oddPackDominates_sound t12e162P60 (by decide +kernel)
-private theorem t12e162P63 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 63 = true := 
+private theorem t12e162P63 : t12e162.validPack ⟨4,5,64,12,4,1,1⟩ 162 63 = true :=
   oddPackDominates_sound t12e162P61 (by decide +kernel)
 
 private theorem t12e162Packs (q : ℕ) (hq : q < 64) :
@@ -20702,10 +20192,6 @@ theorem t12e162Bound : Certified29 ⟨4,5,64,12,4,1,1⟩ 162 (61/128) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12E192.lean -/
-/- Astra's original multipliers from radius 45/16, repriced at 3. Source astra_deepgap_49_4d5m16.json, SHA-256
-be82ddb6b310a360e75623b31a783e5e89a6a50f119d7553abb085f88319b13b. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t12e192 : Dual :=
@@ -20715,129 +20201,129 @@ def t12e192 : Dual :=
 
 private theorem t12e192P0 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 0 = true := by decide +kernel
 private theorem t12e192P1 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 1 = true := by decide +kernel
-private theorem t12e192P2 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 2 = true := 
+private theorem t12e192P2 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 2 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P3 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 3 = true := 
+private theorem t12e192P3 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 3 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P4 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 4 = true := 
+private theorem t12e192P4 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 4 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P5 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 5 = true := 
+private theorem t12e192P5 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 5 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P6 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 6 = true := 
+private theorem t12e192P6 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 6 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P7 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 7 = true := 
+private theorem t12e192P7 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 7 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P8 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 8 = true := 
+private theorem t12e192P8 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 8 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P9 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 9 = true := 
+private theorem t12e192P9 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 9 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P10 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 10 = true := 
+private theorem t12e192P10 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 10 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P11 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 11 = true := 
+private theorem t12e192P11 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 11 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P12 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 12 = true := 
+private theorem t12e192P12 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 12 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P13 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 13 = true := 
+private theorem t12e192P13 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 13 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P14 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 14 = true := 
+private theorem t12e192P14 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 14 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P15 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 15 = true := 
+private theorem t12e192P15 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 15 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P16 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 16 = true := 
+private theorem t12e192P16 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 16 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P17 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 17 = true := 
+private theorem t12e192P17 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 17 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P18 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 18 = true := 
+private theorem t12e192P18 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 18 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P19 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 19 = true := 
+private theorem t12e192P19 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 19 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P20 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 20 = true := 
+private theorem t12e192P20 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 20 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P21 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 21 = true := 
+private theorem t12e192P21 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 21 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P22 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 22 = true := 
+private theorem t12e192P22 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 22 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P23 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 23 = true := 
+private theorem t12e192P23 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 23 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P24 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 24 = true := 
+private theorem t12e192P24 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 24 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P25 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 25 = true := 
+private theorem t12e192P25 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 25 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P26 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 26 = true := 
+private theorem t12e192P26 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 26 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P27 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 27 = true := 
+private theorem t12e192P27 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 27 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P28 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 28 = true := 
+private theorem t12e192P28 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 28 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P29 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 29 = true := 
+private theorem t12e192P29 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 29 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P30 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 30 = true := 
+private theorem t12e192P30 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 30 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P31 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 31 = true := 
+private theorem t12e192P31 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 31 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P32 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 32 = true := 
+private theorem t12e192P32 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 32 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P33 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 33 = true := 
+private theorem t12e192P33 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 33 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P34 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 34 = true := 
+private theorem t12e192P34 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 34 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P35 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 35 = true := 
+private theorem t12e192P35 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 35 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P36 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 36 = true := 
+private theorem t12e192P36 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 36 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P37 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 37 = true := 
+private theorem t12e192P37 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 37 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P38 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 38 = true := 
+private theorem t12e192P38 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 38 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P39 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 39 = true := 
+private theorem t12e192P39 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 39 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P40 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 40 = true := 
+private theorem t12e192P40 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 40 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P41 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 41 = true := 
+private theorem t12e192P41 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 41 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P42 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 42 = true := 
+private theorem t12e192P42 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 42 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P43 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 43 = true := 
+private theorem t12e192P43 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 43 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P44 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 44 = true := 
+private theorem t12e192P44 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 44 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P45 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 45 = true := 
+private theorem t12e192P45 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 45 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P46 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 46 = true := 
+private theorem t12e192P46 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 46 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P47 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 47 = true := 
+private theorem t12e192P47 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 47 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P48 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 48 = true := 
+private theorem t12e192P48 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 48 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P49 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 49 = true := 
+private theorem t12e192P49 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 49 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P50 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 50 = true := 
+private theorem t12e192P50 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 50 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P51 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 51 = true := 
+private theorem t12e192P51 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 51 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P52 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 52 = true := 
+private theorem t12e192P52 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 52 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P53 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 53 = true := 
+private theorem t12e192P53 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 53 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P54 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 54 = true := 
+private theorem t12e192P54 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 54 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P55 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 55 = true := 
+private theorem t12e192P55 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 55 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P56 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 56 = true := 
+private theorem t12e192P56 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 56 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P57 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 57 = true := 
+private theorem t12e192P57 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 57 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P58 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 58 = true := 
+private theorem t12e192P58 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 58 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P59 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 59 = true := 
+private theorem t12e192P59 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 59 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P60 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 60 = true := 
+private theorem t12e192P60 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 60 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P61 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 61 = true := 
+private theorem t12e192P61 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 61 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
-private theorem t12e192P62 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 62 = true := 
+private theorem t12e192P62 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 62 = true :=
   oddPackDominates_sound t12e192P0 (by decide +kernel)
-private theorem t12e192P63 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 63 = true := 
+private theorem t12e192P63 : t12e192.validPack ⟨4,5,64,12,4,1,1⟩ 192 63 = true :=
   oddPackDominates_sound t12e192P1 (by decide +kernel)
 
 private theorem t12e192Packs (q : ℕ) (hq : q < 64) :
@@ -20914,10 +20400,6 @@ theorem t12e192Bound : Certified29 ⟨4,5,64,12,4,1,1⟩ 192 (1/2) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12E208.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 13/4, repriced at 13/4. Source astra_odd_retarget/adaptive_m4d5c12s1t1_r13q4.json, SHA-256
-602784a5fe07f8deee5beec4193a310c69c137d872d008c0f075fe163c1a2efc. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t12e208 : Dual :=
@@ -20957,69 +20439,69 @@ private theorem t12e208P56 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 56 = tr
 private theorem t12e208P57 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 57 = true := by decide +kernel
 private theorem t12e208P62 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 62 = true := by decide +kernel
 private theorem t12e208P63 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 63 = true := by decide +kernel
-private theorem t12e208P2 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 2 = true := 
+private theorem t12e208P2 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 2 = true :=
   oddPackDominates_sound t12e208P0 (by decide +kernel)
-private theorem t12e208P3 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 3 = true := 
+private theorem t12e208P3 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 3 = true :=
   oddPackDominates_sound t12e208P1 (by decide +kernel)
-private theorem t12e208P5 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 5 = true := 
+private theorem t12e208P5 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 5 = true :=
   oddPackDominates_sound t12e208P1 (by decide +kernel)
-private theorem t12e208P12 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 12 = true := 
+private theorem t12e208P12 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 12 = true :=
   oddPackDominates_sound t12e208P4 (by decide +kernel)
-private theorem t12e208P13 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 13 = true := 
+private theorem t12e208P13 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 13 = true :=
   oddPackDominates_sound t12e208P11 (by decide +kernel)
-private theorem t12e208P14 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 14 = true := 
+private theorem t12e208P14 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 14 = true :=
   oddPackDominates_sound t12e208P4 (by decide +kernel)
-private theorem t12e208P15 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 15 = true := 
+private theorem t12e208P15 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 15 = true :=
   oddPackDominates_sound t12e208P11 (by decide +kernel)
-private theorem t12e208P16 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 16 = true := 
+private theorem t12e208P16 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 16 = true :=
   oddPackDominates_sound t12e208P20 (by decide +kernel)
-private theorem t12e208P17 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 17 = true := 
+private theorem t12e208P17 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 17 = true :=
   oddPackDominates_sound t12e208P21 (by decide +kernel)
-private theorem t12e208P18 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 18 = true := 
+private theorem t12e208P18 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 18 = true :=
   oddPackDominates_sound t12e208P22 (by decide +kernel)
-private theorem t12e208P26 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 26 = true := 
+private theorem t12e208P26 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 26 = true :=
   oddPackDominates_sound t12e208P30 (by decide +kernel)
-private theorem t12e208P27 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 27 = true := 
+private theorem t12e208P27 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 27 = true :=
   oddPackDominates_sound t12e208P31 (by decide +kernel)
-private theorem t12e208P28 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 28 = true := 
+private theorem t12e208P28 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 28 = true :=
   oddPackDominates_sound t12e208P30 (by decide +kernel)
-private theorem t12e208P29 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 29 = true := 
+private theorem t12e208P29 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 29 = true :=
   oddPackDominates_sound t12e208P31 (by decide +kernel)
-private theorem t12e208P34 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 34 = true := 
+private theorem t12e208P34 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 34 = true :=
   oddPackDominates_sound t12e208P32 (by decide +kernel)
-private theorem t12e208P35 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 35 = true := 
+private theorem t12e208P35 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 35 = true :=
   oddPackDominates_sound t12e208P33 (by decide +kernel)
-private theorem t12e208P36 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 36 = true := 
+private theorem t12e208P36 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 36 = true :=
   oddPackDominates_sound t12e208P32 (by decide +kernel)
-private theorem t12e208P37 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 37 = true := 
+private theorem t12e208P37 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 37 = true :=
   oddPackDominates_sound t12e208P33 (by decide +kernel)
-private theorem t12e208P44 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 44 = true := 
+private theorem t12e208P44 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 44 = true :=
   oddPackDominates_sound t12e208P42 (by decide +kernel)
-private theorem t12e208P45 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 45 = true := 
+private theorem t12e208P45 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 45 = true :=
   oddPackDominates_sound t12e208P43 (by decide +kernel)
-private theorem t12e208P46 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 46 = true := 
+private theorem t12e208P46 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 46 = true :=
   oddPackDominates_sound t12e208P42 (by decide +kernel)
-private theorem t12e208P47 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 47 = true := 
+private theorem t12e208P47 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 47 = true :=
   oddPackDominates_sound t12e208P43 (by decide +kernel)
-private theorem t12e208P48 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 48 = true := 
+private theorem t12e208P48 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 48 = true :=
   oddPackDominates_sound t12e208P62 (by decide +kernel)
-private theorem t12e208P49 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 49 = true := 
+private theorem t12e208P49 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 49 = true :=
   oddPackDominates_sound t12e208P63 (by decide +kernel)
-private theorem t12e208P50 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 50 = true := 
+private theorem t12e208P50 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 50 = true :=
   oddPackDominates_sound t12e208P62 (by decide +kernel)
-private theorem t12e208P51 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 51 = true := 
+private theorem t12e208P51 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 51 = true :=
   oddPackDominates_sound t12e208P63 (by decide +kernel)
-private theorem t12e208P52 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 52 = true := 
+private theorem t12e208P52 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 52 = true :=
   oddPackDominates_sound t12e208P62 (by decide +kernel)
-private theorem t12e208P53 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 53 = true := 
+private theorem t12e208P53 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 53 = true :=
   oddPackDominates_sound t12e208P63 (by decide +kernel)
-private theorem t12e208P58 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 58 = true := 
+private theorem t12e208P58 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 58 = true :=
   oddPackDominates_sound t12e208P62 (by decide +kernel)
-private theorem t12e208P59 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 59 = true := 
+private theorem t12e208P59 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 59 = true :=
   oddPackDominates_sound t12e208P63 (by decide +kernel)
-private theorem t12e208P60 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 60 = true := 
+private theorem t12e208P60 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 60 = true :=
   oddPackDominates_sound t12e208P62 (by decide +kernel)
-private theorem t12e208P61 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 61 = true := 
+private theorem t12e208P61 : t12e208.validPack ⟨4,5,64,12,4,1,1⟩ 208 61 = true :=
   oddPackDominates_sound t12e208P63 (by decide +kernel)
 
 private theorem t12e208Packs (q : ℕ) (hq : q < 64) :
@@ -21096,10 +20578,6 @@ theorem t12e208Bound : Certified29 ⟨4,5,64,12,4,1,1⟩ 208 (8366666677/1280000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12E216.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 27/8, repriced at 27/8. Source astra_odd_retarget/probe_c12m1t1_r27q8.json, SHA-256
-1ef6b417b59530a4fb5f51de87f3bcf3aa645058d80371b51d5fd3fb07903582. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t12e216 : Dual :=
@@ -21119,109 +20597,109 @@ private theorem t12e216P40 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 40 = tr
 private theorem t12e216P41 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 41 = true := by decide +kernel
 private theorem t12e216P48 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 48 = true := by decide +kernel
 private theorem t12e216P49 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 49 = true := by decide +kernel
-private theorem t12e216P2 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 2 = true := 
+private theorem t12e216P2 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 2 = true :=
   oddPackDominates_sound t12e216P0 (by decide +kernel)
-private theorem t12e216P3 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 3 = true := 
+private theorem t12e216P3 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 3 = true :=
   oddPackDominates_sound t12e216P1 (by decide +kernel)
-private theorem t12e216P4 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 4 = true := 
+private theorem t12e216P4 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 4 = true :=
   oddPackDominates_sound t12e216P0 (by decide +kernel)
-private theorem t12e216P5 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 5 = true := 
+private theorem t12e216P5 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 5 = true :=
   oddPackDominates_sound t12e216P1 (by decide +kernel)
-private theorem t12e216P6 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 6 = true := 
+private theorem t12e216P6 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 6 = true :=
   oddPackDominates_sound t12e216P0 (by decide +kernel)
-private theorem t12e216P7 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 7 = true := 
+private theorem t12e216P7 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 7 = true :=
   oddPackDominates_sound t12e216P1 (by decide +kernel)
-private theorem t12e216P8 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 8 = true := 
+private theorem t12e216P8 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 8 = true :=
   oddPackDominates_sound t12e216P0 (by decide +kernel)
-private theorem t12e216P9 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 9 = true := 
+private theorem t12e216P9 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 9 = true :=
   oddPackDominates_sound t12e216P1 (by decide +kernel)
-private theorem t12e216P10 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 10 = true := 
+private theorem t12e216P10 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 10 = true :=
   oddPackDominates_sound t12e216P0 (by decide +kernel)
-private theorem t12e216P11 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 11 = true := 
+private theorem t12e216P11 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 11 = true :=
   oddPackDominates_sound t12e216P1 (by decide +kernel)
-private theorem t12e216P12 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 12 = true := 
+private theorem t12e216P12 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 12 = true :=
   oddPackDominates_sound t12e216P0 (by decide +kernel)
-private theorem t12e216P13 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 13 = true := 
+private theorem t12e216P13 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 13 = true :=
   oddPackDominates_sound t12e216P1 (by decide +kernel)
-private theorem t12e216P14 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 14 = true := 
+private theorem t12e216P14 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 14 = true :=
   oddPackDominates_sound t12e216P0 (by decide +kernel)
-private theorem t12e216P15 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 15 = true := 
+private theorem t12e216P15 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 15 = true :=
   oddPackDominates_sound t12e216P1 (by decide +kernel)
-private theorem t12e216P18 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 18 = true := 
+private theorem t12e216P18 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 18 = true :=
   oddPackDominates_sound t12e216P16 (by decide +kernel)
-private theorem t12e216P19 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 19 = true := 
+private theorem t12e216P19 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 19 = true :=
   oddPackDominates_sound t12e216P17 (by decide +kernel)
-private theorem t12e216P20 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 20 = true := 
+private theorem t12e216P20 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 20 = true :=
   oddPackDominates_sound t12e216P16 (by decide +kernel)
-private theorem t12e216P21 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 21 = true := 
+private theorem t12e216P21 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 21 = true :=
   oddPackDominates_sound t12e216P17 (by decide +kernel)
-private theorem t12e216P22 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 22 = true := 
+private theorem t12e216P22 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 22 = true :=
   oddPackDominates_sound t12e216P16 (by decide +kernel)
-private theorem t12e216P23 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 23 = true := 
+private theorem t12e216P23 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 23 = true :=
   oddPackDominates_sound t12e216P17 (by decide +kernel)
-private theorem t12e216P26 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 26 = true := 
+private theorem t12e216P26 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 26 = true :=
   oddPackDominates_sound t12e216P24 (by decide +kernel)
-private theorem t12e216P27 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 27 = true := 
+private theorem t12e216P27 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 27 = true :=
   oddPackDominates_sound t12e216P25 (by decide +kernel)
-private theorem t12e216P28 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 28 = true := 
+private theorem t12e216P28 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 28 = true :=
   oddPackDominates_sound t12e216P24 (by decide +kernel)
-private theorem t12e216P29 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 29 = true := 
+private theorem t12e216P29 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 29 = true :=
   oddPackDominates_sound t12e216P25 (by decide +kernel)
-private theorem t12e216P30 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 30 = true := 
+private theorem t12e216P30 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 30 = true :=
   oddPackDominates_sound t12e216P24 (by decide +kernel)
-private theorem t12e216P31 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 31 = true := 
+private theorem t12e216P31 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 31 = true :=
   oddPackDominates_sound t12e216P25 (by decide +kernel)
-private theorem t12e216P34 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 34 = true := 
+private theorem t12e216P34 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 34 = true :=
   oddPackDominates_sound t12e216P32 (by decide +kernel)
-private theorem t12e216P35 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 35 = true := 
+private theorem t12e216P35 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 35 = true :=
   oddPackDominates_sound t12e216P33 (by decide +kernel)
-private theorem t12e216P36 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 36 = true := 
+private theorem t12e216P36 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 36 = true :=
   oddPackDominates_sound t12e216P32 (by decide +kernel)
-private theorem t12e216P37 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 37 = true := 
+private theorem t12e216P37 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 37 = true :=
   oddPackDominates_sound t12e216P33 (by decide +kernel)
-private theorem t12e216P38 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 38 = true := 
+private theorem t12e216P38 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 38 = true :=
   oddPackDominates_sound t12e216P32 (by decide +kernel)
-private theorem t12e216P39 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 39 = true := 
+private theorem t12e216P39 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 39 = true :=
   oddPackDominates_sound t12e216P33 (by decide +kernel)
-private theorem t12e216P42 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 42 = true := 
+private theorem t12e216P42 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 42 = true :=
   oddPackDominates_sound t12e216P40 (by decide +kernel)
-private theorem t12e216P43 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 43 = true := 
+private theorem t12e216P43 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 43 = true :=
   oddPackDominates_sound t12e216P41 (by decide +kernel)
-private theorem t12e216P44 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 44 = true := 
+private theorem t12e216P44 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 44 = true :=
   oddPackDominates_sound t12e216P40 (by decide +kernel)
-private theorem t12e216P45 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 45 = true := 
+private theorem t12e216P45 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 45 = true :=
   oddPackDominates_sound t12e216P41 (by decide +kernel)
-private theorem t12e216P46 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 46 = true := 
+private theorem t12e216P46 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 46 = true :=
   oddPackDominates_sound t12e216P40 (by decide +kernel)
-private theorem t12e216P47 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 47 = true := 
+private theorem t12e216P47 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 47 = true :=
   oddPackDominates_sound t12e216P41 (by decide +kernel)
-private theorem t12e216P50 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 50 = true := 
+private theorem t12e216P50 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 50 = true :=
   oddPackDominates_sound t12e216P48 (by decide +kernel)
-private theorem t12e216P51 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 51 = true := 
+private theorem t12e216P51 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 51 = true :=
   oddPackDominates_sound t12e216P49 (by decide +kernel)
-private theorem t12e216P52 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 52 = true := 
+private theorem t12e216P52 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 52 = true :=
   oddPackDominates_sound t12e216P48 (by decide +kernel)
-private theorem t12e216P53 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 53 = true := 
+private theorem t12e216P53 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 53 = true :=
   oddPackDominates_sound t12e216P49 (by decide +kernel)
-private theorem t12e216P54 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 54 = true := 
+private theorem t12e216P54 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 54 = true :=
   oddPackDominates_sound t12e216P48 (by decide +kernel)
-private theorem t12e216P55 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 55 = true := 
+private theorem t12e216P55 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 55 = true :=
   oddPackDominates_sound t12e216P49 (by decide +kernel)
-private theorem t12e216P56 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 56 = true := 
+private theorem t12e216P56 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 56 = true :=
   oddPackDominates_sound t12e216P48 (by decide +kernel)
-private theorem t12e216P57 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 57 = true := 
+private theorem t12e216P57 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 57 = true :=
   oddPackDominates_sound t12e216P49 (by decide +kernel)
-private theorem t12e216P58 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 58 = true := 
+private theorem t12e216P58 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 58 = true :=
   oddPackDominates_sound t12e216P48 (by decide +kernel)
-private theorem t12e216P59 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 59 = true := 
+private theorem t12e216P59 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 59 = true :=
   oddPackDominates_sound t12e216P49 (by decide +kernel)
-private theorem t12e216P60 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 60 = true := 
+private theorem t12e216P60 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 60 = true :=
   oddPackDominates_sound t12e216P48 (by decide +kernel)
-private theorem t12e216P61 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 61 = true := 
+private theorem t12e216P61 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 61 = true :=
   oddPackDominates_sound t12e216P49 (by decide +kernel)
-private theorem t12e216P62 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 62 = true := 
+private theorem t12e216P62 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 62 = true :=
   oddPackDominates_sound t12e216P48 (by decide +kernel)
-private theorem t12e216P63 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 63 = true := 
+private theorem t12e216P63 : t12e216.validPack ⟨4,5,64,12,4,1,1⟩ 216 63 = true :=
   oddPackDominates_sound t12e216P49 (by decide +kernel)
 
 private theorem t12e216Packs (q : ℕ) (hq : q < 64) :
@@ -21298,10 +20776,6 @@ theorem t12e216Bound : Certified29 ⟨4,5,64,12,4,1,1⟩ 216 (220000001/32000000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12E224.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 7/2, repriced at 7/2. Source astra_odd_retarget/adaptive_m4d5c12s1t1_r7q2.json, SHA-256
-89978d6f330f20e1f3c1e8a1c62492ddd01372973c34d5f1ecd6fe78e3d223f7. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t12e224 : Dual :=
@@ -21354,43 +20828,43 @@ private theorem t12e224P60 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 60 = tr
 private theorem t12e224P61 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 61 = true := by decide +kernel
 private theorem t12e224P62 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 62 = true := by decide +kernel
 private theorem t12e224P63 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 63 = true := by decide +kernel
-private theorem t12e224P2 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 2 = true := 
+private theorem t12e224P2 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 2 = true :=
   oddPackDominates_sound t12e224P0 (by decide +kernel)
-private theorem t12e224P3 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 3 = true := 
+private theorem t12e224P3 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 3 = true :=
   oddPackDominates_sound t12e224P1 (by decide +kernel)
-private theorem t12e224P8 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 8 = true := 
+private theorem t12e224P8 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 8 = true :=
   oddPackDominates_sound t12e224P10 (by decide +kernel)
-private theorem t12e224P9 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 9 = true := 
+private theorem t12e224P9 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 9 = true :=
   oddPackDominates_sound t12e224P11 (by decide +kernel)
-private theorem t12e224P23 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 23 = true := 
+private theorem t12e224P23 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 23 = true :=
   oddPackDominates_sound t12e224P21 (by decide +kernel)
-private theorem t12e224P26 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 26 = true := 
+private theorem t12e224P26 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 26 = true :=
   oddPackDominates_sound t12e224P30 (by decide +kernel)
-private theorem t12e224P29 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 29 = true := 
+private theorem t12e224P29 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 29 = true :=
   oddPackDominates_sound t12e224P31 (by decide +kernel)
-private theorem t12e224P34 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 34 = true := 
+private theorem t12e224P34 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 34 = true :=
   oddPackDominates_sound t12e224P32 (by decide +kernel)
-private theorem t12e224P35 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 35 = true := 
+private theorem t12e224P35 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 35 = true :=
   oddPackDominates_sound t12e224P33 (by decide +kernel)
-private theorem t12e224P38 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 38 = true := 
+private theorem t12e224P38 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 38 = true :=
   oddPackDominates_sound t12e224P36 (by decide +kernel)
-private theorem t12e224P39 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 39 = true := 
+private theorem t12e224P39 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 39 = true :=
   oddPackDominates_sound t12e224P37 (by decide +kernel)
-private theorem t12e224P40 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 40 = true := 
+private theorem t12e224P40 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 40 = true :=
   oddPackDominates_sound t12e224P42 (by decide +kernel)
-private theorem t12e224P43 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 43 = true := 
+private theorem t12e224P43 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 43 = true :=
   oddPackDominates_sound t12e224P47 (by decide +kernel)
-private theorem t12e224P48 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 48 = true := 
+private theorem t12e224P48 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 48 = true :=
   oddPackDominates_sound t12e224P62 (by decide +kernel)
-private theorem t12e224P49 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 49 = true := 
+private theorem t12e224P49 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 49 = true :=
   oddPackDominates_sound t12e224P63 (by decide +kernel)
-private theorem t12e224P51 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 51 = true := 
+private theorem t12e224P51 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 51 = true :=
   oddPackDominates_sound t12e224P61 (by decide +kernel)
-private theorem t12e224P54 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 54 = true := 
+private theorem t12e224P54 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 54 = true :=
   oddPackDominates_sound t12e224P52 (by decide +kernel)
-private theorem t12e224P58 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 58 = true := 
+private theorem t12e224P58 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 58 = true :=
   oddPackDominates_sound t12e224P62 (by decide +kernel)
-private theorem t12e224P59 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 59 = true := 
+private theorem t12e224P59 : t12e224.validPack ⟨4,5,64,12,4,1,1⟩ 224 59 = true :=
   oddPackDominates_sound t12e224P63 (by decide +kernel)
 
 private theorem t12e224Packs (q : ℕ) (hq : q < 64) :
@@ -21467,10 +20941,6 @@ theorem t12e224Bound : Certified29 ⟨4,5,64,12,4,1,1⟩ 224 (4563333339/6400000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12E256.lean -/
-/- Astra's original multipliers from radius 61/16, repriced at 4. Source astra_deepgap_49_4d5m16.json, SHA-256
-be82ddb6b310a360e75623b31a783e5e89a6a50f119d7553abb085f88319b13b. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t12e256 : Dual :=
@@ -21480,129 +20950,129 @@ def t12e256 : Dual :=
 
 private theorem t12e256P0 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 0 = true := by decide +kernel
 private theorem t12e256P1 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 1 = true := by decide +kernel
-private theorem t12e256P2 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 2 = true := 
+private theorem t12e256P2 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 2 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P3 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 3 = true := 
+private theorem t12e256P3 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 3 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P4 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 4 = true := 
+private theorem t12e256P4 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 4 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P5 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 5 = true := 
+private theorem t12e256P5 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 5 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P6 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 6 = true := 
+private theorem t12e256P6 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 6 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P7 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 7 = true := 
+private theorem t12e256P7 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 7 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P8 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 8 = true := 
+private theorem t12e256P8 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 8 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P9 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 9 = true := 
+private theorem t12e256P9 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 9 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P10 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 10 = true := 
+private theorem t12e256P10 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 10 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P11 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 11 = true := 
+private theorem t12e256P11 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 11 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P12 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 12 = true := 
+private theorem t12e256P12 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 12 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P13 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 13 = true := 
+private theorem t12e256P13 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 13 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P14 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 14 = true := 
+private theorem t12e256P14 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 14 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P15 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 15 = true := 
+private theorem t12e256P15 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 15 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P16 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 16 = true := 
+private theorem t12e256P16 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 16 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P17 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 17 = true := 
+private theorem t12e256P17 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 17 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P18 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 18 = true := 
+private theorem t12e256P18 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 18 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P19 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 19 = true := 
+private theorem t12e256P19 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 19 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P20 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 20 = true := 
+private theorem t12e256P20 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 20 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P21 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 21 = true := 
+private theorem t12e256P21 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 21 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P22 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 22 = true := 
+private theorem t12e256P22 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 22 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P23 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 23 = true := 
+private theorem t12e256P23 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 23 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P24 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 24 = true := 
+private theorem t12e256P24 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 24 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P25 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 25 = true := 
+private theorem t12e256P25 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 25 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P26 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 26 = true := 
+private theorem t12e256P26 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 26 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P27 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 27 = true := 
+private theorem t12e256P27 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 27 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P28 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 28 = true := 
+private theorem t12e256P28 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 28 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P29 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 29 = true := 
+private theorem t12e256P29 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 29 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P30 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 30 = true := 
+private theorem t12e256P30 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 30 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P31 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 31 = true := 
+private theorem t12e256P31 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 31 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P32 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 32 = true := 
+private theorem t12e256P32 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 32 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P33 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 33 = true := 
+private theorem t12e256P33 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 33 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P34 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 34 = true := 
+private theorem t12e256P34 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 34 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P35 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 35 = true := 
+private theorem t12e256P35 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 35 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P36 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 36 = true := 
+private theorem t12e256P36 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 36 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P37 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 37 = true := 
+private theorem t12e256P37 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 37 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P38 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 38 = true := 
+private theorem t12e256P38 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 38 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P39 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 39 = true := 
+private theorem t12e256P39 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 39 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P40 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 40 = true := 
+private theorem t12e256P40 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 40 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P41 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 41 = true := 
+private theorem t12e256P41 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 41 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P42 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 42 = true := 
+private theorem t12e256P42 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 42 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P43 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 43 = true := 
+private theorem t12e256P43 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 43 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P44 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 44 = true := 
+private theorem t12e256P44 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 44 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P45 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 45 = true := 
+private theorem t12e256P45 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 45 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P46 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 46 = true := 
+private theorem t12e256P46 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 46 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P47 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 47 = true := 
+private theorem t12e256P47 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 47 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P48 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 48 = true := 
+private theorem t12e256P48 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 48 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P49 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 49 = true := 
+private theorem t12e256P49 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 49 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P50 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 50 = true := 
+private theorem t12e256P50 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 50 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P51 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 51 = true := 
+private theorem t12e256P51 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 51 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P52 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 52 = true := 
+private theorem t12e256P52 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 52 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P53 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 53 = true := 
+private theorem t12e256P53 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 53 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P54 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 54 = true := 
+private theorem t12e256P54 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 54 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P55 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 55 = true := 
+private theorem t12e256P55 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 55 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P56 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 56 = true := 
+private theorem t12e256P56 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 56 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P57 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 57 = true := 
+private theorem t12e256P57 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 57 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P58 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 58 = true := 
+private theorem t12e256P58 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 58 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P59 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 59 = true := 
+private theorem t12e256P59 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 59 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P60 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 60 = true := 
+private theorem t12e256P60 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 60 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P61 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 61 = true := 
+private theorem t12e256P61 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 61 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
-private theorem t12e256P62 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 62 = true := 
+private theorem t12e256P62 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 62 = true :=
   oddPackDominates_sound t12e256P0 (by decide +kernel)
-private theorem t12e256P63 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 63 = true := 
+private theorem t12e256P63 : t12e256.validPack ⟨4,5,64,12,4,1,1⟩ 256 63 = true :=
   oddPackDominates_sound t12e256P1 (by decide +kernel)
 
 private theorem t12e256Packs (q : ℕ) (hq : q < 64) :
@@ -21679,8 +21149,6 @@ theorem t12e256Bound : Certified29 ⟨4,5,64,12,4,1,1⟩ 256 (3/4) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/TerminalInterpolation.lean -/
-/- Interpolating an arbitrary positive margin with the 35 and 128 error bounds. -/
 namespace AstraOddCertificates
 
 theorem interpolate_terminal {s : Scheme} {x : Mass} {e : ℕ} {cap : ℚ} {er ep}
@@ -21698,10 +21166,6 @@ theorem interpolate_terminal {s : Scheme} {x : Mass} {e : ℕ} {cap : ℚ} {er e
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E70.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e70 : Dual :=
@@ -21784,18 +21248,88 @@ theorem d4e70Bound : Certified ⟨8,3,32,4,1,0,2⟩ 70 (41633/86400) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E74.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d4e74 : Dual :=
+  ⟨[⟨.cap,60000000⟩,⟨.word 0 (-1),10000000⟩,⟨.word 7 (-1),70000000⟩,⟨.word 8 (-1),60000000⟩,⟨.word 9 (-1),30000000⟩,⟨.word 14 (-1),20000000⟩,⟨.word 16 (-1),30000000⟩,⟨.word 21 1,40000000⟩,⟨.word 23 (-1),40000000⟩,⟨.word 25 1,40000000⟩,⟨.word 32 (-1),80000000⟩,⟨.word 35 (-1),40000000⟩,⟨.word 41 1,80000000⟩,⟨.word 43 (-1),80000000⟩,⟨.word 48 (-1),40000000⟩,⟨.word 52 (-1),80000000⟩,⟨.word 54 1,80000000⟩,⟨.word 55 1,40000000⟩,⟨.word 57 1,80000000⟩,⟨.word 58 1,40000000⟩,⟨.word 59 1,40000000⟩,⟨.word 64 (-1),40000000⟩,⟨.word 66 1,60000000⟩,⟨.word 67 1,20000000⟩,⟨.word 68 1,20000000⟩,⟨.word 70 (-1),40000000⟩,⟨.word 71 (-1),40000000⟩,⟨.marginal 2 0 1 (-1),40000000⟩,⟨.marginal 1 1 0 (-1),110000000⟩,⟨.marginal 2 1 0 (-1),10000000⟩,⟨.marginal 1 1 1 (-1),40000000⟩,⟨.marginal 2 1 1 (-1),80000000⟩,⟨.marginal 2 2 0 1,40000000⟩,⟨.marginal 2 2 1 (-1),40000000⟩,⟨.marginal 2 3 0 1,40000000⟩,⟨.marginal 1 4 0 1,140000000⟩,⟨.marginal 2 4 0 (-1),80000000⟩,⟨.marginal 2 4 1 (-1),40000000⟩,⟨.marginal 2 5 0 (-1),80000000⟩,⟨.marginal 2 5 1 (-1),40000000⟩,⟨.marginal 2 6 0 (-1),40000000⟩,⟨.triple 0 2 4 1 0 0,20000000⟩,⟨.triple 1 1 4 0 1 0,20000000⟩],
+   #[60000000,120000000,200000000,200000000,40000000,100000000,20000000,60000000,40000000,100000000,140000000,100000000,100000000,60000000,60000000,60000000,0,0,-110000000,-40000000,0,0,0,0,140000000,0,0,0,0,0,0,0,0,-40000000,-10000000,-80000000,40000000,-40000000,40000000,0,-80000000,-40000000,-80000000,-40000000,-40000000,0,0,0,-10000000,0,0,0,0,0,0,-70000000,-60000000,-30000000,0,0,0,0,-20000000,0,-30000000,0,0,0,0,40000000,0,-40000000,0,40000000,0,0,0,0,0,0,-80000000,0,0,-40000000,0,0,0,0,0,80000000,0,-80000000,0,0,0,0,-40000000,0,0,0,-80000000,0,80000000,40000000,0,80000000,40000000,40000000,0,0,0,0,-40000000,0,60000000,20000000,20000000,0,-40000000,-40000000],
+   #[70000000,50000000,80000000,60000000,70000000,50000000,70000000,50000000,40000000,0,80000000,40000000,40000000,0,0,-40000000,60000000,0,100000000,40000000,120000000,40000000,80000000,40000000,120000000,100000000,120000000,100000000,110000000,90000000,110000000,90000000]⟩
+
+private theorem d4e74P0 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 0 = true := by decide +kernel
+private theorem d4e74P1 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 1 = true := by decide +kernel
+private theorem d4e74P2 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 2 = true := by decide +kernel
+private theorem d4e74P3 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 3 = true := by decide +kernel
+private theorem d4e74P4 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 4 = true := by decide +kernel
+private theorem d4e74P5 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 5 = true := by decide +kernel
+private theorem d4e74P6 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 6 = true := by decide +kernel
+private theorem d4e74P7 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 7 = true := by decide +kernel
+private theorem d4e74P8 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 8 = true := by decide +kernel
+private theorem d4e74P9 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 9 = true := by decide +kernel
+private theorem d4e74P10 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 10 = true := by decide +kernel
+private theorem d4e74P11 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 11 = true := by decide +kernel
+private theorem d4e74P12 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 12 = true := by decide +kernel
+private theorem d4e74P13 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 13 = true := by decide +kernel
+private theorem d4e74P14 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 14 = true := by decide +kernel
+private theorem d4e74P15 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 15 = true := by decide +kernel
+private theorem d4e74P16 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 16 = true := by decide +kernel
+private theorem d4e74P17 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 17 = true := by decide +kernel
+private theorem d4e74P18 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 18 = true := by decide +kernel
+private theorem d4e74P19 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 19 = true := by decide +kernel
+private theorem d4e74P20 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 20 = true := by decide +kernel
+private theorem d4e74P21 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 21 = true := by decide +kernel
+private theorem d4e74P22 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 22 = true := by decide +kernel
+private theorem d4e74P23 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 23 = true := by decide +kernel
+private theorem d4e74P24 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 24 = true := by decide +kernel
+private theorem d4e74P25 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 25 = true := by decide +kernel
+private theorem d4e74P26 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 26 = true := by decide +kernel
+private theorem d4e74P27 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 27 = true := by decide +kernel
+private theorem d4e74P28 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 28 = true := by decide +kernel
+private theorem d4e74P29 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 29 = true := by decide +kernel
+private theorem d4e74P30 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 30 = true := by decide +kernel
+private theorem d4e74P31 : d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 31 = true := by decide +kernel
+
+private theorem d4e74Packs (q : ℕ) (hq : q < 32) :
+    d4e74.validPack ⟨8,3,32,4,1,0,2⟩ 74 q = true := by
+  interval_cases q
+  · exact d4e74P0
+  · exact d4e74P1
+  · exact d4e74P2
+  · exact d4e74P3
+  · exact d4e74P4
+  · exact d4e74P5
+  · exact d4e74P6
+  · exact d4e74P7
+  · exact d4e74P8
+  · exact d4e74P9
+  · exact d4e74P10
+  · exact d4e74P11
+  · exact d4e74P12
+  · exact d4e74P13
+  · exact d4e74P14
+  · exact d4e74P15
+  · exact d4e74P16
+  · exact d4e74P17
+  · exact d4e74P18
+  · exact d4e74P19
+  · exact d4e74P20
+  · exact d4e74P21
+  · exact d4e74P22
+  · exact d4e74P23
+  · exact d4e74P24
+  · exact d4e74P25
+  · exact d4e74P26
+  · exact d4e74P27
+  · exact d4e74P28
+  · exact d4e74P29
+  · exact d4e74P30
+  · exact d4e74P31
+
+theorem d4e74Bound : Certified ⟨8,3,32,4,1,0,2⟩ 74 (40279/72000) :=
+  certify d4e74 (by decide +kernel) (by decide +kernel) d4e74Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E76.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e76 : Dual :=
@@ -21878,10 +21412,6 @@ theorem d4e76Bound : Certified ⟨8,3,32,4,1,0,2⟩ 76 (12674181559/22500000000)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E80.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e80 : Dual :=
@@ -21964,10 +21494,6 @@ theorem d4e80Bound : Certified ⟨8,3,32,4,1,0,2⟩ 80 (20927/36000) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E84.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e84 : Dual :=
@@ -22050,10 +21576,6 @@ theorem d4e84Bound : Certified ⟨8,3,32,4,1,0,2⟩ 84 (108723143023/17280000000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E88.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e88 : Dual :=
@@ -22136,10 +21658,6 @@ theorem d4e88Bound : Certified ⟨8,3,32,4,1,0,2⟩ 88 (28016500063/43200000000)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E96.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e96 : Dual :=
@@ -22222,10 +21740,6 @@ theorem d4e96Bound : Certified ⟨8,3,32,4,1,0,2⟩ 96 (3601/5400) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E104.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e104 : Dual :=
@@ -22308,10 +21822,6 @@ theorem d4e104Bound : Certified ⟨8,3,32,4,1,0,2⟩ 104 (132316000009/172800000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E106.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e106 : Dual :=
@@ -22394,10 +21904,6 @@ theorem d4e106Bound : Certified ⟨8,3,32,4,1,0,2⟩ 106 (35329/43200) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap4E128.lean -/
-/- Astra's original integer dual in astra_halfopen4_m8d3g64.json, SHA-256
-4e0c9901c07d0ef403f518b47269b47564e0b27064571c35f99a0c5989f35fa9. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d4e128 : Dual :=
@@ -22480,9 +21986,6 @@ theorem d4e128Bound : Certified ⟨8,3,32,4,1,0,2⟩ 128 (9001/10800) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/OddCut4.lean -/
-/- Cut 4: 129 original endpoints, exact full-envelope minimum -1253000621/1382400000000 at 8524999997/2560000000. -/
-
 namespace AstraOddCertificates
 
 def scheme4 : Scheme := ⟨8,3,32,4,1,0,2⟩
@@ -22537,10 +22040,6 @@ theorem least_four_high {x : Mass} {b v y err a t : ℝ} {er ep}
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap6E72.lean -/
-/- Astra's original integer dual in astra_least_word6_8d3s2m32.json, SHA-256
-495704423821cc7bfb923d4c665ca1cb760aed0f5f25b445fda39bd9d6e7282b. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d6e72 : Dual :=
@@ -22623,10 +22122,6 @@ theorem d6e72Bound : Certified ⟨8,3,32,6,1,0,2⟩ 72 (101697619249/21600000000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap6E80.lean -/
-/- Astra's original integer dual in astra_least_word6_8d3s2m32.json, SHA-256
-495704423821cc7bfb923d4c665ca1cb760aed0f5f25b445fda39bd9d6e7282b. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d6e80 : Dual :=
@@ -22709,10 +22204,6 @@ theorem d6e80Bound : Certified ⟨8,3,32,6,1,0,2⟩ 80 (11701/21600) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap6E88.lean -/
-/- Astra's original integer dual in astra_least_word6_8d3s2m32.json, SHA-256
-495704423821cc7bfb923d4c665ca1cb760aed0f5f25b445fda39bd9d6e7282b. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d6e88 : Dual :=
@@ -22795,10 +22286,6 @@ theorem d6e88Bound : Certified ⟨8,3,32,6,1,0,2⟩ 88 (107716000039/17280000000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap6E96.lean -/
-/- Astra's original integer dual in astra_least_word6_8d3s2m32.json, SHA-256
-495704423821cc7bfb923d4c665ca1cb760aed0f5f25b445fda39bd9d6e7282b. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d6e96 : Dual :=
@@ -22881,10 +22368,6 @@ theorem d6e96Bound : Certified ⟨8,3,32,6,1,0,2⟩ 96 (3601/5400) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap6E102.lean -/
-/- Astra's original integer dual in astra_least_word6_8d3s2m32.json, SHA-256
-495704423821cc7bfb923d4c665ca1cb760aed0f5f25b445fda39bd9d6e7282b. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d6e102 : Dual :=
@@ -22967,10 +22450,6 @@ theorem d6e102Bound : Certified ⟨8,3,32,6,1,0,2⟩ 102 (124216000009/172800000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap6E112.lean -/
-/- Astra's original integer dual in astra_least_word6_8d3s2m32.json, SHA-256
-495704423821cc7bfb923d4c665ca1cb760aed0f5f25b445fda39bd9d6e7282b. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d6e112 : Dual :=
@@ -23053,10 +22532,6 @@ theorem d6e112Bound : Certified ⟨8,3,32,6,1,0,2⟩ 112 (17101/21600) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap6E128.lean -/
-/- Astra's original integer dual in astra_least_word6_8d3s2m32.json, SHA-256
-495704423821cc7bfb923d4c665ca1cb760aed0f5f25b445fda39bd9d6e7282b. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def d6e128 : Dual :=
@@ -23139,9 +22614,6 @@ theorem d6e128Bound : Certified ⟨8,3,32,6,1,0,2⟩ 128 (9001/10800) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/OddCut6.lean -/
-/- Cut 6: 65 original endpoints, exact full-envelope minimum 95437035479/2880000000000 at 796945678643/240000000000. -/
-
 namespace AstraOddCertificates
 
 def scheme6 : Scheme := ⟨8,3,32,6,1,0,2⟩
@@ -23182,138 +22654,1794 @@ theorem least_six {x : Mass} {b v y err a t : ℝ} {er ep}
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E68.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e68 : Dual :=
+  ⟨[⟨.cap,100000000⟩,⟨.marginal 1 0 0 (-1),50000000⟩,⟨.marginal 1 7 1 1,50000000⟩,⟨.triple 0 0 6 1 1 1,25000000⟩],
+   #[150000000,150000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,125000000,100000000,50000000,-50000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+   #[50000000,50000000,50000000,50000000,50000000,50000000,50000000,50000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]⟩
+
+private theorem d12e68P0 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 0 = true := by decide +kernel
+private theorem d12e68P1 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 1 = true := by decide +kernel
+private theorem d12e68P4 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 4 = true := by decide +kernel
+private theorem d12e68P5 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 5 = true := by decide +kernel
+private theorem d12e68P9 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 9 = true := by decide +kernel
+private theorem d12e68P16 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 16 = true := by decide +kernel
+private theorem d12e68P2 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 2 = true :=
+  oddPackDominates_sound d12e68P0 (by decide +kernel)
+private theorem d12e68P3 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 3 = true :=
+  oddPackDominates_sound d12e68P1 (by decide +kernel)
+private theorem d12e68P6 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 6 = true :=
+  oddPackDominates_sound d12e68P4 (by decide +kernel)
+private theorem d12e68P7 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 7 = true :=
+  oddPackDominates_sound d12e68P5 (by decide +kernel)
+private theorem d12e68P8 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 8 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P10 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 10 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P11 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 11 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P12 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 12 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P13 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 13 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P14 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 14 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P15 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 15 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P17 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 17 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P18 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 18 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P19 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 19 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P20 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 20 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P21 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 21 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P22 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 22 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P23 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 23 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P24 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 24 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P25 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 25 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P26 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 26 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P27 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 27 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P28 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 28 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P29 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 29 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+private theorem d12e68P30 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 30 = true :=
+  oddPackDominates_sound d12e68P16 (by decide +kernel)
+private theorem d12e68P31 : d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 31 = true :=
+  oddPackDominates_sound d12e68P9 (by decide +kernel)
+
+private theorem d12e68Packs (q : ℕ) (hq : q < 32) :
+    d12e68.validPack ⟨8,3,32,12,0,0,0⟩ 68 q = true := by
+  interval_cases q
+  · exact d12e68P0
+  · exact d12e68P1
+  · exact d12e68P2
+  · exact d12e68P3
+  · exact d12e68P4
+  · exact d12e68P5
+  · exact d12e68P6
+  · exact d12e68P7
+  · exact d12e68P8
+  · exact d12e68P9
+  · exact d12e68P10
+  · exact d12e68P11
+  · exact d12e68P12
+  · exact d12e68P13
+  · exact d12e68P14
+  · exact d12e68P15
+  · exact d12e68P16
+  · exact d12e68P17
+  · exact d12e68P18
+  · exact d12e68P19
+  · exact d12e68P20
+  · exact d12e68P21
+  · exact d12e68P22
+  · exact d12e68P23
+  · exact d12e68P24
+  · exact d12e68P25
+  · exact d12e68P26
+  · exact d12e68P27
+  · exact d12e68P28
+  · exact d12e68P29
+  · exact d12e68P30
+  · exact d12e68P31
+
+theorem d12e68Bound : Certified ⟨8,3,32,12,0,0,0⟩ 68 (9227/21600) :=
+  certify d12e68 (by decide +kernel) (by decide +kernel) d12e68Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E76.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e76 : Dual :=
+  ⟨[⟨.cap,66666667⟩,⟨.marginal 1 0 0 (-1),66666667⟩,⟨.marginal 2 0 1 (-1),33333333⟩,⟨.marginal 1 1 0 (-1),66666667⟩,⟨.marginal 2 1 1 (-1),33333333⟩,⟨.marginal 1 2 0 (-1),66666667⟩,⟨.marginal 1 2 1 (-1),33333333⟩,⟨.marginal 2 2 1 (-1),16666667⟩,⟨.marginal 1 3 0 (-1),33333333⟩,⟨.marginal 1 3 1 (-1),33333333⟩,⟨.marginal 1 4 0 1,33333333⟩,⟨.marginal 1 4 1 (-1),33333333⟩,⟨.marginal 1 5 0 1,16666667⟩,⟨.marginal 1 5 1 (-1),33333333⟩,⟨.marginal 1 6 1 (-1),33333333⟩,⟨.marginal 1 7 1 (-1),33333333⟩,⟨.marginal 2 7 1 1,33333333⟩,⟨.triple 0 2 4 1 0 0,33333333⟩,⟨.triple 1 1 4 0 1 0,33333333⟩],
+   #[133333334,133333333,166666667,133333333,166666667,116666667,100000000,100000000,100000000,100000000,50000000,100000000,66666667,100000000,66666667,66666667,-66666667,0,-66666667,0,-66666667,-33333333,-33333333,-33333333,33333333,-33333333,16666667,-33333333,0,-33333333,0,-33333333,0,-33333333,0,-33333333,0,-16666667,0,0,0,0,0,0,0,0,0,33333333],
+   #[66666667,66666667,66666667,66666667,66666667,66666667,66666667,66666667,66666667,66666667,66666667,83333334,66666666,100000000,66666666,100000000,33333333,83333333,33333333,83333333,33333333,83333333,33333333,83333333,0,0,0,0,0,0,0,0]⟩
+
+private theorem d12e76P2 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 2 = true := by decide +kernel
+private theorem d12e76P3 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 3 = true := by decide +kernel
+private theorem d12e76P10 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 10 = true := by decide +kernel
+private theorem d12e76P11 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 11 = true := by decide +kernel
+private theorem d12e76P12 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 12 = true := by decide +kernel
+private theorem d12e76P13 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 13 = true := by decide +kernel
+private theorem d12e76P16 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 16 = true := by decide +kernel
+private theorem d12e76P17 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 17 = true := by decide +kernel
+private theorem d12e76P20 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 20 = true := by decide +kernel
+private theorem d12e76P21 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 21 = true := by decide +kernel
+private theorem d12e76P24 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 24 = true := by decide +kernel
+private theorem d12e76P25 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 25 = true := by decide +kernel
+private theorem d12e76P0 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 0 = true :=
+  oddPackDominates_sound d12e76P2 (by decide +kernel)
+private theorem d12e76P1 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 1 = true :=
+  oddPackDominates_sound d12e76P3 (by decide +kernel)
+private theorem d12e76P4 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 4 = true :=
+  oddPackDominates_sound d12e76P2 (by decide +kernel)
+private theorem d12e76P5 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 5 = true :=
+  oddPackDominates_sound d12e76P3 (by decide +kernel)
+private theorem d12e76P6 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 6 = true :=
+  oddPackDominates_sound d12e76P2 (by decide +kernel)
+private theorem d12e76P7 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 7 = true :=
+  oddPackDominates_sound d12e76P3 (by decide +kernel)
+private theorem d12e76P8 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 8 = true :=
+  oddPackDominates_sound d12e76P2 (by decide +kernel)
+private theorem d12e76P9 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 9 = true :=
+  oddPackDominates_sound d12e76P3 (by decide +kernel)
+private theorem d12e76P14 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 14 = true :=
+  oddPackDominates_sound d12e76P12 (by decide +kernel)
+private theorem d12e76P15 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 15 = true :=
+  oddPackDominates_sound d12e76P13 (by decide +kernel)
+private theorem d12e76P18 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 18 = true :=
+  oddPackDominates_sound d12e76P16 (by decide +kernel)
+private theorem d12e76P19 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 19 = true :=
+  oddPackDominates_sound d12e76P17 (by decide +kernel)
+private theorem d12e76P22 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 22 = true :=
+  oddPackDominates_sound d12e76P20 (by decide +kernel)
+private theorem d12e76P23 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 23 = true :=
+  oddPackDominates_sound d12e76P21 (by decide +kernel)
+private theorem d12e76P26 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 26 = true :=
+  oddPackDominates_sound d12e76P24 (by decide +kernel)
+private theorem d12e76P27 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 27 = true :=
+  oddPackDominates_sound d12e76P25 (by decide +kernel)
+private theorem d12e76P28 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 28 = true :=
+  oddPackDominates_sound d12e76P24 (by decide +kernel)
+private theorem d12e76P29 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 29 = true :=
+  oddPackDominates_sound d12e76P25 (by decide +kernel)
+private theorem d12e76P30 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 30 = true :=
+  oddPackDominates_sound d12e76P24 (by decide +kernel)
+private theorem d12e76P31 : d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 31 = true :=
+  oddPackDominates_sound d12e76P25 (by decide +kernel)
+
+private theorem d12e76Packs (q : ℕ) (hq : q < 32) :
+    d12e76.validPack ⟨8,3,32,12,0,0,0⟩ 76 q = true := by
+  interval_cases q
+  · exact d12e76P0
+  · exact d12e76P1
+  · exact d12e76P2
+  · exact d12e76P3
+  · exact d12e76P4
+  · exact d12e76P5
+  · exact d12e76P6
+  · exact d12e76P7
+  · exact d12e76P8
+  · exact d12e76P9
+  · exact d12e76P10
+  · exact d12e76P11
+  · exact d12e76P12
+  · exact d12e76P13
+  · exact d12e76P14
+  · exact d12e76P15
+  · exact d12e76P16
+  · exact d12e76P17
+  · exact d12e76P18
+  · exact d12e76P19
+  · exact d12e76P20
+  · exact d12e76P21
+  · exact d12e76P22
+  · exact d12e76P23
+  · exact d12e76P24
+  · exact d12e76P25
+  · exact d12e76P26
+  · exact d12e76P27
+  · exact d12e76P28
+  · exact d12e76P29
+  · exact d12e76P30
+  · exact d12e76P31
+
+theorem d12e76Bound : Certified ⟨8,3,32,12,0,0,0⟩ 76 (2411516668093/4320000000000) :=
+  certify d12e76 (by decide +kernel) (by decide +kernel) d12e76Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E80.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e80 : Dual :=
+  ⟨[⟨.cap,61538462⟩,⟨.marginal 1 0 0 (-1),69230769⟩,⟨.marginal 1 0 1 (-1),36538462⟩,⟨.marginal 2 0 1 (-1),25000000⟩,⟨.marginal 1 1 0 (-1),65384615⟩,⟨.marginal 1 1 1 (-1),36538462⟩,⟨.marginal 2 1 1 (-1),25000000⟩,⟨.marginal 1 2 0 (-1),98076923⟩,⟨.marginal 2 2 0 (-1),3846154⟩,⟨.marginal 1 2 1 (-1),25000000⟩,⟨.marginal 2 2 1 (-1),88461538⟩,⟨.marginal 1 3 0 (-1),98076923⟩,⟨.marginal 2 3 0 (-1),3846154⟩,⟨.marginal 1 3 1 (-1),25000000⟩,⟨.marginal 2 3 1 (-1),25000000⟩,⟨.marginal 1 4 0 1,25000000⟩,⟨.marginal 1 4 1 (-1),38461538⟩,⟨.marginal 1 5 0 1,25000000⟩,⟨.marginal 2 5 0 (-1),63461538⟩,⟨.marginal 1 5 1 (-1),38461538⟩,⟨.marginal 1 6 0 (-1),3846154⟩,⟨.marginal 1 6 1 (-1),3846154⟩,⟨.triple 0 2 4 1 0 0,7692308⟩,⟨.triple 1 2 4 1 0 0,3846154⟩],
+   #[130769231,130769232,126923077,126923078,175000001,175000000,163461539,111538462,48076924,100000000,100000000,100000000,65384616,65384616,61538462,61538462,-69230769,-36538462,-65384615,-36538462,-98076923,-25000000,-98076923,-25000000,25000000,-38461538,25000000,-38461538,-3846154,-3846154,0,0,0,-25000000,0,-25000000,-3846154,-88461538,-3846154,-25000000,0,0,-63461538,0,0,0,0,0],
+   #[69230769,69230769,69230769,69230769,69230769,69230769,69230769,69230769,98076923,98076923,161538461,161538461,98076923,98076923,98076923,98076923,25000000,25000000,25000000,25000000,88461538,88461538,25000000,25000000,40384616,92307692,40384616,92307692,36538462,88461538,36538462,88461538]⟩
+
+private theorem d12e80P0 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 0 = true := by decide +kernel
+private theorem d12e80P1 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 1 = true := by decide +kernel
+private theorem d12e80P4 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 4 = true := by decide +kernel
+private theorem d12e80P5 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 5 = true := by decide +kernel
+private theorem d12e80P8 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 8 = true := by decide +kernel
+private theorem d12e80P9 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 9 = true := by decide +kernel
+private theorem d12e80P10 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 10 = true := by decide +kernel
+private theorem d12e80P11 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 11 = true := by decide +kernel
+private theorem d12e80P16 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 16 = true := by decide +kernel
+private theorem d12e80P17 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 17 = true := by decide +kernel
+private theorem d12e80P20 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 20 = true := by decide +kernel
+private theorem d12e80P21 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 21 = true := by decide +kernel
+private theorem d12e80P24 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 24 = true := by decide +kernel
+private theorem d12e80P25 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 25 = true := by decide +kernel
+private theorem d12e80P28 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 28 = true := by decide +kernel
+private theorem d12e80P29 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 29 = true := by decide +kernel
+private theorem d12e80P2 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 2 = true :=
+  oddPackDominates_sound d12e80P0 (by decide +kernel)
+private theorem d12e80P3 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 3 = true :=
+  oddPackDominates_sound d12e80P1 (by decide +kernel)
+private theorem d12e80P6 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 6 = true :=
+  oddPackDominates_sound d12e80P4 (by decide +kernel)
+private theorem d12e80P7 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 7 = true :=
+  oddPackDominates_sound d12e80P5 (by decide +kernel)
+private theorem d12e80P12 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 12 = true :=
+  oddPackDominates_sound d12e80P8 (by decide +kernel)
+private theorem d12e80P13 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 13 = true :=
+  oddPackDominates_sound d12e80P9 (by decide +kernel)
+private theorem d12e80P14 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 14 = true :=
+  oddPackDominates_sound d12e80P8 (by decide +kernel)
+private theorem d12e80P15 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 15 = true :=
+  oddPackDominates_sound d12e80P9 (by decide +kernel)
+private theorem d12e80P18 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 18 = true :=
+  oddPackDominates_sound d12e80P16 (by decide +kernel)
+private theorem d12e80P19 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 19 = true :=
+  oddPackDominates_sound d12e80P17 (by decide +kernel)
+private theorem d12e80P22 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 22 = true :=
+  oddPackDominates_sound d12e80P16 (by decide +kernel)
+private theorem d12e80P23 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 23 = true :=
+  oddPackDominates_sound d12e80P17 (by decide +kernel)
+private theorem d12e80P26 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 26 = true :=
+  oddPackDominates_sound d12e80P24 (by decide +kernel)
+private theorem d12e80P27 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 27 = true :=
+  oddPackDominates_sound d12e80P25 (by decide +kernel)
+private theorem d12e80P30 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 30 = true :=
+  oddPackDominates_sound d12e80P28 (by decide +kernel)
+private theorem d12e80P31 : d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 31 = true :=
+  oddPackDominates_sound d12e80P29 (by decide +kernel)
+
+private theorem d12e80Packs (q : ℕ) (hq : q < 32) :
+    d12e80.validPack ⟨8,3,32,12,0,0,0⟩ 80 q = true := by
+  interval_cases q
+  · exact d12e80P0
+  · exact d12e80P1
+  · exact d12e80P2
+  · exact d12e80P3
+  · exact d12e80P4
+  · exact d12e80P5
+  · exact d12e80P6
+  · exact d12e80P7
+  · exact d12e80P8
+  · exact d12e80P9
+  · exact d12e80P10
+  · exact d12e80P11
+  · exact d12e80P12
+  · exact d12e80P13
+  · exact d12e80P14
+  · exact d12e80P15
+  · exact d12e80P16
+  · exact d12e80P17
+  · exact d12e80P18
+  · exact d12e80P19
+  · exact d12e80P20
+  · exact d12e80P21
+  · exact d12e80P22
+  · exact d12e80P23
+  · exact d12e80P24
+  · exact d12e80P25
+  · exact d12e80P26
+  · exact d12e80P27
+  · exact d12e80P28
+  · exact d12e80P29
+  · exact d12e80P30
+  · exact d12e80P31
+
+theorem d12e80Bound : Certified ⟨8,3,32,12,0,0,0⟩ 80 (313300000831/540000000000) :=
+  certify d12e80 (by decide +kernel) (by decide +kernel) d12e80Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E84.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e84 : Dual :=
+  ⟨[⟨.cap,100000000⟩,⟨.marginal 1 0 0 (-1),50000000⟩,⟨.marginal 2 0 1 (-1),20000000⟩,⟨.marginal 1 1 0 (-1),50000000⟩,⟨.marginal 2 1 1 (-1),20000000⟩,⟨.marginal 1 2 0 (-1),50000000⟩,⟨.marginal 1 2 1 (-1),40000000⟩,⟨.marginal 1 3 0 (-1),100000000⟩,⟨.marginal 1 3 1 (-1),40000000⟩,⟨.marginal 2 3 1 (-1),60000000⟩,⟨.marginal 1 4 0 (-1),20000000⟩,⟨.marginal 2 4 0 (-1),70000000⟩,⟨.marginal 1 4 1 (-1),80000000⟩,⟨.triple 0 2 4 1 0 0,10000000⟩,⟨.triple 0 2 4 1 1 1,20000000⟩],
+   #[150000000,150000000,150000000,120000000,160000000,160000000,200000000,200000000,200000000,200000000,100000000,100000000,100000000,100000000,100000000,100000000,-50000000,0,-50000000,0,-50000000,-40000000,-100000000,-40000000,-20000000,-80000000,0,0,0,0,0,0,0,-20000000,0,-20000000,0,0,0,-60000000,-70000000,0,0,0,0,0,0,0],
+   #[50000000,50000000,50000000,50000000,50000000,50000000,50000000,50000000,120000000,140000000,50000000,80000000,100000000,100000000,100000000,100000000,40000000,40000000,40000000,40000000,40000000,40000000,110000000,110000000,0,0,0,0,0,0,0,0]⟩
+
+private theorem d12e84P0 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 0 = true := by decide +kernel
+private theorem d12e84P1 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 1 = true := by decide +kernel
+private theorem d12e84P8 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 8 = true := by decide +kernel
+private theorem d12e84P9 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 9 = true := by decide +kernel
+private theorem d12e84P11 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 11 = true := by decide +kernel
+private theorem d12e84P12 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 12 = true := by decide +kernel
+private theorem d12e84P13 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 13 = true := by decide +kernel
+private theorem d12e84P16 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 16 = true := by decide +kernel
+private theorem d12e84P17 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 17 = true := by decide +kernel
+private theorem d12e84P20 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 20 = true := by decide +kernel
+private theorem d12e84P21 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 21 = true := by decide +kernel
+private theorem d12e84P22 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 22 = true := by decide +kernel
+private theorem d12e84P23 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 23 = true := by decide +kernel
+private theorem d12e84P24 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 24 = true := by decide +kernel
+private theorem d12e84P25 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 25 = true := by decide +kernel
+private theorem d12e84P2 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 2 = true :=
+  oddPackDominates_sound d12e84P0 (by decide +kernel)
+private theorem d12e84P3 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 3 = true :=
+  oddPackDominates_sound d12e84P1 (by decide +kernel)
+private theorem d12e84P4 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 4 = true :=
+  oddPackDominates_sound d12e84P0 (by decide +kernel)
+private theorem d12e84P5 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 5 = true :=
+  oddPackDominates_sound d12e84P1 (by decide +kernel)
+private theorem d12e84P6 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 6 = true :=
+  oddPackDominates_sound d12e84P0 (by decide +kernel)
+private theorem d12e84P7 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 7 = true :=
+  oddPackDominates_sound d12e84P1 (by decide +kernel)
+private theorem d12e84P10 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 10 = true :=
+  oddPackDominates_sound d12e84P0 (by decide +kernel)
+private theorem d12e84P14 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 14 = true :=
+  oddPackDominates_sound d12e84P12 (by decide +kernel)
+private theorem d12e84P15 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 15 = true :=
+  oddPackDominates_sound d12e84P13 (by decide +kernel)
+private theorem d12e84P18 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 18 = true :=
+  oddPackDominates_sound d12e84P16 (by decide +kernel)
+private theorem d12e84P19 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 19 = true :=
+  oddPackDominates_sound d12e84P17 (by decide +kernel)
+private theorem d12e84P26 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 26 = true :=
+  oddPackDominates_sound d12e84P24 (by decide +kernel)
+private theorem d12e84P27 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 27 = true :=
+  oddPackDominates_sound d12e84P25 (by decide +kernel)
+private theorem d12e84P28 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 28 = true :=
+  oddPackDominates_sound d12e84P24 (by decide +kernel)
+private theorem d12e84P29 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 29 = true :=
+  oddPackDominates_sound d12e84P25 (by decide +kernel)
+private theorem d12e84P30 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 30 = true :=
+  oddPackDominates_sound d12e84P24 (by decide +kernel)
+private theorem d12e84P31 : d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 31 = true :=
+  oddPackDominates_sound d12e84P25 (by decide +kernel)
+
+private theorem d12e84Packs (q : ℕ) (hq : q < 32) :
+    d12e84.validPack ⟨8,3,32,12,0,0,0⟩ 84 q = true := by
+  interval_cases q
+  · exact d12e84P0
+  · exact d12e84P1
+  · exact d12e84P2
+  · exact d12e84P3
+  · exact d12e84P4
+  · exact d12e84P5
+  · exact d12e84P6
+  · exact d12e84P7
+  · exact d12e84P8
+  · exact d12e84P9
+  · exact d12e84P10
+  · exact d12e84P11
+  · exact d12e84P12
+  · exact d12e84P13
+  · exact d12e84P14
+  · exact d12e84P15
+  · exact d12e84P16
+  · exact d12e84P17
+  · exact d12e84P18
+  · exact d12e84P19
+  · exact d12e84P20
+  · exact d12e84P21
+  · exact d12e84P22
+  · exact d12e84P23
+  · exact d12e84P24
+  · exact d12e84P25
+  · exact d12e84P26
+  · exact d12e84P27
+  · exact d12e84P28
+  · exact d12e84P29
+  · exact d12e84P30
+  · exact d12e84P31
+
+theorem d12e84Bound : Certified ⟨8,3,32,12,0,0,0⟩ 84 (54323/86400) :=
+  certify d12e84 (by decide +kernel) (by decide +kernel) d12e84Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E88.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e88 : Dual :=
+  ⟨[⟨.cap,109090909⟩,⟨.marginal 1 0 0 (-1),45454545⟩,⟨.marginal 1 0 1 (-1),9090909⟩,⟨.marginal 2 0 1 (-1),18181818⟩,⟨.marginal 1 1 0 (-1),45454545⟩,⟨.marginal 1 1 1 (-1),9090909⟩,⟨.marginal 2 1 1 (-1),18181818⟩,⟨.marginal 1 2 0 (-1),36363636⟩,⟨.marginal 1 2 1 (-1),36363636⟩,⟨.marginal 1 3 0 (-1),81818182⟩,⟨.marginal 1 3 1 (-1),36363636⟩,⟨.marginal 1 4 0 (-1),36363636⟩,⟨.marginal 2 4 0 (-1),27272727⟩,⟨.marginal 1 4 1 (-1),63636364⟩,⟨.marginal 2 4 1 (-1),9090909⟩,⟨.marginal 1 5 0 (-1),63636364⟩,⟨.marginal 2 5 0 (-1),9090909⟩,⟨.marginal 1 5 1 (-1),63636364⟩,⟨.marginal 2 5 1 (-1),9090909⟩,⟨.marginal 1 6 0 1,9090909⟩,⟨.triple 0 3 4 1 1 1,18181818⟩],
+   #[154545454,154545454,154545454,136363636,145454545,145454545,190909091,163636363,172727272,200000000,181818182,181818182,100000000,109090909,109090909,109090909,-45454545,-9090909,-45454545,-9090909,-36363636,-36363636,-81818182,-36363636,-36363636,-63636364,-63636364,-63636364,9090909,0,0,0,0,-18181818,0,-18181818,0,0,0,0,-27272727,-9090909,-9090909,-9090909,0,0,0,0],
+   #[45454546,45454546,45454546,45454546,54545455,54545455,54545455,54545455,63636364,63636364,63636364,63636364,81818182,81818182,81818182,81818182,54545455,54545455,54545455,54545455,63636364,63636364,81818182,81818182,9090909,36363637,9090909,36363637,9090909,36363637,9090909,36363637]⟩
+
+private theorem d12e88P0 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 0 = true := by decide +kernel
+private theorem d12e88P1 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 1 = true := by decide +kernel
+private theorem d12e88P4 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 4 = true := by decide +kernel
+private theorem d12e88P5 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 5 = true := by decide +kernel
+private theorem d12e88P8 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 8 = true := by decide +kernel
+private theorem d12e88P9 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 9 = true := by decide +kernel
+private theorem d12e88P12 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 12 = true := by decide +kernel
+private theorem d12e88P13 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 13 = true := by decide +kernel
+private theorem d12e88P16 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 16 = true := by decide +kernel
+private theorem d12e88P17 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 17 = true := by decide +kernel
+private theorem d12e88P20 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 20 = true := by decide +kernel
+private theorem d12e88P21 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 21 = true := by decide +kernel
+private theorem d12e88P22 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 22 = true := by decide +kernel
+private theorem d12e88P23 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 23 = true := by decide +kernel
+private theorem d12e88P24 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 24 = true := by decide +kernel
+private theorem d12e88P25 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 25 = true := by decide +kernel
+private theorem d12e88P28 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 28 = true := by decide +kernel
+private theorem d12e88P29 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 29 = true := by decide +kernel
+private theorem d12e88P2 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 2 = true :=
+  oddPackDominates_sound d12e88P0 (by decide +kernel)
+private theorem d12e88P3 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 3 = true :=
+  oddPackDominates_sound d12e88P1 (by decide +kernel)
+private theorem d12e88P6 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 6 = true :=
+  oddPackDominates_sound d12e88P4 (by decide +kernel)
+private theorem d12e88P7 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 7 = true :=
+  oddPackDominates_sound d12e88P5 (by decide +kernel)
+private theorem d12e88P10 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 10 = true :=
+  oddPackDominates_sound d12e88P8 (by decide +kernel)
+private theorem d12e88P11 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 11 = true :=
+  oddPackDominates_sound d12e88P9 (by decide +kernel)
+private theorem d12e88P14 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 14 = true :=
+  oddPackDominates_sound d12e88P12 (by decide +kernel)
+private theorem d12e88P15 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 15 = true :=
+  oddPackDominates_sound d12e88P13 (by decide +kernel)
+private theorem d12e88P18 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 18 = true :=
+  oddPackDominates_sound d12e88P16 (by decide +kernel)
+private theorem d12e88P19 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 19 = true :=
+  oddPackDominates_sound d12e88P17 (by decide +kernel)
+private theorem d12e88P26 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 26 = true :=
+  oddPackDominates_sound d12e88P24 (by decide +kernel)
+private theorem d12e88P27 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 27 = true :=
+  oddPackDominates_sound d12e88P25 (by decide +kernel)
+private theorem d12e88P30 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 30 = true :=
+  oddPackDominates_sound d12e88P28 (by decide +kernel)
+private theorem d12e88P31 : d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 31 = true :=
+  oddPackDominates_sound d12e88P29 (by decide +kernel)
+
+private theorem d12e88Packs (q : ℕ) (hq : q < 32) :
+    d12e88.validPack ⟨8,3,32,12,0,0,0⟩ 88 q = true := by
+  interval_cases q
+  · exact d12e88P0
+  · exact d12e88P1
+  · exact d12e88P2
+  · exact d12e88P3
+  · exact d12e88P4
+  · exact d12e88P5
+  · exact d12e88P6
+  · exact d12e88P7
+  · exact d12e88P8
+  · exact d12e88P9
+  · exact d12e88P10
+  · exact d12e88P11
+  · exact d12e88P12
+  · exact d12e88P13
+  · exact d12e88P14
+  · exact d12e88P15
+  · exact d12e88P16
+  · exact d12e88P17
+  · exact d12e88P18
+  · exact d12e88P19
+  · exact d12e88P20
+  · exact d12e88P21
+  · exact d12e88P22
+  · exact d12e88P23
+  · exact d12e88P24
+  · exact d12e88P25
+  · exact d12e88P26
+  · exact d12e88P27
+  · exact d12e88P28
+  · exact d12e88P29
+  · exact d12e88P30
+  · exact d12e88P31
+
+theorem d12e88Bound : Certified ⟨8,3,32,12,0,0,0⟩ 88 (21864204587/33750000000) :=
+  certify d12e88 (by decide +kernel) (by decide +kernel) d12e88Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E96.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e96 : Dual :=
+  ⟨[⟨.cap,200000000⟩],
+   #[200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+   #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]⟩
+
+private theorem d12e96P0 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 0 = true := by decide +kernel
+private theorem d12e96P1 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 1 = true := by decide +kernel
+private theorem d12e96P2 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 2 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P3 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 3 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P4 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 4 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P5 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 5 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P6 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 6 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P7 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 7 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P8 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 8 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P9 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 9 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P10 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 10 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P11 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 11 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P12 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 12 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P13 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 13 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P14 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 14 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P15 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 15 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P16 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 16 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P17 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 17 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P18 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 18 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P19 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 19 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P20 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 20 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P21 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 21 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P22 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 22 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P23 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 23 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P24 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 24 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P25 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 25 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P26 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 26 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P27 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 27 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P28 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 28 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P29 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 29 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+private theorem d12e96P30 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 30 = true :=
+  oddPackDominates_sound d12e96P0 (by decide +kernel)
+private theorem d12e96P31 : d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 31 = true :=
+  oddPackDominates_sound d12e96P1 (by decide +kernel)
+
+private theorem d12e96Packs (q : ℕ) (hq : q < 32) :
+    d12e96.validPack ⟨8,3,32,12,0,0,0⟩ 96 q = true := by
+  interval_cases q
+  · exact d12e96P0
+  · exact d12e96P1
+  · exact d12e96P2
+  · exact d12e96P3
+  · exact d12e96P4
+  · exact d12e96P5
+  · exact d12e96P6
+  · exact d12e96P7
+  · exact d12e96P8
+  · exact d12e96P9
+  · exact d12e96P10
+  · exact d12e96P11
+  · exact d12e96P12
+  · exact d12e96P13
+  · exact d12e96P14
+  · exact d12e96P15
+  · exact d12e96P16
+  · exact d12e96P17
+  · exact d12e96P18
+  · exact d12e96P19
+  · exact d12e96P20
+  · exact d12e96P21
+  · exact d12e96P22
+  · exact d12e96P23
+  · exact d12e96P24
+  · exact d12e96P25
+  · exact d12e96P26
+  · exact d12e96P27
+  · exact d12e96P28
+  · exact d12e96P29
+  · exact d12e96P30
+  · exact d12e96P31
+
+theorem d12e96Bound : Certified ⟨8,3,32,12,0,0,0⟩ 96 (3601/5400) :=
+  certify d12e96 (by decide +kernel) (by decide +kernel) d12e96Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E104.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e104 : Dual :=
+  ⟨[⟨.cap,100000000⟩,⟨.marginal 1 0 0 (-1),100000000⟩,⟨.marginal 1 0 1 (-1),92307692⟩,⟨.marginal 2 0 1 (-1),7692308⟩,⟨.marginal 1 1 0 (-1),100000000⟩,⟨.marginal 1 1 1 (-1),92307692⟩,⟨.marginal 2 1 1 (-1),7692308⟩,⟨.marginal 1 2 0 (-1),84615385⟩,⟨.marginal 1 2 1 (-1),38461538⟩,⟨.marginal 1 3 0 (-1),7692308⟩,⟨.marginal 1 3 1 (-1),7692308⟩,⟨.marginal 1 4 0 (-1),7692308⟩,⟨.marginal 1 4 1 (-1),7692308⟩,⟨.marginal 1 5 0 (-1),61538462⟩,⟨.marginal 2 5 0 (-1),15384615⟩,⟨.marginal 1 5 1 (-1),92307692⟩,⟨.marginal 1 6 0 (-1),92307692⟩,⟨.marginal 1 6 1 (-1),92307692⟩,⟨.marginal 1 7 0 (-1),92307692⟩,⟨.marginal 1 7 1 (-1),92307692⟩],
+   #[200000000,200000000,200000000,200000000,184615385,138461538,107692308,107692308,107692308,107692308,176923077,192307692,192307692,192307692,192307692,192307692,-100000000,-92307692,-100000000,-92307692,-84615385,-38461538,-7692308,-7692308,-7692308,-7692308,-61538462,-92307692,-92307692,-92307692,-92307692,-92307692,0,-7692308,0,-7692308,0,0,0,0,0,0,-15384615,0,0,0,0,0],
+   #[100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,107692308,107692308,107692308,107692308,15384616,61538462,15384616,61538462,61538462,76923077,61538462,61538462,92307692,92307692,92307692,92307692,92307692,92307692,92307692,92307692]⟩
+
+private theorem d12e104P0 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 0 = true := by decide +kernel
+private theorem d12e104P1 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 1 = true := by decide +kernel
+private theorem d12e104P10 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 10 = true := by decide +kernel
+private theorem d12e104P11 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 11 = true := by decide +kernel
+private theorem d12e104P12 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 12 = true := by decide +kernel
+private theorem d12e104P13 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 13 = true := by decide +kernel
+private theorem d12e104P16 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 16 = true := by decide +kernel
+private theorem d12e104P17 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 17 = true := by decide +kernel
+private theorem d12e104P20 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 20 = true := by decide +kernel
+private theorem d12e104P21 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 21 = true := by decide +kernel
+private theorem d12e104P23 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 23 = true := by decide +kernel
+private theorem d12e104P24 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 24 = true := by decide +kernel
+private theorem d12e104P25 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 25 = true := by decide +kernel
+private theorem d12e104P2 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 2 = true :=
+  oddPackDominates_sound d12e104P0 (by decide +kernel)
+private theorem d12e104P3 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 3 = true :=
+  oddPackDominates_sound d12e104P1 (by decide +kernel)
+private theorem d12e104P4 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 4 = true :=
+  oddPackDominates_sound d12e104P0 (by decide +kernel)
+private theorem d12e104P5 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 5 = true :=
+  oddPackDominates_sound d12e104P1 (by decide +kernel)
+private theorem d12e104P6 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 6 = true :=
+  oddPackDominates_sound d12e104P0 (by decide +kernel)
+private theorem d12e104P7 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 7 = true :=
+  oddPackDominates_sound d12e104P1 (by decide +kernel)
+private theorem d12e104P8 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 8 = true :=
+  oddPackDominates_sound d12e104P0 (by decide +kernel)
+private theorem d12e104P9 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 9 = true :=
+  oddPackDominates_sound d12e104P1 (by decide +kernel)
+private theorem d12e104P14 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 14 = true :=
+  oddPackDominates_sound d12e104P12 (by decide +kernel)
+private theorem d12e104P15 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 15 = true :=
+  oddPackDominates_sound d12e104P13 (by decide +kernel)
+private theorem d12e104P18 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 18 = true :=
+  oddPackDominates_sound d12e104P16 (by decide +kernel)
+private theorem d12e104P19 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 19 = true :=
+  oddPackDominates_sound d12e104P17 (by decide +kernel)
+private theorem d12e104P22 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 22 = true :=
+  oddPackDominates_sound d12e104P20 (by decide +kernel)
+private theorem d12e104P26 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 26 = true :=
+  oddPackDominates_sound d12e104P24 (by decide +kernel)
+private theorem d12e104P27 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 27 = true :=
+  oddPackDominates_sound d12e104P25 (by decide +kernel)
+private theorem d12e104P28 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 28 = true :=
+  oddPackDominates_sound d12e104P24 (by decide +kernel)
+private theorem d12e104P29 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 29 = true :=
+  oddPackDominates_sound d12e104P25 (by decide +kernel)
+private theorem d12e104P30 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 30 = true :=
+  oddPackDominates_sound d12e104P24 (by decide +kernel)
+private theorem d12e104P31 : d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 31 = true :=
+  oddPackDominates_sound d12e104P25 (by decide +kernel)
+
+private theorem d12e104Packs (q : ℕ) (hq : q < 32) :
+    d12e104.validPack ⟨8,3,32,12,0,0,0⟩ 104 q = true := by
+  interval_cases q
+  · exact d12e104P0
+  · exact d12e104P1
+  · exact d12e104P2
+  · exact d12e104P3
+  · exact d12e104P4
+  · exact d12e104P5
+  · exact d12e104P6
+  · exact d12e104P7
+  · exact d12e104P8
+  · exact d12e104P9
+  · exact d12e104P10
+  · exact d12e104P11
+  · exact d12e104P12
+  · exact d12e104P13
+  · exact d12e104P14
+  · exact d12e104P15
+  · exact d12e104P16
+  · exact d12e104P17
+  · exact d12e104P18
+  · exact d12e104P19
+  · exact d12e104P20
+  · exact d12e104P21
+  · exact d12e104P22
+  · exact d12e104P23
+  · exact d12e104P24
+  · exact d12e104P25
+  · exact d12e104P26
+  · exact d12e104P27
+  · exact d12e104P28
+  · exact d12e104P29
+  · exact d12e104P30
+  · exact d12e104P31
+
+theorem d12e104Bound : Certified ⟨8,3,32,12,0,0,0⟩ 104 (132800615449/172800000000) :=
+  certify d12e104 (by decide +kernel) (by decide +kernel) d12e104Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E112.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e112 : Dual :=
+  ⟨[⟨.cap,66666667⟩,⟨.marginal 1 0 0 (-1),133333333⟩,⟨.marginal 1 0 1 (-1),100000000⟩,⟨.marginal 2 0 1 (-1),33333333⟩,⟨.marginal 1 1 0 (-1),100000000⟩,⟨.marginal 1 1 1 (-1),100000000⟩,⟨.marginal 2 1 1 (-1),33333333⟩,⟨.marginal 1 2 0 (-1),133333333⟩,⟨.marginal 1 2 1 (-1),100000000⟩,⟨.marginal 2 2 1 (-1),33333333⟩,⟨.marginal 1 3 0 (-1),133333333⟩,⟨.marginal 1 3 1 (-1),100000000⟩,⟨.marginal 2 3 1 (-1),33333333⟩,⟨.marginal 1 4 0 (-1),33333333⟩,⟨.marginal 1 4 1 (-1),66666667⟩,⟨.marginal 2 4 1 1,33333333⟩,⟨.marginal 1 5 0 (-1),66666667⟩,⟨.marginal 1 5 1 (-1),66666667⟩,⟨.marginal 1 6 0 (-1),100000000⟩,⟨.marginal 1 6 1 (-1),66666667⟩,⟨.marginal 1 7 0 (-1),100000000⟩,⟨.marginal 1 7 1 (-1),100000000⟩],
+   #[200000000,200000000,166666667,200000000,200000000,200000000,200000000,200000000,100000000,100000001,133333334,133333334,166666667,133333334,166666667,166666667,-133333333,-100000000,-100000000,-100000000,-133333333,-100000000,-133333333,-100000000,-33333333,-66666667,-66666667,-66666667,-100000000,-66666667,-100000000,-100000000,0,-33333333,0,-33333333,0,-33333333,0,-33333333,0,33333333,0,0,0,0,0,0],
+   #[133333333,133333333,133333333,133333333,100000000,100000000,100000000,100000000,166666666,133333333,166666666,133333333,166666666,133333333,166666666,133333333,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000]⟩
+
+private theorem d12e112P0 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 0 = true := by decide +kernel
+private theorem d12e112P1 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 1 = true := by decide +kernel
+private theorem d12e112P4 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 4 = true := by decide +kernel
+private theorem d12e112P5 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 5 = true := by decide +kernel
+private theorem d12e112P8 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 8 = true := by decide +kernel
+private theorem d12e112P9 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 9 = true := by decide +kernel
+private theorem d12e112P20 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 20 = true := by decide +kernel
+private theorem d12e112P21 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 21 = true := by decide +kernel
+private theorem d12e112P26 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 26 = true := by decide +kernel
+private theorem d12e112P27 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 27 = true := by decide +kernel
+private theorem d12e112P2 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 2 = true :=
+  oddPackDominates_sound d12e112P0 (by decide +kernel)
+private theorem d12e112P3 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 3 = true :=
+  oddPackDominates_sound d12e112P1 (by decide +kernel)
+private theorem d12e112P6 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 6 = true :=
+  oddPackDominates_sound d12e112P4 (by decide +kernel)
+private theorem d12e112P7 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 7 = true :=
+  oddPackDominates_sound d12e112P5 (by decide +kernel)
+private theorem d12e112P10 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 10 = true :=
+  oddPackDominates_sound d12e112P8 (by decide +kernel)
+private theorem d12e112P11 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 11 = true :=
+  oddPackDominates_sound d12e112P9 (by decide +kernel)
+private theorem d12e112P12 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 12 = true :=
+  oddPackDominates_sound d12e112P8 (by decide +kernel)
+private theorem d12e112P13 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 13 = true :=
+  oddPackDominates_sound d12e112P9 (by decide +kernel)
+private theorem d12e112P14 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 14 = true :=
+  oddPackDominates_sound d12e112P8 (by decide +kernel)
+private theorem d12e112P15 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 15 = true :=
+  oddPackDominates_sound d12e112P9 (by decide +kernel)
+private theorem d12e112P16 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 16 = true :=
+  oddPackDominates_sound d12e112P20 (by decide +kernel)
+private theorem d12e112P17 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 17 = true :=
+  oddPackDominates_sound d12e112P21 (by decide +kernel)
+private theorem d12e112P18 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 18 = true :=
+  oddPackDominates_sound d12e112P20 (by decide +kernel)
+private theorem d12e112P19 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 19 = true :=
+  oddPackDominates_sound d12e112P21 (by decide +kernel)
+private theorem d12e112P22 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 22 = true :=
+  oddPackDominates_sound d12e112P20 (by decide +kernel)
+private theorem d12e112P23 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 23 = true :=
+  oddPackDominates_sound d12e112P21 (by decide +kernel)
+private theorem d12e112P24 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 24 = true :=
+  oddPackDominates_sound d12e112P26 (by decide +kernel)
+private theorem d12e112P25 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 25 = true :=
+  oddPackDominates_sound d12e112P27 (by decide +kernel)
+private theorem d12e112P28 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 28 = true :=
+  oddPackDominates_sound d12e112P26 (by decide +kernel)
+private theorem d12e112P29 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 29 = true :=
+  oddPackDominates_sound d12e112P27 (by decide +kernel)
+private theorem d12e112P30 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 30 = true :=
+  oddPackDominates_sound d12e112P26 (by decide +kernel)
+private theorem d12e112P31 : d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 31 = true :=
+  oddPackDominates_sound d12e112P27 (by decide +kernel)
+
+private theorem d12e112Packs (q : ℕ) (hq : q < 32) :
+    d12e112.validPack ⟨8,3,32,12,0,0,0⟩ 112 q = true := by
+  interval_cases q
+  · exact d12e112P0
+  · exact d12e112P1
+  · exact d12e112P2
+  · exact d12e112P3
+  · exact d12e112P4
+  · exact d12e112P5
+  · exact d12e112P6
+  · exact d12e112P7
+  · exact d12e112P8
+  · exact d12e112P9
+  · exact d12e112P10
+  · exact d12e112P11
+  · exact d12e112P12
+  · exact d12e112P13
+  · exact d12e112P14
+  · exact d12e112P15
+  · exact d12e112P16
+  · exact d12e112P17
+  · exact d12e112P18
+  · exact d12e112P19
+  · exact d12e112P20
+  · exact d12e112P21
+  · exact d12e112P22
+  · exact d12e112P23
+  · exact d12e112P24
+  · exact d12e112P25
+  · exact d12e112P26
+  · exact d12e112P27
+  · exact d12e112P28
+  · exact d12e112P29
+  · exact d12e112P30
+  · exact d12e112P31
+
+theorem d12e112Bound : Certified ⟨8,3,32,12,0,0,0⟩ 112 (870066666967/1080000000000) :=
+  certify d12e112 (by decide +kernel) (by decide +kernel) d12e112Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap12E128.lean -/
-/- Astra's original integer dual in astra_gap_v1_12_m8_d3_g16.json, SHA-256
-eec455112ae575b4ffe62717db62722182939d7222155f0c196d10c65e71fec0. The midpoint refinement has 32 parity packs and
-17 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d12e128 : Dual :=
+  ⟨[⟨.cap,100000000⟩,⟨.marginal 1 0 0 (-1),100000000⟩,⟨.marginal 1 0 1 (-1),100000000⟩,⟨.marginal 1 1 0 (-1),100000000⟩,⟨.marginal 1 1 1 (-1),100000000⟩,⟨.marginal 1 2 0 (-1),100000000⟩,⟨.marginal 1 2 1 (-1),100000000⟩,⟨.marginal 1 3 0 (-1),100000000⟩,⟨.marginal 1 3 1 (-1),100000000⟩,⟨.marginal 1 4 0 (-1),100000000⟩,⟨.marginal 1 4 1 (-1),100000000⟩,⟨.marginal 1 5 0 (-1),100000000⟩,⟨.marginal 1 5 1 (-1),100000000⟩,⟨.marginal 1 6 0 (-1),100000000⟩,⟨.marginal 1 6 1 (-1),100000000⟩,⟨.marginal 1 7 0 (-1),100000000⟩,⟨.marginal 1 7 1 (-1),100000000⟩],
+   #[200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,200000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,-100000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+   #[100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000]⟩
+
+private theorem d12e128P0 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 0 = true := by decide +kernel
+private theorem d12e128P1 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 1 = true := by decide +kernel
+private theorem d12e128P2 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 2 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P3 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 3 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P4 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 4 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P5 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 5 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P6 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 6 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P7 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 7 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P8 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 8 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P9 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 9 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P10 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 10 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P11 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 11 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P12 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 12 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P13 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 13 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P14 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 14 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P15 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 15 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P16 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 16 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P17 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 17 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P18 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 18 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P19 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 19 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P20 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 20 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P21 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 21 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P22 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 22 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P23 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 23 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P24 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 24 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P25 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 25 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P26 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 26 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P27 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 27 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P28 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 28 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P29 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 29 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+private theorem d12e128P30 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 30 = true :=
+  oddPackDominates_sound d12e128P0 (by decide +kernel)
+private theorem d12e128P31 : d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 31 = true :=
+  oddPackDominates_sound d12e128P1 (by decide +kernel)
+
+private theorem d12e128Packs (q : ℕ) (hq : q < 32) :
+    d12e128.validPack ⟨8,3,32,12,0,0,0⟩ 128 q = true := by
+  interval_cases q
+  · exact d12e128P0
+  · exact d12e128P1
+  · exact d12e128P2
+  · exact d12e128P3
+  · exact d12e128P4
+  · exact d12e128P5
+  · exact d12e128P6
+  · exact d12e128P7
+  · exact d12e128P8
+  · exact d12e128P9
+  · exact d12e128P10
+  · exact d12e128P11
+  · exact d12e128P12
+  · exact d12e128P13
+  · exact d12e128P14
+  · exact d12e128P15
+  · exact d12e128P16
+  · exact d12e128P17
+  · exact d12e128P18
+  · exact d12e128P19
+  · exact d12e128P20
+  · exact d12e128P21
+  · exact d12e128P22
+  · exact d12e128P23
+  · exact d12e128P24
+  · exact d12e128P25
+  · exact d12e128P26
+  · exact d12e128P27
+  · exact d12e128P28
+  · exact d12e128P29
+  · exact d12e128P30
+  · exact d12e128P31
+
+theorem d12e128Bound : Certified ⟨8,3,32,12,0,0,0⟩ 128 (9001/10800) :=
+  certify d12e128 (by decide +kernel) (by decide +kernel) d12e128Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/OddCut12.lean -/
-/- Cut 12: 33 original endpoints, exact full-envelope minimum 5323/345600 at 1649/640. -/
-
 namespace AstraOddCertificates
+
+def scheme12 : Scheme := ⟨8,3,32,12,0,0,0⟩
+
+theorem least_twelve {x : Mass} {b v y err a t : ℝ} {er ep}
+    (P : Profile scheme12 x b er ep) (hb : 0 ≤ b) (ha : 0 ≤ a) (ht : 0 ≤ t)
+    (hrow : ∀ k, er k ≤ a) (hpack : ∀ q < scheme12.angular, ep q ≤ t)
+    (physical : Transport scheme12 x b v y err)
+    (hlo : 2 ≤ v) (hhi : v ≤ 4) :
+    y ≤ (v/4-(1/200))*b + 35*a + 86*t + err := by
+  by_cases h0 : v ≤ (2309/1024)
+  · apply interpolate d12e68Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme12] <;> linarith only [hlo]
+    · norm_num [scheme12] <;> linarith only [h0]
+  by_cases h1 : v ≤ (4871/2048)
+  · apply interpolate d12e76Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme12] <;> linarith only [h0]
+    · norm_num [scheme12] <;> linarith only [h1]
+  by_cases h2 : v ≤ (2605/1024)
+  · apply interpolate d12e80Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme12] <;> linarith only [h1]
+    · norm_num [scheme12] <;> linarith only [h2]
+  by_cases h3 : v ≤ (5393/2048)
+  · apply interpolate d12e84Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme12] <;> linarith only [h2]
+    · norm_num [scheme12] <;> linarith only [h3]
+  by_cases h4 : v ≤ (5615/2048)
+  · apply interpolate d12e88Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme12] <;> linarith only [h3]
+    · norm_num [scheme12] <;> linarith only [h4]
+  by_cases h5 : v ≤ (6347/2048)
+  · apply interpolate d12e96Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme12] <;> linarith only [h4]
+    · norm_num [scheme12] <;> linarith only [h5]
+  by_cases h6 : v ≤ (3351/1024)
+  · apply interpolate d12e104Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme12] <;> linarith only [h5]
+    · norm_num [scheme12] <;> linarith only [h6]
+  by_cases h7 : v ≤ (3553/1024)
+  · apply interpolate d12e112Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme12] <;> linarith only [h6]
+    · norm_num [scheme12] <;> linarith only [h7]
+  apply interpolate d12e128Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+  · norm_num [scheme12] <;> linarith only [h7]
+  · norm_num [scheme12] <;> linarith only [hhi]
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap49E160.lean -/
-/- Astra's original integer dual in astra_word_49_4d5s1_m16.json, SHA-256
-b335f258d6db39ba4bfbb2526324390f253b59cfc5522ce24c6ef7f5c0cc9e24. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d49e160 : Dual :=
+  ⟨[⟨.cap,26829268⟩,⟨.word 41 1,39295393⟩,⟨.word 43 1,31165312⟩,⟨.word 44 1,70460705⟩,⟨.word 48 (-1),108401084⟩,⟨.word 49 (-1),67208672⟩,⟨.word 52 (-1),55555556⟩,⟨.word 53 (-1),16260163⟩,⟨.word 63 (-1),57723577⟩,⟨.word 64 (-1),94579946⟩,⟨.word 66 (-1),8401084⟩,⟨.word 67 (-1),47696477⟩,⟨.word 75 (-1),4878049⟩,⟨.word 76 (-1),41734417⟩,⟨.word 80 1,39295393⟩,⟨.marginal 1 0 0 (-1),68292683⟩,⟨.marginal 2 0 0 1,5691057⟩,⟨.marginal 3 0 0 1,25203252⟩,⟨.marginal 4 0 0 (-1),39295393⟩,⟨.marginal 1 0 1 (-1),5691057⟩,⟨.marginal 2 0 1 (-1),34146341⟩,⟨.marginal 4 0 1 (-1),36856369⟩,⟨.marginal 1 1 0 (-1),122764228⟩,⟨.marginal 3 1 0 1,25203252⟩,⟨.marginal 4 1 0 (-1),39295393⟩,⟨.marginal 1 1 1 (-1),50406504⟩,⟨.marginal 2 1 1 (-1),42276423⟩,⟨.marginal 3 1 1 (-1),2439024⟩,⟨.marginal 4 1 1 (-1),39295393⟩,⟨.marginal 1 2 0 (-1),16260163⟩,⟨.marginal 2 2 0 (-1),10569106⟩,⟨.marginal 3 2 0 1,14634146⟩,⟨.marginal 4 2 0 (-1),39295393⟩,⟨.marginal 1 2 1 (-1),68292683⟩,⟨.marginal 2 2 1 1,37398374⟩,⟨.marginal 3 2 1 1,13821138⟩,⟨.marginal 4 2 1 (-1),36856369⟩,⟨.marginal 2 3 0 1,8130081⟩,⟨.marginal 3 3 0 1,17073171⟩,⟨.marginal 4 3 0 (-1),39295393⟩,⟨.marginal 1 3 1 (-1),22764228⟩,⟨.marginal 2 3 1 1,31707317⟩,⟨.marginal 3 3 1 1,13821138⟩,⟨.marginal 4 3 1 (-1),36856369⟩],
+   #[103523035,103523035,163685637,161246612,78319784,80758808,40921409,40921410,-68292683,-5691057,-122764228,-50406504,-16260163,-68292683,0,-22764228,5691057,-34146341,0,-42276423,-10569106,37398374,8130081,31707317,25203252,0,25203252,-2439024,14634146,13821138,17073171,13821138,-39295393,-36856369,-39295393,-39295393,-39295393,-36856369,-39295393,-36856369,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,39295393,0,31165312,70460705,0,0,0,-108401084,-67208672,0,0,-55555556,-16260163,0,0,0,0,0,0,0,0,0,-57723577,-94579946,0,-8401084,-47696477,0,0,0,0,0,0,0,-4878049,-41734417,0,0,0,39295393],
+   #[48780489,48780489,48780489,48780489,51219512,51219512,48780489,48780489,59349594,59349594,59349594,59349594,56910570,56910570,56910570,56910570,119512196,119512196,119512196,119512196,121951221,121951221,121951221,121951221,103252033,103252033,105691056,105691057,103252033,103252033,103252033,103252033,36585366,39024389,36585366,39024389,39024390,39024390,36585366,39024389,47154472,49593497,49593496,49593497,47154472,47154473,47154472,47154473,17073171,19512196,17073171,19512196,19512196,21951221,19512196,21951221,3252033,5691058,3252033,5691058,3252033,5691058,3252033,5691058]⟩
+
+private theorem d49e160P0 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 0 = true := by decide +kernel
+private theorem d49e160P1 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 1 = true := by decide +kernel
+private theorem d49e160P4 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 4 = true := by decide +kernel
+private theorem d49e160P5 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 5 = true := by decide +kernel
+private theorem d49e160P10 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 10 = true := by decide +kernel
+private theorem d49e160P11 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 11 = true := by decide +kernel
+private theorem d49e160P12 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 12 = true := by decide +kernel
+private theorem d49e160P13 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 13 = true := by decide +kernel
+private theorem d49e160P16 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 16 = true := by decide +kernel
+private theorem d49e160P17 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 17 = true := by decide +kernel
+private theorem d49e160P20 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 20 = true := by decide +kernel
+private theorem d49e160P21 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 21 = true := by decide +kernel
+private theorem d49e160P24 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 24 = true := by decide +kernel
+private theorem d49e160P25 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 25 = true := by decide +kernel
+private theorem d49e160P26 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 26 = true := by decide +kernel
+private theorem d49e160P27 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 27 = true := by decide +kernel
+private theorem d49e160P32 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 32 = true := by decide +kernel
+private theorem d49e160P33 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 33 = true := by decide +kernel
+private theorem d49e160P36 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 36 = true := by decide +kernel
+private theorem d49e160P37 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 37 = true := by decide +kernel
+private theorem d49e160P40 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 40 = true := by decide +kernel
+private theorem d49e160P42 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 42 = true := by decide +kernel
+private theorem d49e160P43 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 43 = true := by decide +kernel
+private theorem d49e160P45 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 45 = true := by decide +kernel
+private theorem d49e160P48 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 48 = true := by decide +kernel
+private theorem d49e160P49 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 49 = true := by decide +kernel
+private theorem d49e160P52 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 52 = true := by decide +kernel
+private theorem d49e160P53 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 53 = true := by decide +kernel
+private theorem d49e160P58 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 58 = true := by decide +kernel
+private theorem d49e160P59 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 59 = true := by decide +kernel
+private theorem d49e160P2 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 2 = true :=
+  oddPackDominates_sound d49e160P0 (by decide +kernel)
+private theorem d49e160P3 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 3 = true :=
+  oddPackDominates_sound d49e160P1 (by decide +kernel)
+private theorem d49e160P6 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 6 = true :=
+  oddPackDominates_sound d49e160P0 (by decide +kernel)
+private theorem d49e160P7 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 7 = true :=
+  oddPackDominates_sound d49e160P1 (by decide +kernel)
+private theorem d49e160P8 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 8 = true :=
+  oddPackDominates_sound d49e160P10 (by decide +kernel)
+private theorem d49e160P9 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 9 = true :=
+  oddPackDominates_sound d49e160P11 (by decide +kernel)
+private theorem d49e160P14 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 14 = true :=
+  oddPackDominates_sound d49e160P12 (by decide +kernel)
+private theorem d49e160P15 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 15 = true :=
+  oddPackDominates_sound d49e160P13 (by decide +kernel)
+private theorem d49e160P18 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 18 = true :=
+  oddPackDominates_sound d49e160P16 (by decide +kernel)
+private theorem d49e160P19 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 19 = true :=
+  oddPackDominates_sound d49e160P17 (by decide +kernel)
+private theorem d49e160P22 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 22 = true :=
+  oddPackDominates_sound d49e160P20 (by decide +kernel)
+private theorem d49e160P23 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 23 = true :=
+  oddPackDominates_sound d49e160P21 (by decide +kernel)
+private theorem d49e160P28 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 28 = true :=
+  oddPackDominates_sound d49e160P24 (by decide +kernel)
+private theorem d49e160P29 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 29 = true :=
+  oddPackDominates_sound d49e160P25 (by decide +kernel)
+private theorem d49e160P30 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 30 = true :=
+  oddPackDominates_sound d49e160P24 (by decide +kernel)
+private theorem d49e160P31 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 31 = true :=
+  oddPackDominates_sound d49e160P25 (by decide +kernel)
+private theorem d49e160P34 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 34 = true :=
+  oddPackDominates_sound d49e160P32 (by decide +kernel)
+private theorem d49e160P35 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 35 = true :=
+  oddPackDominates_sound d49e160P33 (by decide +kernel)
+private theorem d49e160P38 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 38 = true :=
+  oddPackDominates_sound d49e160P32 (by decide +kernel)
+private theorem d49e160P39 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 39 = true :=
+  oddPackDominates_sound d49e160P33 (by decide +kernel)
+private theorem d49e160P41 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 41 = true :=
+  oddPackDominates_sound d49e160P43 (by decide +kernel)
+private theorem d49e160P44 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 44 = true :=
+  oddPackDominates_sound d49e160P40 (by decide +kernel)
+private theorem d49e160P46 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 46 = true :=
+  oddPackDominates_sound d49e160P40 (by decide +kernel)
+private theorem d49e160P47 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 47 = true :=
+  oddPackDominates_sound d49e160P45 (by decide +kernel)
+private theorem d49e160P50 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 50 = true :=
+  oddPackDominates_sound d49e160P48 (by decide +kernel)
+private theorem d49e160P51 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 51 = true :=
+  oddPackDominates_sound d49e160P49 (by decide +kernel)
+private theorem d49e160P54 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 54 = true :=
+  oddPackDominates_sound d49e160P52 (by decide +kernel)
+private theorem d49e160P55 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 55 = true :=
+  oddPackDominates_sound d49e160P53 (by decide +kernel)
+private theorem d49e160P56 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 56 = true :=
+  oddPackDominates_sound d49e160P58 (by decide +kernel)
+private theorem d49e160P57 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 57 = true :=
+  oddPackDominates_sound d49e160P59 (by decide +kernel)
+private theorem d49e160P60 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 60 = true :=
+  oddPackDominates_sound d49e160P58 (by decide +kernel)
+private theorem d49e160P61 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 61 = true :=
+  oddPackDominates_sound d49e160P59 (by decide +kernel)
+private theorem d49e160P62 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 62 = true :=
+  oddPackDominates_sound d49e160P58 (by decide +kernel)
+private theorem d49e160P63 : d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 63 = true :=
+  oddPackDominates_sound d49e160P59 (by decide +kernel)
+
+private theorem d49e160Packs (q : ℕ) (hq : q < 64) :
+    d49e160.validPack ⟨4,5,64,49,23,1,1⟩ 160 q = true := by
+  interval_cases q
+  · exact d49e160P0
+  · exact d49e160P1
+  · exact d49e160P2
+  · exact d49e160P3
+  · exact d49e160P4
+  · exact d49e160P5
+  · exact d49e160P6
+  · exact d49e160P7
+  · exact d49e160P8
+  · exact d49e160P9
+  · exact d49e160P10
+  · exact d49e160P11
+  · exact d49e160P12
+  · exact d49e160P13
+  · exact d49e160P14
+  · exact d49e160P15
+  · exact d49e160P16
+  · exact d49e160P17
+  · exact d49e160P18
+  · exact d49e160P19
+  · exact d49e160P20
+  · exact d49e160P21
+  · exact d49e160P22
+  · exact d49e160P23
+  · exact d49e160P24
+  · exact d49e160P25
+  · exact d49e160P26
+  · exact d49e160P27
+  · exact d49e160P28
+  · exact d49e160P29
+  · exact d49e160P30
+  · exact d49e160P31
+  · exact d49e160P32
+  · exact d49e160P33
+  · exact d49e160P34
+  · exact d49e160P35
+  · exact d49e160P36
+  · exact d49e160P37
+  · exact d49e160P38
+  · exact d49e160P39
+  · exact d49e160P40
+  · exact d49e160P41
+  · exact d49e160P42
+  · exact d49e160P43
+  · exact d49e160P44
+  · exact d49e160P45
+  · exact d49e160P46
+  · exact d49e160P47
+  · exact d49e160P48
+  · exact d49e160P49
+  · exact d49e160P50
+  · exact d49e160P51
+  · exact d49e160P52
+  · exact d49e160P53
+  · exact d49e160P54
+  · exact d49e160P55
+  · exact d49e160P56
+  · exact d49e160P57
+  · exact d49e160P58
+  · exact d49e160P59
+  · exact d49e160P60
+  · exact d49e160P61
+  · exact d49e160P62
+  · exact d49e160P63
+
+theorem d49e160Bound : Certified ⟨4,5,64,49,23,1,1⟩ 160 (1580595131197/4320000000000) :=
+  certify d49e160 (by decide +kernel) (by decide +kernel) d49e160Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap49E192.lean -/
-/- Astra's original integer dual in astra_word_49_4d5s1_m16.json, SHA-256
-b335f258d6db39ba4bfbb2526324390f253b59cfc5522ce24c6ef7f5c0cc9e24. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d49e192 : Dual :=
+  ⟨[⟨.word 63 (-1),100000000⟩,⟨.word 64 (-1),100000000⟩,⟨.word 66 (-1),100000000⟩,⟨.word 67 (-1),100000000⟩,⟨.word 75 (-1),100000000⟩,⟨.word 76 (-1),100000000⟩,⟨.word 79 (-1),100000000⟩,⟨.word 80 (-1),100000000⟩],
+   #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-100000000,-100000000,0,-100000000,-100000000,0,0,0,0,0,0,0,-100000000,-100000000,0,0,-100000000,-100000000],
+   #[100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000]⟩
+
+private theorem d49e192P0 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 0 = true := by decide +kernel
+private theorem d49e192P1 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 1 = true := by decide +kernel
+private theorem d49e192P8 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 8 = true := by decide +kernel
+private theorem d49e192P17 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 17 = true := by decide +kernel
+private theorem d49e192P33 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 33 = true := by decide +kernel
+private theorem d49e192P2 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 2 = true :=
+  oddPackDominates_sound d49e192P0 (by decide +kernel)
+private theorem d49e192P3 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 3 = true :=
+  oddPackDominates_sound d49e192P1 (by decide +kernel)
+private theorem d49e192P4 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 4 = true :=
+  oddPackDominates_sound d49e192P0 (by decide +kernel)
+private theorem d49e192P5 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 5 = true :=
+  oddPackDominates_sound d49e192P1 (by decide +kernel)
+private theorem d49e192P6 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 6 = true :=
+  oddPackDominates_sound d49e192P0 (by decide +kernel)
+private theorem d49e192P7 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 7 = true :=
+  oddPackDominates_sound d49e192P1 (by decide +kernel)
+private theorem d49e192P9 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 9 = true :=
+  oddPackDominates_sound d49e192P1 (by decide +kernel)
+private theorem d49e192P10 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 10 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P11 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 11 = true :=
+  oddPackDominates_sound d49e192P1 (by decide +kernel)
+private theorem d49e192P12 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 12 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P13 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 13 = true :=
+  oddPackDominates_sound d49e192P1 (by decide +kernel)
+private theorem d49e192P14 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 14 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P15 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 15 = true :=
+  oddPackDominates_sound d49e192P1 (by decide +kernel)
+private theorem d49e192P16 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 16 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P18 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 18 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P19 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 19 = true :=
+  oddPackDominates_sound d49e192P17 (by decide +kernel)
+private theorem d49e192P20 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 20 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P21 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 21 = true :=
+  oddPackDominates_sound d49e192P17 (by decide +kernel)
+private theorem d49e192P22 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 22 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P23 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 23 = true :=
+  oddPackDominates_sound d49e192P17 (by decide +kernel)
+private theorem d49e192P24 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 24 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P25 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 25 = true :=
+  oddPackDominates_sound d49e192P17 (by decide +kernel)
+private theorem d49e192P26 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 26 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P27 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 27 = true :=
+  oddPackDominates_sound d49e192P17 (by decide +kernel)
+private theorem d49e192P28 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 28 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P29 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 29 = true :=
+  oddPackDominates_sound d49e192P17 (by decide +kernel)
+private theorem d49e192P30 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 30 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P31 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 31 = true :=
+  oddPackDominates_sound d49e192P17 (by decide +kernel)
+private theorem d49e192P32 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 32 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P34 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 34 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P35 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 35 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P36 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 36 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P37 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 37 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P38 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 38 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P39 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 39 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P40 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 40 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P41 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 41 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P42 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 42 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P43 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 43 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P44 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 44 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P45 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 45 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P46 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 46 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P47 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 47 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P48 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 48 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P49 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 49 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P50 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 50 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P51 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 51 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P52 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 52 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P53 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 53 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P54 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 54 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P55 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 55 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P56 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 56 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P57 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 57 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P58 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 58 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P59 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 59 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P60 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 60 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P61 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 61 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+private theorem d49e192P62 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 62 = true :=
+  oddPackDominates_sound d49e192P8 (by decide +kernel)
+private theorem d49e192P63 : d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 63 = true :=
+  oddPackDominates_sound d49e192P33 (by decide +kernel)
+
+private theorem d49e192Packs (q : ℕ) (hq : q < 64) :
+    d49e192.validPack ⟨4,5,64,49,23,1,1⟩ 192 q = true := by
+  interval_cases q
+  · exact d49e192P0
+  · exact d49e192P1
+  · exact d49e192P2
+  · exact d49e192P3
+  · exact d49e192P4
+  · exact d49e192P5
+  · exact d49e192P6
+  · exact d49e192P7
+  · exact d49e192P8
+  · exact d49e192P9
+  · exact d49e192P10
+  · exact d49e192P11
+  · exact d49e192P12
+  · exact d49e192P13
+  · exact d49e192P14
+  · exact d49e192P15
+  · exact d49e192P16
+  · exact d49e192P17
+  · exact d49e192P18
+  · exact d49e192P19
+  · exact d49e192P20
+  · exact d49e192P21
+  · exact d49e192P22
+  · exact d49e192P23
+  · exact d49e192P24
+  · exact d49e192P25
+  · exact d49e192P26
+  · exact d49e192P27
+  · exact d49e192P28
+  · exact d49e192P29
+  · exact d49e192P30
+  · exact d49e192P31
+  · exact d49e192P32
+  · exact d49e192P33
+  · exact d49e192P34
+  · exact d49e192P35
+  · exact d49e192P36
+  · exact d49e192P37
+  · exact d49e192P38
+  · exact d49e192P39
+  · exact d49e192P40
+  · exact d49e192P41
+  · exact d49e192P42
+  · exact d49e192P43
+  · exact d49e192P44
+  · exact d49e192P45
+  · exact d49e192P46
+  · exact d49e192P47
+  · exact d49e192P48
+  · exact d49e192P49
+  · exact d49e192P50
+  · exact d49e192P51
+  · exact d49e192P52
+  · exact d49e192P53
+  · exact d49e192P54
+  · exact d49e192P55
+  · exact d49e192P56
+  · exact d49e192P57
+  · exact d49e192P58
+  · exact d49e192P59
+  · exact d49e192P60
+  · exact d49e192P61
+  · exact d49e192P62
+  · exact d49e192P63
+
+theorem d49e192Bound : Certified ⟨4,5,64,49,23,1,1⟩ 192 (1/2) :=
+  certify d49e192 (by decide +kernel) (by decide +kernel) d49e192Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap49E228.lean -/
-/- Astra's original integer dual in astra_word_49_4d5s1_m16.json, SHA-256
-b335f258d6db39ba4bfbb2526324390f253b59cfc5522ce24c6ef7f5c0cc9e24. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
+
+def d49e228 : Dual :=
+  ⟨[⟨.cap,39130435⟩,⟨.word 43 1,68115942⟩,⟨.word 44 1,68115942⟩,⟨.word 48 (-1),140579710⟩,⟨.word 49 (-1),40579710⟩,⟨.word 52 1,1449275⟩,⟨.word 53 1,1449275⟩,⟨.word 63 (-1),111594203⟩,⟨.word 64 (-1),111594203⟩,⟨.word 66 (-1),79710145⟩,⟨.word 67 (-1),79710145⟩,⟨.word 75 (-1),72463768⟩,⟨.word 76 1,1449275⟩,⟨.marginal 1 0 0 (-1),4347826⟩,⟨.marginal 2 0 0 (-1),30434783⟩,⟨.marginal 3 0 0 (-1),72463768⟩,⟨.marginal 1 0 1 (-1),47826087⟩,⟨.marginal 2 0 1 1,13043478⟩,⟨.marginal 3 0 1 (-1),72463768⟩,⟨.marginal 1 1 0 (-1),34782609⟩,⟨.marginal 3 1 0 (-1),68115942⟩,⟨.marginal 1 1 1 (-1),34782609⟩,⟨.marginal 2 1 1 1,4347826⟩,⟨.marginal 3 1 1 (-1),72463768⟩,⟨.marginal 1 2 0 (-1),17391304⟩,⟨.marginal 2 2 0 1,30434783⟩,⟨.marginal 3 2 0 (-1),42028986⟩,⟨.marginal 2 2 1 1,34782609⟩,⟨.marginal 3 2 1 (-1),63768116⟩,⟨.marginal 1 3 0 (-1),82608696⟩,⟨.marginal 2 3 0 1,30434783⟩,⟨.marginal 3 3 0 (-1),42028986⟩,⟨.marginal 1 3 1 (-1),30434783⟩,⟨.marginal 3 3 1 (-1),63768116⟩],
+   #[146376812,146376812,142028986,142028986,68115942,68115942,133333334,133333334,-4347826,-47826087,-34782609,-34782609,-17391304,0,-82608696,-30434783,-30434783,13043478,0,4347826,30434783,34782609,30434783,0,-72463768,-72463768,-68115942,-72463768,-42028986,-63768116,-42028986,-63768116,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,68115942,68115942,0,0,0,-140579710,-40579710,0,0,1449275,1449275,0,0,0,0,0,0,0,0,0,-111594203,-111594203,0,-79710145,-79710145,0,0,0,0,0,0,0,-72463768,1449275,0,0,0,0],
+   #[108695652,108695652,108695652,108695652,108695652,108695652,108695652,108695652,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,78260870,95652174,95652174,95652174,95652174,100000000,100000000,100000000,100000000,78260870,78260870,78260870,78260870,78260869,78260869,78260869,78260869,86956521,86956521,86956521,86956521,86956521,86956521,86956521,86956521,121739131,121739131,121739131,121739131,121739131,121739131,121739131,121739131,182608696,182608696,182608696,182608696,182608696,182608696,182608696,182608696]⟩
+
+private theorem d49e228P0 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 0 = true := by decide +kernel
+private theorem d49e228P1 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 1 = true := by decide +kernel
+private theorem d49e228P8 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 8 = true := by decide +kernel
+private theorem d49e228P9 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 9 = true := by decide +kernel
+private theorem d49e228P16 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 16 = true := by decide +kernel
+private theorem d49e228P17 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 17 = true := by decide +kernel
+private theorem d49e228P24 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 24 = true := by decide +kernel
+private theorem d49e228P25 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 25 = true := by decide +kernel
+private theorem d49e228P28 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 28 = true := by decide +kernel
+private theorem d49e228P29 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 29 = true := by decide +kernel
+private theorem d49e228P32 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 32 = true := by decide +kernel
+private theorem d49e228P33 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 33 = true := by decide +kernel
+private theorem d49e228P36 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 36 = true := by decide +kernel
+private theorem d49e228P37 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 37 = true := by decide +kernel
+private theorem d49e228P40 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 40 = true := by decide +kernel
+private theorem d49e228P41 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 41 = true := by decide +kernel
+private theorem d49e228P48 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 48 = true := by decide +kernel
+private theorem d49e228P49 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 49 = true := by decide +kernel
+private theorem d49e228P60 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 60 = true := by decide +kernel
+private theorem d49e228P61 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 61 = true := by decide +kernel
+private theorem d49e228P2 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 2 = true :=
+  oddPackDominates_sound d49e228P0 (by decide +kernel)
+private theorem d49e228P3 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 3 = true :=
+  oddPackDominates_sound d49e228P1 (by decide +kernel)
+private theorem d49e228P4 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 4 = true :=
+  oddPackDominates_sound d49e228P0 (by decide +kernel)
+private theorem d49e228P5 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 5 = true :=
+  oddPackDominates_sound d49e228P1 (by decide +kernel)
+private theorem d49e228P6 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 6 = true :=
+  oddPackDominates_sound d49e228P0 (by decide +kernel)
+private theorem d49e228P7 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 7 = true :=
+  oddPackDominates_sound d49e228P1 (by decide +kernel)
+private theorem d49e228P10 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 10 = true :=
+  oddPackDominates_sound d49e228P8 (by decide +kernel)
+private theorem d49e228P11 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 11 = true :=
+  oddPackDominates_sound d49e228P9 (by decide +kernel)
+private theorem d49e228P12 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 12 = true :=
+  oddPackDominates_sound d49e228P8 (by decide +kernel)
+private theorem d49e228P13 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 13 = true :=
+  oddPackDominates_sound d49e228P9 (by decide +kernel)
+private theorem d49e228P14 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 14 = true :=
+  oddPackDominates_sound d49e228P8 (by decide +kernel)
+private theorem d49e228P15 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 15 = true :=
+  oddPackDominates_sound d49e228P9 (by decide +kernel)
+private theorem d49e228P18 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 18 = true :=
+  oddPackDominates_sound d49e228P16 (by decide +kernel)
+private theorem d49e228P19 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 19 = true :=
+  oddPackDominates_sound d49e228P17 (by decide +kernel)
+private theorem d49e228P20 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 20 = true :=
+  oddPackDominates_sound d49e228P16 (by decide +kernel)
+private theorem d49e228P21 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 21 = true :=
+  oddPackDominates_sound d49e228P17 (by decide +kernel)
+private theorem d49e228P22 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 22 = true :=
+  oddPackDominates_sound d49e228P16 (by decide +kernel)
+private theorem d49e228P23 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 23 = true :=
+  oddPackDominates_sound d49e228P17 (by decide +kernel)
+private theorem d49e228P26 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 26 = true :=
+  oddPackDominates_sound d49e228P24 (by decide +kernel)
+private theorem d49e228P27 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 27 = true :=
+  oddPackDominates_sound d49e228P25 (by decide +kernel)
+private theorem d49e228P30 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 30 = true :=
+  oddPackDominates_sound d49e228P28 (by decide +kernel)
+private theorem d49e228P31 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 31 = true :=
+  oddPackDominates_sound d49e228P29 (by decide +kernel)
+private theorem d49e228P34 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 34 = true :=
+  oddPackDominates_sound d49e228P32 (by decide +kernel)
+private theorem d49e228P35 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 35 = true :=
+  oddPackDominates_sound d49e228P33 (by decide +kernel)
+private theorem d49e228P38 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 38 = true :=
+  oddPackDominates_sound d49e228P36 (by decide +kernel)
+private theorem d49e228P39 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 39 = true :=
+  oddPackDominates_sound d49e228P37 (by decide +kernel)
+private theorem d49e228P42 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 42 = true :=
+  oddPackDominates_sound d49e228P40 (by decide +kernel)
+private theorem d49e228P43 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 43 = true :=
+  oddPackDominates_sound d49e228P41 (by decide +kernel)
+private theorem d49e228P44 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 44 = true :=
+  oddPackDominates_sound d49e228P40 (by decide +kernel)
+private theorem d49e228P45 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 45 = true :=
+  oddPackDominates_sound d49e228P41 (by decide +kernel)
+private theorem d49e228P46 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 46 = true :=
+  oddPackDominates_sound d49e228P40 (by decide +kernel)
+private theorem d49e228P47 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 47 = true :=
+  oddPackDominates_sound d49e228P41 (by decide +kernel)
+private theorem d49e228P50 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 50 = true :=
+  oddPackDominates_sound d49e228P48 (by decide +kernel)
+private theorem d49e228P51 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 51 = true :=
+  oddPackDominates_sound d49e228P49 (by decide +kernel)
+private theorem d49e228P52 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 52 = true :=
+  oddPackDominates_sound d49e228P48 (by decide +kernel)
+private theorem d49e228P53 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 53 = true :=
+  oddPackDominates_sound d49e228P49 (by decide +kernel)
+private theorem d49e228P54 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 54 = true :=
+  oddPackDominates_sound d49e228P48 (by decide +kernel)
+private theorem d49e228P55 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 55 = true :=
+  oddPackDominates_sound d49e228P49 (by decide +kernel)
+private theorem d49e228P56 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 56 = true :=
+  oddPackDominates_sound d49e228P60 (by decide +kernel)
+private theorem d49e228P57 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 57 = true :=
+  oddPackDominates_sound d49e228P61 (by decide +kernel)
+private theorem d49e228P58 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 58 = true :=
+  oddPackDominates_sound d49e228P60 (by decide +kernel)
+private theorem d49e228P59 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 59 = true :=
+  oddPackDominates_sound d49e228P61 (by decide +kernel)
+private theorem d49e228P62 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 62 = true :=
+  oddPackDominates_sound d49e228P60 (by decide +kernel)
+private theorem d49e228P63 : d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 63 = true :=
+  oddPackDominates_sound d49e228P61 (by decide +kernel)
+
+private theorem d49e228Packs (q : ℕ) (hq : q < 64) :
+    d49e228.validPack ⟨4,5,64,49,23,1,1⟩ 228 q = true := by
+  interval_cases q
+  · exact d49e228P0
+  · exact d49e228P1
+  · exact d49e228P2
+  · exact d49e228P3
+  · exact d49e228P4
+  · exact d49e228P5
+  · exact d49e228P6
+  · exact d49e228P7
+  · exact d49e228P8
+  · exact d49e228P9
+  · exact d49e228P10
+  · exact d49e228P11
+  · exact d49e228P12
+  · exact d49e228P13
+  · exact d49e228P14
+  · exact d49e228P15
+  · exact d49e228P16
+  · exact d49e228P17
+  · exact d49e228P18
+  · exact d49e228P19
+  · exact d49e228P20
+  · exact d49e228P21
+  · exact d49e228P22
+  · exact d49e228P23
+  · exact d49e228P24
+  · exact d49e228P25
+  · exact d49e228P26
+  · exact d49e228P27
+  · exact d49e228P28
+  · exact d49e228P29
+  · exact d49e228P30
+  · exact d49e228P31
+  · exact d49e228P32
+  · exact d49e228P33
+  · exact d49e228P34
+  · exact d49e228P35
+  · exact d49e228P36
+  · exact d49e228P37
+  · exact d49e228P38
+  · exact d49e228P39
+  · exact d49e228P40
+  · exact d49e228P41
+  · exact d49e228P42
+  · exact d49e228P43
+  · exact d49e228P44
+  · exact d49e228P45
+  · exact d49e228P46
+  · exact d49e228P47
+  · exact d49e228P48
+  · exact d49e228P49
+  · exact d49e228P50
+  · exact d49e228P51
+  · exact d49e228P52
+  · exact d49e228P53
+  · exact d49e228P54
+  · exact d49e228P55
+  · exact d49e228P56
+  · exact d49e228P57
+  · exact d49e228P58
+  · exact d49e228P59
+  · exact d49e228P60
+  · exact d49e228P61
+  · exact d49e228P62
+  · exact d49e228P63
+
+theorem d49e228Bound : Certified ⟨4,5,64,49,23,1,1⟩ 228 (281167826629/432000000000) :=
+  certify d49e228 (by decide +kernel) (by decide +kernel) d49e228Packs
+    (by decide +kernel) (by decide +kernel)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase/Gap49E256.lean -/
-/- Astra's original integer dual in astra_word_49_4d5s1_m16.json, SHA-256
-b335f258d6db39ba4bfbb2526324390f253b59cfc5522ce24c6ef7f5c0cc9e24. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
-end AstraOddCertificates
+def d49e256 : Dual :=
+  ⟨[⟨.word 43 1,44444444⟩,⟨.word 44 1,44444444⟩,⟨.word 48 (-1),88888889⟩,⟨.word 49 1,11111111⟩,⟨.word 52 1,55555556⟩,⟨.word 53 1,88888889⟩,⟨.word 63 (-1),111111111⟩,⟨.word 64 (-1),111111111⟩,⟨.word 66 (-1),122222222⟩,⟨.word 67 (-1),122222222⟩,⟨.word 75 (-1),77777778⟩,⟨.word 76 (-1),44444444⟩,⟨.marginal 3 0 0 (-1),44444444⟩,⟨.marginal 3 0 1 (-1),44444444⟩,⟨.marginal 3 1 0 (-1),44444444⟩,⟨.marginal 3 1 1 (-1),44444444⟩,⟨.marginal 3 2 0 (-1),44444444⟩,⟨.marginal 3 2 1 (-1),44444444⟩,⟨.marginal 3 3 0 (-1),44444444⟩,⟨.marginal 3 3 1 (-1),44444444⟩],
+   #[44444444,44444444,44444444,44444444,44444444,44444444,44444444,44444444,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-44444444,-44444444,-44444444,-44444444,-44444444,-44444444,-44444444,-44444444,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,44444444,44444444,0,0,0,-88888889,11111111,0,0,55555556,88888889,0,0,0,0,0,0,0,0,0,-111111111,-111111111,0,-122222222,-122222222,0,0,0,0,0,0,0,-77777778,-44444444,0,0,0,0],
+   #[133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334,133333334]⟩
 
-/- Source: lean/oddphase/OddCut49.lean -/
-/- Cut 49: 33 original endpoints, exact full-envelope minimum 1367494036507/6912000000000 at 22792137781939/8640000000000. -/
+private theorem d49e256P0 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 0 = true := by decide +kernel
+private theorem d49e256P1 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 1 = true := by decide +kernel
+private theorem d49e256P8 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 8 = true := by decide +kernel
+private theorem d49e256P17 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 17 = true := by decide +kernel
+private theorem d49e256P33 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 33 = true := by decide +kernel
+private theorem d49e256P2 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 2 = true :=
+  oddPackDominates_sound d49e256P0 (by decide +kernel)
+private theorem d49e256P3 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 3 = true :=
+  oddPackDominates_sound d49e256P1 (by decide +kernel)
+private theorem d49e256P4 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 4 = true :=
+  oddPackDominates_sound d49e256P0 (by decide +kernel)
+private theorem d49e256P5 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 5 = true :=
+  oddPackDominates_sound d49e256P1 (by decide +kernel)
+private theorem d49e256P6 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 6 = true :=
+  oddPackDominates_sound d49e256P0 (by decide +kernel)
+private theorem d49e256P7 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 7 = true :=
+  oddPackDominates_sound d49e256P1 (by decide +kernel)
+private theorem d49e256P9 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 9 = true :=
+  oddPackDominates_sound d49e256P1 (by decide +kernel)
+private theorem d49e256P10 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 10 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P11 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 11 = true :=
+  oddPackDominates_sound d49e256P1 (by decide +kernel)
+private theorem d49e256P12 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 12 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P13 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 13 = true :=
+  oddPackDominates_sound d49e256P1 (by decide +kernel)
+private theorem d49e256P14 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 14 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P15 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 15 = true :=
+  oddPackDominates_sound d49e256P1 (by decide +kernel)
+private theorem d49e256P16 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 16 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P18 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 18 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P19 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 19 = true :=
+  oddPackDominates_sound d49e256P17 (by decide +kernel)
+private theorem d49e256P20 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 20 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P21 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 21 = true :=
+  oddPackDominates_sound d49e256P17 (by decide +kernel)
+private theorem d49e256P22 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 22 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P23 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 23 = true :=
+  oddPackDominates_sound d49e256P17 (by decide +kernel)
+private theorem d49e256P24 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 24 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P25 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 25 = true :=
+  oddPackDominates_sound d49e256P17 (by decide +kernel)
+private theorem d49e256P26 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 26 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P27 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 27 = true :=
+  oddPackDominates_sound d49e256P17 (by decide +kernel)
+private theorem d49e256P28 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 28 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P29 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 29 = true :=
+  oddPackDominates_sound d49e256P17 (by decide +kernel)
+private theorem d49e256P30 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 30 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P31 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 31 = true :=
+  oddPackDominates_sound d49e256P17 (by decide +kernel)
+private theorem d49e256P32 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 32 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P34 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 34 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P35 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 35 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P36 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 36 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P37 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 37 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P38 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 38 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P39 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 39 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P40 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 40 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P41 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 41 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P42 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 42 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P43 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 43 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P44 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 44 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P45 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 45 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P46 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 46 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P47 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 47 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P48 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 48 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P49 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 49 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P50 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 50 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P51 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 51 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P52 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 52 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P53 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 53 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P54 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 54 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P55 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 55 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P56 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 56 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P57 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 57 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P58 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 58 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P59 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 59 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P60 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 60 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P61 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 61 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+private theorem d49e256P62 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 62 = true :=
+  oddPackDominates_sound d49e256P8 (by decide +kernel)
+private theorem d49e256P63 : d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 63 = true :=
+  oddPackDominates_sound d49e256P33 (by decide +kernel)
+
+private theorem d49e256Packs (q : ℕ) (hq : q < 64) :
+    d49e256.validPack ⟨4,5,64,49,23,1,1⟩ 256 q = true := by
+  interval_cases q
+  · exact d49e256P0
+  · exact d49e256P1
+  · exact d49e256P2
+  · exact d49e256P3
+  · exact d49e256P4
+  · exact d49e256P5
+  · exact d49e256P6
+  · exact d49e256P7
+  · exact d49e256P8
+  · exact d49e256P9
+  · exact d49e256P10
+  · exact d49e256P11
+  · exact d49e256P12
+  · exact d49e256P13
+  · exact d49e256P14
+  · exact d49e256P15
+  · exact d49e256P16
+  · exact d49e256P17
+  · exact d49e256P18
+  · exact d49e256P19
+  · exact d49e256P20
+  · exact d49e256P21
+  · exact d49e256P22
+  · exact d49e256P23
+  · exact d49e256P24
+  · exact d49e256P25
+  · exact d49e256P26
+  · exact d49e256P27
+  · exact d49e256P28
+  · exact d49e256P29
+  · exact d49e256P30
+  · exact d49e256P31
+  · exact d49e256P32
+  · exact d49e256P33
+  · exact d49e256P34
+  · exact d49e256P35
+  · exact d49e256P36
+  · exact d49e256P37
+  · exact d49e256P38
+  · exact d49e256P39
+  · exact d49e256P40
+  · exact d49e256P41
+  · exact d49e256P42
+  · exact d49e256P43
+  · exact d49e256P44
+  · exact d49e256P45
+  · exact d49e256P46
+  · exact d49e256P47
+  · exact d49e256P48
+  · exact d49e256P49
+  · exact d49e256P50
+  · exact d49e256P51
+  · exact d49e256P52
+  · exact d49e256P53
+  · exact d49e256P54
+  · exact d49e256P55
+  · exact d49e256P56
+  · exact d49e256P57
+  · exact d49e256P58
+  · exact d49e256P59
+  · exact d49e256P60
+  · exact d49e256P61
+  · exact d49e256P62
+  · exact d49e256P63
+
+theorem d49e256Bound : Certified ⟨4,5,64,49,23,1,1⟩ 256 (66666667/100000000) :=
+  certify d49e256 (by decide +kernel) (by decide +kernel) d49e256Packs
+    (by decide +kernel) (by decide +kernel)
+
+end AstraOddCertificates
 
 namespace AstraOddCertificates
 
 def scheme49 : Scheme := ⟨4,5,64,49,23,1,1⟩
 
+theorem first_fortynine {x : Mass} {b v y err a t : ℝ} {er ep}
+    (P : Profile scheme49 x b er ep) (hb : 0 ≤ b) (ha : 0 ≤ a) (ht : 0 ≤ t)
+    (hrow : ∀ k, er k ≤ a) (hpack : ∀ q < scheme49.angular, ep q ≤ t)
+    (physical : Transport scheme49 x b v y err)
+    (hlo : 2 ≤ v) (hhi : v ≤ 4) :
+    y ≤ (v/4-(13/100))*b + 35*a + 86*t + err := by
+  by_cases h0 : v ≤ (5317/2048)
+  · apply interpolate d49e160Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme49] <;> linarith only [hlo]
+    · norm_num [scheme49] <;> linarith only [h0]
+  by_cases h1 : v ≤ (3217/1024)
+  · apply interpolate d49e192Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme49] <;> linarith only [h0]
+    · norm_num [scheme49] <;> linarith only [h1]
+  by_cases h2 : v ≤ (7061/2048)
+  · apply interpolate d49e228Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+    · norm_num [scheme49] <;> linarith only [h1]
+    · norm_num [scheme49] <;> linarith only [h2]
+  apply interpolate d49e256Bound P hb ha ht hrow hpack physical (by decide) (by decide)
+  · norm_num [scheme49] <;> linarith only [h2]
+  · norm_num [scheme49] <;> linarith only [hhi]
+
 end AstraOddCertificates
 
-/- Source: lean/oddphase/AstraOddBank.lean -/
-/- Finite endpoint coverage for Astra's original receipts.
-Cut 4: 129 original endpoints, exact full-envelope minimum -1253000621/1382400000000 at 8524999997/2560000000.
-Cut 6: 65 original endpoints, exact full-envelope minimum 95437035479/2880000000000 at 796945678643/240000000000.
-Cut 12: 33 original endpoints, exact full-envelope minimum 5323/345600 at 1649/640.
-Cut 49: 33 original endpoints, exact full-envelope minimum 1367494036507/6912000000000 at 22792137781939/8640000000000.
-The two cut-four exterior bounds are joined by the separate matched-column calculation. -/
-
-/- Source: lean/oddphase/ShortLocal.lean -/
-/- The two representations of each site in the short least-odd bridge.
-The physical forms are `n*b+h*t`, with original slope `±1` or doubled slope
-`±2`. A finite obstruction records an exact three-term multiple. -/
 namespace AstraOddCertificates.Short
 
 structure Form where
@@ -23322,7 +24450,23 @@ structure Form where
 
 def Form.value (f : Form) (b t : ℤ) : ℤ := f.n*b+f.h*t
 
-/-- Strict order throughout the open angular half. -/
+theorem Form.value_lt {f g : Form} (h : f.before g = true) {b t : ℤ}
+    (ht : 0 < t) (hb : 2*t < b) : f.value b t < g.value b t := by
+  obtain ⟨hn,hs,strict⟩ := of_decide_eq_true h
+  have hn' : (f.n : ℤ) ≤ g.n := by exact_mod_cast hn
+  have id : g.value b t-f.value b t =
+      ((g.n : ℤ)-f.n)*(b-2*t) + (2*(g.n : ℤ)+g.h-(2*(f.n : ℤ)+f.h))*t := by
+    unfold Form.value
+    ring
+  rcases strict with hc | hc
+  · have hh : (f.n : ℤ) < g.n := by exact_mod_cast hc
+    have ha := mul_pos (sub_pos.mpr hh) (sub_pos.mpr hb)
+    have hz := mul_nonneg (sub_nonneg.mpr hs) ht.le
+    omega
+  · have ha := mul_nonneg (sub_nonneg.mpr hn') (sub_nonneg.mpr hb.le)
+    have hz := mul_pos (sub_pos.mpr hc) ht
+    omega
+
 structure Clash where
   base : ℕ
   first : ℕ
@@ -23348,8 +24492,6 @@ theorem le_maxList {x : ℕ} {xs : List ℕ} (hx : x ∈ xs) : x ≤ maxList xs 
 
 def weight (cost : ℕ → ℕ) (pool : List ℕ) : ℕ := (pool.map cost).sum
 
-/-- Each forbidden set is tested once per recursive branch. At least one of
-its slots is absent, so only those smaller possibilities need to be compared. -/
 def cover (cost : ℕ → ℕ) : List (List ℕ) → List ℕ → ℕ
   | [], pool => weight cost pool
   | edge::es, pool =>
@@ -23425,12 +24567,6 @@ theorem selected_le_local (prices : Array ℕ) (u : ℕ) (a b : ℤ)
 
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/ShortData.lean -/
-/- Exact two-slope dual and local cardinality ceilings for the least odd
-reference at 171/32. The original signed grid is Astra's. The matched
-two-slope bridge and its rational replay were derived by Codex.
-Source astra_odd_matched_171q32_p1_c0.json, SHA-256
-887e9500b1635283ae6386b49e030849ec7a56c3f894ea54d0c876ef933b1470. -/
 namespace AstraOddCertificates.Short
 
 def scheme : Scheme := ⟨8,3,64,4,1,0,2⟩
@@ -23472,7 +24608,6 @@ def checkMatched (q : ℕ) : Bool :=
 
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/ShortLocal0.lean -/
 namespace AstraOddCertificates.Short
 
 theorem localAngular0 (a b : ℤ) (ha : a = -1 ∨ a = 0 ∨ a = 1)
@@ -23573,7 +24708,6 @@ theorem localAngular7 (a b : ℤ) (ha : a = -1 ∨ a = 0 ∨ a = 1)
   · decide +kernel
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/ShortLocal1.lean -/
 namespace AstraOddCertificates.Short
 
 theorem localAngular8 (a b : ℤ) (ha : a = -1 ∨ a = 0 ∨ a = 1)
@@ -23674,7 +24808,6 @@ theorem localAngular15 (a b : ℤ) (ha : a = -1 ∨ a = 0 ∨ a = 1)
   · decide +kernel
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/ShortLocal2.lean -/
 namespace AstraOddCertificates.Short
 
 theorem localAngular16 (a b : ℤ) (ha : a = -1 ∨ a = 0 ∨ a = 1)
@@ -23775,7 +24908,6 @@ theorem localAngular23 (a b : ℤ) (ha : a = -1 ∨ a = 0 ∨ a = 1)
   · decide +kernel
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/ShortLocal3.lean -/
 namespace AstraOddCertificates.Short
 
 theorem localAngular24 (a b : ℤ) (ha : a = -1 ∨ a = 0 ∨ a = 1)
@@ -23876,7 +25008,6 @@ theorem localAngular31 (a b : ℤ) (ha : a = -1 ∨ a = 0 ∨ a = 1)
   · decide +kernel
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/ShortReference.lean -/
 namespace AstraOddCertificates.Short
 
 private theorem matchedQ0 : checkMatched 0 = true := by decide +kernel
@@ -24013,7 +25144,6 @@ theorem matched_packs (q : ℕ) (hq : q < 64) : checkMatched q = true := by
 
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/ShortBridge.lean -/
 namespace AstraOddCertificates.Short
 
 theorem local_upper (u : ℕ) (hu : u < 32) (a b : ℤ)
@@ -24088,17 +25218,12 @@ theorem junction {x : Mass} {b v y err a t : ℝ} {er ep}
 
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/AstraOddAll.lean -/
-/- Full odd least-reference and large first-odd bounds at the profile level. -/
 namespace AstraOddCertificates
 
-/-- Reduction of an unnormalised physical tail to a residual height in [2,4].
-Each transferred pair of blocks costs at most one half-period. -/
 def AtPhase (s : Scheme) (b R v y err a t : ℝ) : Prop :=
   ∃ x : Mass, Profile s x b (fun _ => a) (fun _ => t) ∧
     Transport s x b v (y-(R-v)*b/4) err
 
-/-- The split-site weights are percentages. The boundary error is in sites. -/
 def AtJunction (b y err a t : ℝ) : Prop :=
   ∃ x : Mass, Profile Short.scheme x b (fun _ => a) (fun _ => t) ∧
     100*y ≤ score Short.scheme x Short.budget + 100*err
@@ -24130,11 +25255,33 @@ theorem odd_least_all {b R y err a t : ℝ} (hb : 0 ≤ b) (ha : 0 ≤ a) (ht : 
     (by linarith only [left] : (85:ℝ)/16 ≤ R) physical
   linarith only [upper,hb]
 
+theorem first_odd_all {b R y err a t : ℝ} (hb : 0 ≤ b) (ha : 0 ≤ a) (ht : 0 ≤ t)
+    (hR : 49 ≤ R)
+    (tail : 49 ≤ R → ∃ v, 2 ≤ v ∧ v ≤ 4 ∧ AtPhase scheme49 b R v y err a t) :
+    y ≤ (R/4-13/100)*b + 35*a + 86*t + err := by
+  obtain ⟨v,vl,vu,x,P,T⟩ := tail hR
+  have upper := first_fortynine P hb ha ht (fun _ => le_rfl) (fun _ _ => le_rfl) T vl vu
+  linarith only [upper]
+
+theorem first_odd_elim {b R y err a t : ℝ} (hb : 0 ≤ b) (ha : 0 ≤ a) (ht : 0 ≤ t)
+    (hR : 49 ≤ R)
+    (tail : 49 ≤ R → ∃ v, 2 ≤ v ∧ v ≤ 4 ∧ AtPhase scheme49 b R v y err a t)
+    (bulk : (R/4-1/8)*b ≤ y) (room : 35*a+86*t+err < b/200) : False := by
+  have upper := first_odd_all hb ha ht hR tail
+  linarith only [upper,bulk,room]
+
+theorem odd_least_elim {b R y err a t : ℝ} (hb : 0 ≤ b) (ha : 0 ≤ a) (ht : 0 ≤ t)
+    (hR : 4 ≤ R)
+    (four : R < 6 → (R-2 ≤ 53/16 ∨ 107/32 ≤ R-2) →
+      AtPhase scheme4 b R (R-2) y err a t)
+    (middle : 85/16 ≤ R → R ≤ 171/32 → AtJunction b y err a t)
+    (six : 6 ≤ R → ∃ v, 2 ≤ v ∧ v ≤ 4 ∧ AtPhase scheme6 b R v y err a t)
+    (bulk : R/4*b ≤ y) (room : 35*a+135*t+err < b/1000) : False := by
+  have upper := odd_least_all hb ha ht hR four middle six
+  linarith only [upper,bulk,room]
+
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal12All.lean -/
-/- Cut 12 with a full matched terminal deduction. Independent envelope minimum 6680869501/51200000000
-at residual phase 28306376833/12800000000. Input weights and source hashes are in terminal12_sources.json. -/
 namespace AstraOddCertificates
 
 def mixed12TerminalScheme : Scheme := ⟨4,5,64,12,4,1,1⟩
@@ -24192,6 +25339,14 @@ theorem periodic12_terminal_strong {x : Mass} {b v y err a t : ℝ} {er ep}
   · norm_num [mixed12TerminalScheme]
     linarith only [hu]
 
+theorem periodic12_terminal_bound {x : Mass} {b v y err a t : ℝ} {er ep}
+    (P : Profile mixed12TerminalScheme x b er ep) (hb : 0≤b) (ha : 0≤a) (ht : 0≤t)
+    (row : ∀ k, er k≤a) (pack : ∀ q < mixed12TerminalScheme.angular, ep q≤t)
+    (physical : Transport mixed12TerminalScheme x b v y err) (hl : 2≤v) (hu : v≤4) :
+    y≤(v/4-127/1000)*b+35*a+128*t+err := by
+  have h := periodic12_terminal_strong P hb ha ht row pack physical hl hu
+  linarith only [h,hb]
+
 theorem periodic12_terminal_strong_atPhase {b R v y err a t : ℝ} (hb : 0≤b) (ha : 0≤a) (ht : 0≤t)
     (phase : AtPhase mixed12TerminalScheme b R v y err a t) (hl : 2≤v) (hu : v≤4) :
     y≤(R/4-13/100)*b+35*a+128*t+err := by
@@ -24199,10 +25354,14 @@ theorem periodic12_terminal_strong_atPhase {b R v y err a t : ℝ} (hb : 0≤b) 
   have h := periodic12_terminal_strong P hb ha ht (fun _ => le_rfl) (fun _ _ => le_rfl) physical hl hu
   linarith only [h]
 
-end AstraOddCertificates
+theorem periodic12_terminal_atPhase {b R v y err a t : ℝ} (hb : 0≤b) (ha : 0≤a) (ht : 0≤t)
+    (phase : AtPhase mixed12TerminalScheme b R v y err a t) (hl : 2≤v) (hu : v≤4) :
+    y≤(R/4-127/1000)*b+35*a+128*t+err := by
+  obtain ⟨x,P,physical⟩ := phase
+  have h := periodic12_terminal_bound P hb ha ht (fun _ => le_rfl) (fun _ _ => le_rfl) physical hl hu
+  linarith only [h]
 
-/- Source: lean/AstraMixedUpperTwelve.lean -/
-/- The full matched-slot deduction at the original odd reference. -/
+end AstraOddCertificates
 
 namespace MixedUpper
 
@@ -24271,10 +25430,6 @@ theorem compact12_of_plan {A S : Finset ℕ} {N a b M E C : ℕ} [NeZero b]
 
 end MixedUpper
 
-/- Source: lean/oddphase29/Terminal6E138.lean -/
-/- Astra's original multipliers from radius 17/8, repriced at 69/32. Source astra_deepgap_49_4d5m16.json, SHA-256
-be82ddb6b310a360e75623b31a783e5e89a6a50f119d7553abb085f88319b13b. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e138 : Dual :=
@@ -24285,127 +25440,127 @@ def t6e138 : Dual :=
 private theorem t6e138P10 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 10 = true := by decide +kernel
 private theorem t6e138P11 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 11 = true := by decide +kernel
 private theorem t6e138P21 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 21 = true := by decide +kernel
-private theorem t6e138P0 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 0 = true := 
+private theorem t6e138P0 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 0 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P1 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 1 = true := 
+private theorem t6e138P1 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 1 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P2 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 2 = true := 
+private theorem t6e138P2 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 2 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P3 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 3 = true := 
+private theorem t6e138P3 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 3 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P4 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 4 = true := 
+private theorem t6e138P4 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 4 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P5 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 5 = true := 
+private theorem t6e138P5 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 5 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P6 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 6 = true := 
+private theorem t6e138P6 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 6 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P7 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 7 = true := 
+private theorem t6e138P7 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 7 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P8 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 8 = true := 
+private theorem t6e138P8 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 8 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P9 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 9 = true := 
+private theorem t6e138P9 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 9 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P12 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 12 = true := 
+private theorem t6e138P12 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 12 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P13 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 13 = true := 
+private theorem t6e138P13 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 13 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P14 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 14 = true := 
+private theorem t6e138P14 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 14 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P15 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 15 = true := 
+private theorem t6e138P15 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 15 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P16 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 16 = true := 
+private theorem t6e138P16 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 16 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P17 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 17 = true := 
+private theorem t6e138P17 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 17 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P18 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 18 = true := 
+private theorem t6e138P18 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 18 = true :=
   oddPackDominates_sound t6e138P10 (by decide +kernel)
-private theorem t6e138P19 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 19 = true := 
+private theorem t6e138P19 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 19 = true :=
   oddPackDominates_sound t6e138P11 (by decide +kernel)
-private theorem t6e138P20 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 20 = true := 
+private theorem t6e138P20 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 20 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P22 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 22 = true := 
+private theorem t6e138P22 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 22 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P23 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 23 = true := 
+private theorem t6e138P23 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 23 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P24 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 24 = true := 
+private theorem t6e138P24 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 24 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P25 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 25 = true := 
+private theorem t6e138P25 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 25 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P26 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 26 = true := 
+private theorem t6e138P26 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 26 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P27 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 27 = true := 
+private theorem t6e138P27 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 27 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P28 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 28 = true := 
+private theorem t6e138P28 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 28 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P29 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 29 = true := 
+private theorem t6e138P29 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 29 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P30 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 30 = true := 
+private theorem t6e138P30 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 30 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P31 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 31 = true := 
+private theorem t6e138P31 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 31 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P32 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 32 = true := 
+private theorem t6e138P32 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 32 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P33 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 33 = true := 
+private theorem t6e138P33 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 33 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P34 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 34 = true := 
+private theorem t6e138P34 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 34 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P35 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 35 = true := 
+private theorem t6e138P35 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 35 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P36 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 36 = true := 
+private theorem t6e138P36 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 36 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P37 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 37 = true := 
+private theorem t6e138P37 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 37 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P38 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 38 = true := 
+private theorem t6e138P38 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 38 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P39 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 39 = true := 
+private theorem t6e138P39 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 39 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P40 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 40 = true := 
+private theorem t6e138P40 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 40 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P41 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 41 = true := 
+private theorem t6e138P41 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 41 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P42 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 42 = true := 
+private theorem t6e138P42 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 42 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P43 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 43 = true := 
+private theorem t6e138P43 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 43 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P44 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 44 = true := 
+private theorem t6e138P44 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 44 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P45 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 45 = true := 
+private theorem t6e138P45 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 45 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P46 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 46 = true := 
+private theorem t6e138P46 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 46 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P47 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 47 = true := 
+private theorem t6e138P47 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 47 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P48 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 48 = true := 
+private theorem t6e138P48 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 48 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P49 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 49 = true := 
+private theorem t6e138P49 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 49 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P50 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 50 = true := 
+private theorem t6e138P50 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 50 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P51 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 51 = true := 
+private theorem t6e138P51 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 51 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P52 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 52 = true := 
+private theorem t6e138P52 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 52 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P53 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 53 = true := 
+private theorem t6e138P53 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 53 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P54 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 54 = true := 
+private theorem t6e138P54 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 54 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P55 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 55 = true := 
+private theorem t6e138P55 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 55 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P56 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 56 = true := 
+private theorem t6e138P56 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 56 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P57 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 57 = true := 
+private theorem t6e138P57 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 57 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P58 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 58 = true := 
+private theorem t6e138P58 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 58 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P59 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 59 = true := 
+private theorem t6e138P59 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 59 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P60 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 60 = true := 
+private theorem t6e138P60 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 60 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P61 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 61 = true := 
+private theorem t6e138P61 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 61 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P62 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 62 = true := 
+private theorem t6e138P62 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 62 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
-private theorem t6e138P63 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 63 = true := 
+private theorem t6e138P63 : t6e138.validPack ⟨4,5,64,6,1,1,1⟩ 138 63 = true :=
   oddPackDominates_sound t6e138P21 (by decide +kernel)
 
 private theorem t6e138Packs (q : ℕ) (hq : q < 64) :
@@ -24482,10 +25637,6 @@ theorem t6e138Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 138 (47/128) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E146.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 9/4, repriced at 73/32. Source astra_odd_retarget/adaptive_m4d5c6s1t1_r9q4.json, SHA-256
-11eceea08ea8fdeee6ed2c75d12de316d26f7cf92e79640b947c7c2329a515b9. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e146 : Dual :=
@@ -24516,87 +25667,87 @@ private theorem t6e146P48 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 48 = true 
 private theorem t6e146P54 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 54 = true := by decide +kernel
 private theorem t6e146P56 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 56 = true := by decide +kernel
 private theorem t6e146P58 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 58 = true := by decide +kernel
-private theorem t6e146P2 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 2 = true := 
+private theorem t6e146P2 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 2 = true :=
   oddPackDominates_sound t6e146P0 (by decide +kernel)
-private theorem t6e146P4 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 4 = true := 
+private theorem t6e146P4 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 4 = true :=
   oddPackDominates_sound t6e146P0 (by decide +kernel)
-private theorem t6e146P5 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 5 = true := 
+private theorem t6e146P5 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 5 = true :=
   oddPackDominates_sound t6e146P1 (by decide +kernel)
-private theorem t6e146P6 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 6 = true := 
+private theorem t6e146P6 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 6 = true :=
   oddPackDominates_sound t6e146P7 (by decide +kernel)
-private theorem t6e146P10 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 10 = true := 
+private theorem t6e146P10 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 10 = true :=
   oddPackDominates_sound t6e146P11 (by decide +kernel)
-private theorem t6e146P12 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 12 = true := 
+private theorem t6e146P12 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 12 = true :=
   oddPackDominates_sound t6e146P11 (by decide +kernel)
-private theorem t6e146P13 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 13 = true := 
+private theorem t6e146P13 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 13 = true :=
   oddPackDominates_sound t6e146P11 (by decide +kernel)
-private theorem t6e146P14 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 14 = true := 
+private theorem t6e146P14 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 14 = true :=
   oddPackDominates_sound t6e146P11 (by decide +kernel)
-private theorem t6e146P15 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 15 = true := 
+private theorem t6e146P15 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 15 = true :=
   oddPackDominates_sound t6e146P11 (by decide +kernel)
-private theorem t6e146P16 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 16 = true := 
+private theorem t6e146P16 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 16 = true :=
   oddPackDominates_sound t6e146P20 (by decide +kernel)
-private theorem t6e146P17 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 17 = true := 
+private theorem t6e146P17 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 17 = true :=
   oddPackDominates_sound t6e146P21 (by decide +kernel)
-private theorem t6e146P18 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 18 = true := 
+private theorem t6e146P18 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 18 = true :=
   oddPackDominates_sound t6e146P23 (by decide +kernel)
-private theorem t6e146P19 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 19 = true := 
+private theorem t6e146P19 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 19 = true :=
   oddPackDominates_sound t6e146P23 (by decide +kernel)
-private theorem t6e146P22 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 22 = true := 
+private theorem t6e146P22 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 22 = true :=
   oddPackDominates_sound t6e146P23 (by decide +kernel)
-private theorem t6e146P28 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 28 = true := 
+private theorem t6e146P28 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 28 = true :=
   oddPackDominates_sound t6e146P26 (by decide +kernel)
-private theorem t6e146P29 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 29 = true := 
+private theorem t6e146P29 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 29 = true :=
   oddPackDominates_sound t6e146P27 (by decide +kernel)
-private theorem t6e146P30 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 30 = true := 
+private theorem t6e146P30 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 30 = true :=
   oddPackDominates_sound t6e146P26 (by decide +kernel)
-private theorem t6e146P31 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 31 = true := 
+private theorem t6e146P31 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 31 = true :=
   oddPackDominates_sound t6e146P27 (by decide +kernel)
-private theorem t6e146P33 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 33 = true := 
+private theorem t6e146P33 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 33 = true :=
   oddPackDominates_sound t6e146P32 (by decide +kernel)
-private theorem t6e146P34 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 34 = true := 
+private theorem t6e146P34 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 34 = true :=
   oddPackDominates_sound t6e146P32 (by decide +kernel)
-private theorem t6e146P35 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 35 = true := 
+private theorem t6e146P35 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 35 = true :=
   oddPackDominates_sound t6e146P32 (by decide +kernel)
-private theorem t6e146P37 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 37 = true := 
+private theorem t6e146P37 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 37 = true :=
   oddPackDominates_sound t6e146P36 (by decide +kernel)
-private theorem t6e146P39 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 39 = true := 
+private theorem t6e146P39 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 39 = true :=
   oddPackDominates_sound t6e146P38 (by decide +kernel)
-private theorem t6e146P41 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 41 = true := 
+private theorem t6e146P41 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 41 = true :=
   oddPackDominates_sound t6e146P40 (by decide +kernel)
-private theorem t6e146P43 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 43 = true := 
+private theorem t6e146P43 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 43 = true :=
   oddPackDominates_sound t6e146P42 (by decide +kernel)
-private theorem t6e146P44 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 44 = true := 
+private theorem t6e146P44 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 44 = true :=
   oddPackDominates_sound t6e146P42 (by decide +kernel)
-private theorem t6e146P45 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 45 = true := 
+private theorem t6e146P45 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 45 = true :=
   oddPackDominates_sound t6e146P42 (by decide +kernel)
-private theorem t6e146P46 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 46 = true := 
+private theorem t6e146P46 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 46 = true :=
   oddPackDominates_sound t6e146P42 (by decide +kernel)
-private theorem t6e146P47 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 47 = true := 
+private theorem t6e146P47 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 47 = true :=
   oddPackDominates_sound t6e146P42 (by decide +kernel)
-private theorem t6e146P49 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 49 = true := 
+private theorem t6e146P49 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 49 = true :=
   oddPackDominates_sound t6e146P48 (by decide +kernel)
-private theorem t6e146P50 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 50 = true := 
+private theorem t6e146P50 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 50 = true :=
   oddPackDominates_sound t6e146P48 (by decide +kernel)
-private theorem t6e146P51 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 51 = true := 
+private theorem t6e146P51 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 51 = true :=
   oddPackDominates_sound t6e146P48 (by decide +kernel)
-private theorem t6e146P52 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 52 = true := 
+private theorem t6e146P52 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 52 = true :=
   oddPackDominates_sound t6e146P48 (by decide +kernel)
-private theorem t6e146P53 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 53 = true := 
+private theorem t6e146P53 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 53 = true :=
   oddPackDominates_sound t6e146P48 (by decide +kernel)
-private theorem t6e146P55 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 55 = true := 
+private theorem t6e146P55 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 55 = true :=
   oddPackDominates_sound t6e146P54 (by decide +kernel)
-private theorem t6e146P57 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 57 = true := 
+private theorem t6e146P57 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 57 = true :=
   oddPackDominates_sound t6e146P56 (by decide +kernel)
-private theorem t6e146P59 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 59 = true := 
+private theorem t6e146P59 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 59 = true :=
   oddPackDominates_sound t6e146P58 (by decide +kernel)
-private theorem t6e146P60 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 60 = true := 
+private theorem t6e146P60 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 60 = true :=
   oddPackDominates_sound t6e146P58 (by decide +kernel)
-private theorem t6e146P61 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 61 = true := 
+private theorem t6e146P61 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 61 = true :=
   oddPackDominates_sound t6e146P58 (by decide +kernel)
-private theorem t6e146P62 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 62 = true := 
+private theorem t6e146P62 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 62 = true :=
   oddPackDominates_sound t6e146P58 (by decide +kernel)
-private theorem t6e146P63 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 63 = true := 
+private theorem t6e146P63 : t6e146.validPack ⟨4,5,64,6,1,1,1⟩ 146 63 = true :=
   oddPackDominates_sound t6e146P58 (by decide +kernel)
 
 private theorem t6e146Packs (q : ℕ) (hq : q < 64) :
@@ -24673,10 +25824,6 @@ theorem t6e146Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 146 (431/1024) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E152.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 19/8, repriced at 19/8. Source astra_odd_retarget/adaptive_m4d5c6s1t1_r19q8.json, SHA-256
-d755af8a7d737feca716d48e4d1cb9f06d566e7a022f5ebbc692647e4858389f. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e152 : Dual :=
@@ -24692,117 +25839,117 @@ private theorem t6e152P32 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 32 = true 
 private theorem t6e152P40 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 40 = true := by decide +kernel
 private theorem t6e152P48 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 48 = true := by decide +kernel
 private theorem t6e152P56 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 56 = true := by decide +kernel
-private theorem t6e152P1 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 1 = true := 
+private theorem t6e152P1 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 1 = true :=
   oddPackDominates_sound t6e152P0 (by decide +kernel)
-private theorem t6e152P2 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 2 = true := 
+private theorem t6e152P2 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 2 = true :=
   oddPackDominates_sound t6e152P0 (by decide +kernel)
-private theorem t6e152P3 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 3 = true := 
+private theorem t6e152P3 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 3 = true :=
   oddPackDominates_sound t6e152P0 (by decide +kernel)
-private theorem t6e152P4 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 4 = true := 
+private theorem t6e152P4 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 4 = true :=
   oddPackDominates_sound t6e152P0 (by decide +kernel)
-private theorem t6e152P5 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 5 = true := 
+private theorem t6e152P5 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 5 = true :=
   oddPackDominates_sound t6e152P0 (by decide +kernel)
-private theorem t6e152P6 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 6 = true := 
+private theorem t6e152P6 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 6 = true :=
   oddPackDominates_sound t6e152P0 (by decide +kernel)
-private theorem t6e152P7 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 7 = true := 
+private theorem t6e152P7 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 7 = true :=
   oddPackDominates_sound t6e152P0 (by decide +kernel)
-private theorem t6e152P9 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 9 = true := 
+private theorem t6e152P9 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 9 = true :=
   oddPackDominates_sound t6e152P8 (by decide +kernel)
-private theorem t6e152P10 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 10 = true := 
+private theorem t6e152P10 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 10 = true :=
   oddPackDominates_sound t6e152P8 (by decide +kernel)
-private theorem t6e152P11 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 11 = true := 
+private theorem t6e152P11 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 11 = true :=
   oddPackDominates_sound t6e152P8 (by decide +kernel)
-private theorem t6e152P12 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 12 = true := 
+private theorem t6e152P12 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 12 = true :=
   oddPackDominates_sound t6e152P8 (by decide +kernel)
-private theorem t6e152P13 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 13 = true := 
+private theorem t6e152P13 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 13 = true :=
   oddPackDominates_sound t6e152P8 (by decide +kernel)
-private theorem t6e152P14 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 14 = true := 
+private theorem t6e152P14 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 14 = true :=
   oddPackDominates_sound t6e152P8 (by decide +kernel)
-private theorem t6e152P15 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 15 = true := 
+private theorem t6e152P15 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 15 = true :=
   oddPackDominates_sound t6e152P8 (by decide +kernel)
-private theorem t6e152P17 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 17 = true := 
+private theorem t6e152P17 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 17 = true :=
   oddPackDominates_sound t6e152P16 (by decide +kernel)
-private theorem t6e152P18 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 18 = true := 
+private theorem t6e152P18 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 18 = true :=
   oddPackDominates_sound t6e152P16 (by decide +kernel)
-private theorem t6e152P19 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 19 = true := 
+private theorem t6e152P19 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 19 = true :=
   oddPackDominates_sound t6e152P16 (by decide +kernel)
-private theorem t6e152P20 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 20 = true := 
+private theorem t6e152P20 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 20 = true :=
   oddPackDominates_sound t6e152P16 (by decide +kernel)
-private theorem t6e152P21 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 21 = true := 
+private theorem t6e152P21 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 21 = true :=
   oddPackDominates_sound t6e152P16 (by decide +kernel)
-private theorem t6e152P22 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 22 = true := 
+private theorem t6e152P22 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 22 = true :=
   oddPackDominates_sound t6e152P16 (by decide +kernel)
-private theorem t6e152P23 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 23 = true := 
+private theorem t6e152P23 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 23 = true :=
   oddPackDominates_sound t6e152P16 (by decide +kernel)
-private theorem t6e152P25 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 25 = true := 
+private theorem t6e152P25 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 25 = true :=
   oddPackDominates_sound t6e152P24 (by decide +kernel)
-private theorem t6e152P26 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 26 = true := 
+private theorem t6e152P26 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 26 = true :=
   oddPackDominates_sound t6e152P24 (by decide +kernel)
-private theorem t6e152P27 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 27 = true := 
+private theorem t6e152P27 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 27 = true :=
   oddPackDominates_sound t6e152P24 (by decide +kernel)
-private theorem t6e152P28 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 28 = true := 
+private theorem t6e152P28 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 28 = true :=
   oddPackDominates_sound t6e152P24 (by decide +kernel)
-private theorem t6e152P29 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 29 = true := 
+private theorem t6e152P29 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 29 = true :=
   oddPackDominates_sound t6e152P24 (by decide +kernel)
-private theorem t6e152P30 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 30 = true := 
+private theorem t6e152P30 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 30 = true :=
   oddPackDominates_sound t6e152P24 (by decide +kernel)
-private theorem t6e152P31 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 31 = true := 
+private theorem t6e152P31 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 31 = true :=
   oddPackDominates_sound t6e152P24 (by decide +kernel)
-private theorem t6e152P33 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 33 = true := 
+private theorem t6e152P33 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 33 = true :=
   oddPackDominates_sound t6e152P32 (by decide +kernel)
-private theorem t6e152P34 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 34 = true := 
+private theorem t6e152P34 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 34 = true :=
   oddPackDominates_sound t6e152P32 (by decide +kernel)
-private theorem t6e152P35 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 35 = true := 
+private theorem t6e152P35 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 35 = true :=
   oddPackDominates_sound t6e152P32 (by decide +kernel)
-private theorem t6e152P36 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 36 = true := 
+private theorem t6e152P36 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 36 = true :=
   oddPackDominates_sound t6e152P32 (by decide +kernel)
-private theorem t6e152P37 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 37 = true := 
+private theorem t6e152P37 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 37 = true :=
   oddPackDominates_sound t6e152P32 (by decide +kernel)
-private theorem t6e152P38 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 38 = true := 
+private theorem t6e152P38 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 38 = true :=
   oddPackDominates_sound t6e152P32 (by decide +kernel)
-private theorem t6e152P39 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 39 = true := 
+private theorem t6e152P39 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 39 = true :=
   oddPackDominates_sound t6e152P32 (by decide +kernel)
-private theorem t6e152P41 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 41 = true := 
+private theorem t6e152P41 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 41 = true :=
   oddPackDominates_sound t6e152P40 (by decide +kernel)
-private theorem t6e152P42 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 42 = true := 
+private theorem t6e152P42 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 42 = true :=
   oddPackDominates_sound t6e152P40 (by decide +kernel)
-private theorem t6e152P43 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 43 = true := 
+private theorem t6e152P43 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 43 = true :=
   oddPackDominates_sound t6e152P40 (by decide +kernel)
-private theorem t6e152P44 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 44 = true := 
+private theorem t6e152P44 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 44 = true :=
   oddPackDominates_sound t6e152P40 (by decide +kernel)
-private theorem t6e152P45 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 45 = true := 
+private theorem t6e152P45 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 45 = true :=
   oddPackDominates_sound t6e152P40 (by decide +kernel)
-private theorem t6e152P46 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 46 = true := 
+private theorem t6e152P46 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 46 = true :=
   oddPackDominates_sound t6e152P40 (by decide +kernel)
-private theorem t6e152P47 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 47 = true := 
+private theorem t6e152P47 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 47 = true :=
   oddPackDominates_sound t6e152P40 (by decide +kernel)
-private theorem t6e152P49 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 49 = true := 
+private theorem t6e152P49 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 49 = true :=
   oddPackDominates_sound t6e152P48 (by decide +kernel)
-private theorem t6e152P50 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 50 = true := 
+private theorem t6e152P50 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 50 = true :=
   oddPackDominates_sound t6e152P48 (by decide +kernel)
-private theorem t6e152P51 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 51 = true := 
+private theorem t6e152P51 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 51 = true :=
   oddPackDominates_sound t6e152P48 (by decide +kernel)
-private theorem t6e152P52 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 52 = true := 
+private theorem t6e152P52 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 52 = true :=
   oddPackDominates_sound t6e152P48 (by decide +kernel)
-private theorem t6e152P53 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 53 = true := 
+private theorem t6e152P53 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 53 = true :=
   oddPackDominates_sound t6e152P48 (by decide +kernel)
-private theorem t6e152P54 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 54 = true := 
+private theorem t6e152P54 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 54 = true :=
   oddPackDominates_sound t6e152P48 (by decide +kernel)
-private theorem t6e152P55 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 55 = true := 
+private theorem t6e152P55 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 55 = true :=
   oddPackDominates_sound t6e152P48 (by decide +kernel)
-private theorem t6e152P57 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 57 = true := 
+private theorem t6e152P57 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 57 = true :=
   oddPackDominates_sound t6e152P56 (by decide +kernel)
-private theorem t6e152P58 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 58 = true := 
+private theorem t6e152P58 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 58 = true :=
   oddPackDominates_sound t6e152P56 (by decide +kernel)
-private theorem t6e152P59 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 59 = true := 
+private theorem t6e152P59 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 59 = true :=
   oddPackDominates_sound t6e152P56 (by decide +kernel)
-private theorem t6e152P60 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 60 = true := 
+private theorem t6e152P60 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 60 = true :=
   oddPackDominates_sound t6e152P56 (by decide +kernel)
-private theorem t6e152P61 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 61 = true := 
+private theorem t6e152P61 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 61 = true :=
   oddPackDominates_sound t6e152P56 (by decide +kernel)
-private theorem t6e152P62 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 62 = true := 
+private theorem t6e152P62 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 62 = true :=
   oddPackDominates_sound t6e152P56 (by decide +kernel)
-private theorem t6e152P63 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 63 = true := 
+private theorem t6e152P63 : t6e152.validPack ⟨4,5,64,6,1,1,1⟩ 152 63 = true :=
   oddPackDominates_sound t6e152P56 (by decide +kernel)
 
 private theorem t6e152Packs (q : ℕ) (hq : q < 64) :
@@ -24879,10 +26026,6 @@ theorem t6e152Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 152 (7/16) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E160.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 79/32, repriced at 5/2. Source astra_odd_retarget/adaptive_m4d5c6s1t1_r79q32.json, SHA-256
-8095a6859c29ddb481f6970027ba9a2ec0ce16a75cbf7b01214cf8bc8e4bb96c. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e160 : Dual :=
@@ -24937,39 +26080,39 @@ private theorem t6e160P60 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 60 = true 
 private theorem t6e160P61 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 61 = true := by decide +kernel
 private theorem t6e160P62 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 62 = true := by decide +kernel
 private theorem t6e160P63 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 63 = true := by decide +kernel
-private theorem t6e160P3 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 3 = true := 
+private theorem t6e160P3 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 3 = true :=
   oddPackDominates_sound t6e160P1 (by decide +kernel)
-private theorem t6e160P8 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 8 = true := 
+private theorem t6e160P8 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 8 = true :=
   oddPackDominates_sound t6e160P10 (by decide +kernel)
-private theorem t6e160P9 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 9 = true := 
+private theorem t6e160P9 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 9 = true :=
   oddPackDominates_sound t6e160P10 (by decide +kernel)
-private theorem t6e160P11 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 11 = true := 
+private theorem t6e160P11 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 11 = true :=
   oddPackDominates_sound t6e160P10 (by decide +kernel)
-private theorem t6e160P12 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 12 = true := 
+private theorem t6e160P12 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 12 = true :=
   oddPackDominates_sound t6e160P14 (by decide +kernel)
-private theorem t6e160P13 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 13 = true := 
+private theorem t6e160P13 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 13 = true :=
   oddPackDominates_sound t6e160P14 (by decide +kernel)
-private theorem t6e160P15 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 15 = true := 
+private theorem t6e160P15 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 15 = true :=
   oddPackDominates_sound t6e160P14 (by decide +kernel)
-private theorem t6e160P29 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 29 = true := 
+private theorem t6e160P29 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 29 = true :=
   oddPackDominates_sound t6e160P28 (by decide +kernel)
-private theorem t6e160P32 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 32 = true := 
+private theorem t6e160P32 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 32 = true :=
   oddPackDominates_sound t6e160P33 (by decide +kernel)
-private theorem t6e160P34 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 34 = true := 
+private theorem t6e160P34 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 34 = true :=
   oddPackDominates_sound t6e160P33 (by decide +kernel)
-private theorem t6e160P35 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 35 = true := 
+private theorem t6e160P35 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 35 = true :=
   oddPackDominates_sound t6e160P33 (by decide +kernel)
-private theorem t6e160P36 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 36 = true := 
+private theorem t6e160P36 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 36 = true :=
   oddPackDominates_sound t6e160P37 (by decide +kernel)
-private theorem t6e160P38 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 38 = true := 
+private theorem t6e160P38 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 38 = true :=
   oddPackDominates_sound t6e160P37 (by decide +kernel)
-private theorem t6e160P39 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 39 = true := 
+private theorem t6e160P39 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 39 = true :=
   oddPackDominates_sound t6e160P37 (by decide +kernel)
-private theorem t6e160P52 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 52 = true := 
+private theorem t6e160P52 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 52 = true :=
   oddPackDominates_sound t6e160P53 (by decide +kernel)
-private theorem t6e160P54 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 54 = true := 
+private theorem t6e160P54 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 54 = true :=
   oddPackDominates_sound t6e160P53 (by decide +kernel)
-private theorem t6e160P55 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 55 = true := 
+private theorem t6e160P55 : t6e160.validPack ⟨4,5,64,6,1,1,1⟩ 160 55 = true :=
   oddPackDominates_sound t6e160P53 (by decide +kernel)
 
 private theorem t6e160Packs (q : ℕ) (hq : q < 64) :
@@ -25046,10 +26189,6 @@ theorem t6e160Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 160 (298662421/640000000)
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E192.lean -/
-/- Astra's original multipliers from radius 45/16, repriced at 3. Source astra_deepgap_49_4d5m16.json, SHA-256
-be82ddb6b310a360e75623b31a783e5e89a6a50f119d7553abb085f88319b13b. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e192 : Dual :=
@@ -25058,131 +26197,131 @@ def t6e192 : Dual :=
    #[100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000,100000000]⟩
 
 private theorem t6e192P0 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 0 = true := by decide +kernel
-private theorem t6e192P1 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 1 = true := 
+private theorem t6e192P1 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 1 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P2 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 2 = true := 
+private theorem t6e192P2 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 2 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P3 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 3 = true := 
+private theorem t6e192P3 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 3 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P4 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 4 = true := 
+private theorem t6e192P4 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 4 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P5 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 5 = true := 
+private theorem t6e192P5 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 5 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P6 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 6 = true := 
+private theorem t6e192P6 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 6 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P7 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 7 = true := 
+private theorem t6e192P7 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 7 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P8 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 8 = true := 
+private theorem t6e192P8 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 8 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P9 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 9 = true := 
+private theorem t6e192P9 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 9 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P10 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 10 = true := 
+private theorem t6e192P10 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 10 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P11 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 11 = true := 
+private theorem t6e192P11 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 11 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P12 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 12 = true := 
+private theorem t6e192P12 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 12 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P13 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 13 = true := 
+private theorem t6e192P13 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 13 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P14 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 14 = true := 
+private theorem t6e192P14 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 14 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P15 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 15 = true := 
+private theorem t6e192P15 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 15 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P16 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 16 = true := 
+private theorem t6e192P16 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 16 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P17 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 17 = true := 
+private theorem t6e192P17 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 17 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P18 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 18 = true := 
+private theorem t6e192P18 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 18 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P19 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 19 = true := 
+private theorem t6e192P19 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 19 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P20 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 20 = true := 
+private theorem t6e192P20 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 20 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P21 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 21 = true := 
+private theorem t6e192P21 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 21 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P22 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 22 = true := 
+private theorem t6e192P22 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 22 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P23 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 23 = true := 
+private theorem t6e192P23 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 23 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P24 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 24 = true := 
+private theorem t6e192P24 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 24 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P25 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 25 = true := 
+private theorem t6e192P25 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 25 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P26 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 26 = true := 
+private theorem t6e192P26 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 26 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P27 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 27 = true := 
+private theorem t6e192P27 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 27 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P28 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 28 = true := 
+private theorem t6e192P28 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 28 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P29 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 29 = true := 
+private theorem t6e192P29 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 29 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P30 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 30 = true := 
+private theorem t6e192P30 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 30 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P31 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 31 = true := 
+private theorem t6e192P31 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 31 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P32 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 32 = true := 
+private theorem t6e192P32 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 32 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P33 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 33 = true := 
+private theorem t6e192P33 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 33 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P34 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 34 = true := 
+private theorem t6e192P34 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 34 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P35 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 35 = true := 
+private theorem t6e192P35 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 35 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P36 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 36 = true := 
+private theorem t6e192P36 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 36 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P37 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 37 = true := 
+private theorem t6e192P37 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 37 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P38 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 38 = true := 
+private theorem t6e192P38 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 38 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P39 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 39 = true := 
+private theorem t6e192P39 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 39 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P40 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 40 = true := 
+private theorem t6e192P40 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 40 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P41 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 41 = true := 
+private theorem t6e192P41 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 41 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P42 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 42 = true := 
+private theorem t6e192P42 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 42 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P43 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 43 = true := 
+private theorem t6e192P43 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 43 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P44 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 44 = true := 
+private theorem t6e192P44 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 44 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P45 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 45 = true := 
+private theorem t6e192P45 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 45 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P46 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 46 = true := 
+private theorem t6e192P46 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 46 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P47 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 47 = true := 
+private theorem t6e192P47 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 47 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P48 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 48 = true := 
+private theorem t6e192P48 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 48 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P49 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 49 = true := 
+private theorem t6e192P49 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 49 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P50 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 50 = true := 
+private theorem t6e192P50 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 50 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P51 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 51 = true := 
+private theorem t6e192P51 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 51 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P52 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 52 = true := 
+private theorem t6e192P52 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 52 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P53 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 53 = true := 
+private theorem t6e192P53 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 53 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P54 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 54 = true := 
+private theorem t6e192P54 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 54 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P55 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 55 = true := 
+private theorem t6e192P55 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 55 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P56 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 56 = true := 
+private theorem t6e192P56 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 56 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P57 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 57 = true := 
+private theorem t6e192P57 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 57 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P58 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 58 = true := 
+private theorem t6e192P58 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 58 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P59 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 59 = true := 
+private theorem t6e192P59 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 59 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P60 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 60 = true := 
+private theorem t6e192P60 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 60 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P61 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 61 = true := 
+private theorem t6e192P61 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 61 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P62 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 62 = true := 
+private theorem t6e192P62 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 62 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
-private theorem t6e192P63 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 63 = true := 
+private theorem t6e192P63 : t6e192.validPack ⟨4,5,64,6,1,1,1⟩ 192 63 = true :=
   oddPackDominates_sound t6e192P0 (by decide +kernel)
 
 private theorem t6e192Packs (q : ℕ) (hq : q < 64) :
@@ -25259,10 +26398,6 @@ theorem t6e192Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 192 (1/2) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E208.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 13/4, repriced at 13/4. Source astra_odd_retarget/adaptive_m4d5c6s1t1_r13q4.json, SHA-256
-30a508c71d942cb7ee22ae299e8b9cf8ced9252979ecc8e41ae0ba262471bdcc. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e208 : Dual :=
@@ -25296,81 +26431,81 @@ private theorem t6e208P42 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 42 = true 
 private theorem t6e208P55 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 55 = true := by decide +kernel
 private theorem t6e208P57 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 57 = true := by decide +kernel
 private theorem t6e208P63 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 63 = true := by decide +kernel
-private theorem t6e208P2 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 2 = true := 
+private theorem t6e208P2 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 2 = true :=
   oddPackDominates_sound t6e208P0 (by decide +kernel)
-private theorem t6e208P3 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 3 = true := 
+private theorem t6e208P3 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 3 = true :=
   oddPackDominates_sound t6e208P1 (by decide +kernel)
-private theorem t6e208P5 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 5 = true := 
+private theorem t6e208P5 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 5 = true :=
   oddPackDominates_sound t6e208P1 (by decide +kernel)
-private theorem t6e208P6 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 6 = true := 
+private theorem t6e208P6 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 6 = true :=
   oddPackDominates_sound t6e208P7 (by decide +kernel)
-private theorem t6e208P8 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 8 = true := 
+private theorem t6e208P8 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 8 = true :=
   oddPackDominates_sound t6e208P9 (by decide +kernel)
-private theorem t6e208P10 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 10 = true := 
+private theorem t6e208P10 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 10 = true :=
   oddPackDominates_sound t6e208P11 (by decide +kernel)
-private theorem t6e208P12 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 12 = true := 
+private theorem t6e208P12 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 12 = true :=
   oddPackDominates_sound t6e208P11 (by decide +kernel)
-private theorem t6e208P13 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 13 = true := 
+private theorem t6e208P13 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 13 = true :=
   oddPackDominates_sound t6e208P11 (by decide +kernel)
-private theorem t6e208P14 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 14 = true := 
+private theorem t6e208P14 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 14 = true :=
   oddPackDominates_sound t6e208P11 (by decide +kernel)
-private theorem t6e208P15 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 15 = true := 
+private theorem t6e208P15 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 15 = true :=
   oddPackDominates_sound t6e208P11 (by decide +kernel)
-private theorem t6e208P16 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 16 = true := 
+private theorem t6e208P16 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 16 = true :=
   oddPackDominates_sound t6e208P20 (by decide +kernel)
-private theorem t6e208P17 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 17 = true := 
+private theorem t6e208P17 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 17 = true :=
   oddPackDominates_sound t6e208P21 (by decide +kernel)
-private theorem t6e208P18 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 18 = true := 
+private theorem t6e208P18 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 18 = true :=
   oddPackDominates_sound t6e208P19 (by decide +kernel)
-private theorem t6e208P26 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 26 = true := 
+private theorem t6e208P26 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 26 = true :=
   oddPackDominates_sound t6e208P30 (by decide +kernel)
-private theorem t6e208P27 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 27 = true := 
+private theorem t6e208P27 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 27 = true :=
   oddPackDominates_sound t6e208P31 (by decide +kernel)
-private theorem t6e208P28 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 28 = true := 
+private theorem t6e208P28 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 28 = true :=
   oddPackDominates_sound t6e208P30 (by decide +kernel)
-private theorem t6e208P29 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 29 = true := 
+private theorem t6e208P29 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 29 = true :=
   oddPackDominates_sound t6e208P31 (by decide +kernel)
-private theorem t6e208P34 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 34 = true := 
+private theorem t6e208P34 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 34 = true :=
   oddPackDominates_sound t6e208P32 (by decide +kernel)
-private theorem t6e208P35 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 35 = true := 
+private theorem t6e208P35 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 35 = true :=
   oddPackDominates_sound t6e208P33 (by decide +kernel)
-private theorem t6e208P36 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 36 = true := 
+private theorem t6e208P36 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 36 = true :=
   oddPackDominates_sound t6e208P32 (by decide +kernel)
-private theorem t6e208P43 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 43 = true := 
+private theorem t6e208P43 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 43 = true :=
   oddPackDominates_sound t6e208P37 (by decide +kernel)
-private theorem t6e208P44 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 44 = true := 
+private theorem t6e208P44 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 44 = true :=
   oddPackDominates_sound t6e208P42 (by decide +kernel)
-private theorem t6e208P45 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 45 = true := 
+private theorem t6e208P45 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 45 = true :=
   oddPackDominates_sound t6e208P37 (by decide +kernel)
-private theorem t6e208P46 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 46 = true := 
+private theorem t6e208P46 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 46 = true :=
   oddPackDominates_sound t6e208P42 (by decide +kernel)
-private theorem t6e208P47 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 47 = true := 
+private theorem t6e208P47 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 47 = true :=
   oddPackDominates_sound t6e208P37 (by decide +kernel)
-private theorem t6e208P48 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 48 = true := 
+private theorem t6e208P48 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 48 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P49 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 49 = true := 
+private theorem t6e208P49 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 49 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P50 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 50 = true := 
+private theorem t6e208P50 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 50 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P51 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 51 = true := 
+private theorem t6e208P51 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 51 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P52 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 52 = true := 
+private theorem t6e208P52 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 52 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P53 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 53 = true := 
+private theorem t6e208P53 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 53 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P54 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 54 = true := 
+private theorem t6e208P54 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 54 = true :=
   oddPackDominates_sound t6e208P55 (by decide +kernel)
-private theorem t6e208P56 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 56 = true := 
+private theorem t6e208P56 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 56 = true :=
   oddPackDominates_sound t6e208P57 (by decide +kernel)
-private theorem t6e208P58 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 58 = true := 
+private theorem t6e208P58 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 58 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P59 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 59 = true := 
+private theorem t6e208P59 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 59 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P60 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 60 = true := 
+private theorem t6e208P60 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 60 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P61 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 61 = true := 
+private theorem t6e208P61 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 61 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
-private theorem t6e208P62 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 62 = true := 
+private theorem t6e208P62 : t6e208.validPack ⟨4,5,64,6,1,1,1⟩ 208 62 = true :=
   oddPackDominates_sound t6e208P63 (by decide +kernel)
 
 private theorem t6e208Packs (q : ℕ) (hq : q < 64) :
@@ -25447,10 +26582,6 @@ theorem t6e208Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 208 (8368888899/128000000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E216.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 27/8, repriced at 27/8. Source astra_odd_retarget/adaptive_m4d5c6s1t1_r27q8.json, SHA-256
-b16ae4b13830590cf33c5e134a5ebe0f8b136736f4daf6dde41997da5597c38c. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e216 : Dual :=
@@ -25465,119 +26596,119 @@ private theorem t6e216P33 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 33 = true 
 private theorem t6e216P40 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 40 = true := by decide +kernel
 private theorem t6e216P41 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 41 = true := by decide +kernel
 private theorem t6e216P49 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 49 = true := by decide +kernel
-private theorem t6e216P1 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 1 = true := 
+private theorem t6e216P1 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 1 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P2 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 2 = true := 
+private theorem t6e216P2 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 2 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P3 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 3 = true := 
+private theorem t6e216P3 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 3 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P4 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 4 = true := 
+private theorem t6e216P4 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 4 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P5 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 5 = true := 
+private theorem t6e216P5 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 5 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P6 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 6 = true := 
+private theorem t6e216P6 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 6 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P7 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 7 = true := 
+private theorem t6e216P7 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 7 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P8 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 8 = true := 
+private theorem t6e216P8 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 8 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P9 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 9 = true := 
+private theorem t6e216P9 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 9 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P10 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 10 = true := 
+private theorem t6e216P10 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 10 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P11 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 11 = true := 
+private theorem t6e216P11 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 11 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P12 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 12 = true := 
+private theorem t6e216P12 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 12 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P13 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 13 = true := 
+private theorem t6e216P13 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 13 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P14 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 14 = true := 
+private theorem t6e216P14 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 14 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P15 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 15 = true := 
+private theorem t6e216P15 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 15 = true :=
   oddPackDominates_sound t6e216P0 (by decide +kernel)
-private theorem t6e216P17 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 17 = true := 
+private theorem t6e216P17 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 17 = true :=
   oddPackDominates_sound t6e216P16 (by decide +kernel)
-private theorem t6e216P18 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 18 = true := 
+private theorem t6e216P18 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 18 = true :=
   oddPackDominates_sound t6e216P16 (by decide +kernel)
-private theorem t6e216P19 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 19 = true := 
+private theorem t6e216P19 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 19 = true :=
   oddPackDominates_sound t6e216P16 (by decide +kernel)
-private theorem t6e216P20 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 20 = true := 
+private theorem t6e216P20 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 20 = true :=
   oddPackDominates_sound t6e216P16 (by decide +kernel)
-private theorem t6e216P21 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 21 = true := 
+private theorem t6e216P21 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 21 = true :=
   oddPackDominates_sound t6e216P16 (by decide +kernel)
-private theorem t6e216P22 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 22 = true := 
+private theorem t6e216P22 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 22 = true :=
   oddPackDominates_sound t6e216P16 (by decide +kernel)
-private theorem t6e216P23 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 23 = true := 
+private theorem t6e216P23 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 23 = true :=
   oddPackDominates_sound t6e216P16 (by decide +kernel)
-private theorem t6e216P25 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 25 = true := 
+private theorem t6e216P25 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 25 = true :=
   oddPackDominates_sound t6e216P24 (by decide +kernel)
-private theorem t6e216P26 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 26 = true := 
+private theorem t6e216P26 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 26 = true :=
   oddPackDominates_sound t6e216P24 (by decide +kernel)
-private theorem t6e216P27 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 27 = true := 
+private theorem t6e216P27 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 27 = true :=
   oddPackDominates_sound t6e216P24 (by decide +kernel)
-private theorem t6e216P28 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 28 = true := 
+private theorem t6e216P28 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 28 = true :=
   oddPackDominates_sound t6e216P24 (by decide +kernel)
-private theorem t6e216P29 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 29 = true := 
+private theorem t6e216P29 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 29 = true :=
   oddPackDominates_sound t6e216P24 (by decide +kernel)
-private theorem t6e216P30 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 30 = true := 
+private theorem t6e216P30 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 30 = true :=
   oddPackDominates_sound t6e216P24 (by decide +kernel)
-private theorem t6e216P31 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 31 = true := 
+private theorem t6e216P31 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 31 = true :=
   oddPackDominates_sound t6e216P24 (by decide +kernel)
-private theorem t6e216P32 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 32 = true := 
+private theorem t6e216P32 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 32 = true :=
   oddPackDominates_sound t6e216P33 (by decide +kernel)
-private theorem t6e216P34 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 34 = true := 
+private theorem t6e216P34 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 34 = true :=
   oddPackDominates_sound t6e216P33 (by decide +kernel)
-private theorem t6e216P35 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 35 = true := 
+private theorem t6e216P35 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 35 = true :=
   oddPackDominates_sound t6e216P33 (by decide +kernel)
-private theorem t6e216P36 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 36 = true := 
+private theorem t6e216P36 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 36 = true :=
   oddPackDominates_sound t6e216P33 (by decide +kernel)
-private theorem t6e216P37 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 37 = true := 
+private theorem t6e216P37 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 37 = true :=
   oddPackDominates_sound t6e216P33 (by decide +kernel)
-private theorem t6e216P38 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 38 = true := 
+private theorem t6e216P38 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 38 = true :=
   oddPackDominates_sound t6e216P33 (by decide +kernel)
-private theorem t6e216P39 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 39 = true := 
+private theorem t6e216P39 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 39 = true :=
   oddPackDominates_sound t6e216P33 (by decide +kernel)
-private theorem t6e216P42 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 42 = true := 
+private theorem t6e216P42 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 42 = true :=
   oddPackDominates_sound t6e216P40 (by decide +kernel)
-private theorem t6e216P43 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 43 = true := 
+private theorem t6e216P43 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 43 = true :=
   oddPackDominates_sound t6e216P41 (by decide +kernel)
-private theorem t6e216P44 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 44 = true := 
+private theorem t6e216P44 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 44 = true :=
   oddPackDominates_sound t6e216P40 (by decide +kernel)
-private theorem t6e216P45 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 45 = true := 
+private theorem t6e216P45 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 45 = true :=
   oddPackDominates_sound t6e216P41 (by decide +kernel)
-private theorem t6e216P46 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 46 = true := 
+private theorem t6e216P46 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 46 = true :=
   oddPackDominates_sound t6e216P40 (by decide +kernel)
-private theorem t6e216P47 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 47 = true := 
+private theorem t6e216P47 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 47 = true :=
   oddPackDominates_sound t6e216P41 (by decide +kernel)
-private theorem t6e216P48 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 48 = true := 
+private theorem t6e216P48 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 48 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P50 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 50 = true := 
+private theorem t6e216P50 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 50 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P51 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 51 = true := 
+private theorem t6e216P51 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 51 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P52 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 52 = true := 
+private theorem t6e216P52 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 52 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P53 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 53 = true := 
+private theorem t6e216P53 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 53 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P54 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 54 = true := 
+private theorem t6e216P54 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 54 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P55 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 55 = true := 
+private theorem t6e216P55 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 55 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P56 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 56 = true := 
+private theorem t6e216P56 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 56 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P57 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 57 = true := 
+private theorem t6e216P57 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 57 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P58 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 58 = true := 
+private theorem t6e216P58 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 58 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P59 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 59 = true := 
+private theorem t6e216P59 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 59 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P60 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 60 = true := 
+private theorem t6e216P60 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 60 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P61 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 61 = true := 
+private theorem t6e216P61 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 61 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P62 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 62 = true := 
+private theorem t6e216P62 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 62 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
-private theorem t6e216P63 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 63 = true := 
+private theorem t6e216P63 : t6e216.validPack ⟨4,5,64,6,1,1,1⟩ 216 63 = true :=
   oddPackDominates_sound t6e216P49 (by decide +kernel)
 
 private theorem t6e216Packs (q : ℕ) (hq : q < 64) :
@@ -25654,10 +26785,6 @@ theorem t6e216Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 216 (1112500003/160000000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E222.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 109/32, repriced at 111/32. Source astra_odd_retarget/adaptive_m4d5c6s1t1_r109q32.json, SHA-256
-a9db045dec6950d1058a51d89fa262fa1513307343b2bca12e91db141f237527. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e222 : Dual :=
@@ -25680,103 +26807,103 @@ private theorem t6e222P49 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 49 = true 
 private theorem t6e222P56 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 56 = true := by decide +kernel
 private theorem t6e222P57 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 57 = true := by decide +kernel
 private theorem t6e222P61 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 61 = true := by decide +kernel
-private theorem t6e222P1 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 1 = true := 
+private theorem t6e222P1 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 1 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P2 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 2 = true := 
+private theorem t6e222P2 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 2 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P3 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 3 = true := 
+private theorem t6e222P3 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 3 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P4 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 4 = true := 
+private theorem t6e222P4 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 4 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P5 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 5 = true := 
+private theorem t6e222P5 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 5 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P6 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 6 = true := 
+private theorem t6e222P6 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 6 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P7 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 7 = true := 
+private theorem t6e222P7 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 7 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P8 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 8 = true := 
+private theorem t6e222P8 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 8 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P10 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 10 = true := 
+private theorem t6e222P10 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 10 = true :=
   oddPackDominates_sound t6e222P0 (by decide +kernel)
-private theorem t6e222P11 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 11 = true := 
+private theorem t6e222P11 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 11 = true :=
   oddPackDominates_sound t6e222P9 (by decide +kernel)
-private theorem t6e222P13 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 13 = true := 
+private theorem t6e222P13 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 13 = true :=
   oddPackDominates_sound t6e222P12 (by decide +kernel)
-private theorem t6e222P14 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 14 = true := 
+private theorem t6e222P14 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 14 = true :=
   oddPackDominates_sound t6e222P12 (by decide +kernel)
-private theorem t6e222P15 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 15 = true := 
+private theorem t6e222P15 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 15 = true :=
   oddPackDominates_sound t6e222P12 (by decide +kernel)
-private theorem t6e222P17 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 17 = true := 
+private theorem t6e222P17 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 17 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P18 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 18 = true := 
+private theorem t6e222P18 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 18 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P19 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 19 = true := 
+private theorem t6e222P19 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 19 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P20 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 20 = true := 
+private theorem t6e222P20 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 20 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P21 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 21 = true := 
+private theorem t6e222P21 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 21 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P22 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 22 = true := 
+private theorem t6e222P22 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 22 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P23 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 23 = true := 
+private theorem t6e222P23 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 23 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P24 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 24 = true := 
+private theorem t6e222P24 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 24 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P25 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 25 = true := 
+private theorem t6e222P25 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 25 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P26 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 26 = true := 
+private theorem t6e222P26 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 26 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P27 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 27 = true := 
+private theorem t6e222P27 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 27 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P28 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 28 = true := 
+private theorem t6e222P28 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 28 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P29 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 29 = true := 
+private theorem t6e222P29 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 29 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P30 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 30 = true := 
+private theorem t6e222P30 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 30 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P31 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 31 = true := 
+private theorem t6e222P31 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 31 = true :=
   oddPackDominates_sound t6e222P16 (by decide +kernel)
-private theorem t6e222P36 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 36 = true := 
+private theorem t6e222P36 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 36 = true :=
   oddPackDominates_sound t6e222P34 (by decide +kernel)
-private theorem t6e222P37 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 37 = true := 
+private theorem t6e222P37 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 37 = true :=
   oddPackDominates_sound t6e222P35 (by decide +kernel)
-private theorem t6e222P38 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 38 = true := 
+private theorem t6e222P38 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 38 = true :=
   oddPackDominates_sound t6e222P34 (by decide +kernel)
-private theorem t6e222P39 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 39 = true := 
+private theorem t6e222P39 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 39 = true :=
   oddPackDominates_sound t6e222P35 (by decide +kernel)
-private theorem t6e222P40 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 40 = true := 
+private theorem t6e222P40 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 40 = true :=
   oddPackDominates_sound t6e222P34 (by decide +kernel)
-private theorem t6e222P41 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 41 = true := 
+private theorem t6e222P41 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 41 = true :=
   oddPackDominates_sound t6e222P35 (by decide +kernel)
-private theorem t6e222P42 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 42 = true := 
+private theorem t6e222P42 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 42 = true :=
   oddPackDominates_sound t6e222P34 (by decide +kernel)
-private theorem t6e222P43 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 43 = true := 
+private theorem t6e222P43 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 43 = true :=
   oddPackDominates_sound t6e222P35 (by decide +kernel)
-private theorem t6e222P46 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 46 = true := 
+private theorem t6e222P46 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 46 = true :=
   oddPackDominates_sound t6e222P44 (by decide +kernel)
-private theorem t6e222P47 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 47 = true := 
+private theorem t6e222P47 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 47 = true :=
   oddPackDominates_sound t6e222P45 (by decide +kernel)
-private theorem t6e222P50 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 50 = true := 
+private theorem t6e222P50 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 50 = true :=
   oddPackDominates_sound t6e222P48 (by decide +kernel)
-private theorem t6e222P51 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 51 = true := 
+private theorem t6e222P51 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 51 = true :=
   oddPackDominates_sound t6e222P49 (by decide +kernel)
-private theorem t6e222P52 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 52 = true := 
+private theorem t6e222P52 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 52 = true :=
   oddPackDominates_sound t6e222P48 (by decide +kernel)
-private theorem t6e222P53 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 53 = true := 
+private theorem t6e222P53 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 53 = true :=
   oddPackDominates_sound t6e222P49 (by decide +kernel)
-private theorem t6e222P54 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 54 = true := 
+private theorem t6e222P54 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 54 = true :=
   oddPackDominates_sound t6e222P48 (by decide +kernel)
-private theorem t6e222P55 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 55 = true := 
+private theorem t6e222P55 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 55 = true :=
   oddPackDominates_sound t6e222P49 (by decide +kernel)
-private theorem t6e222P58 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 58 = true := 
+private theorem t6e222P58 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 58 = true :=
   oddPackDominates_sound t6e222P56 (by decide +kernel)
-private theorem t6e222P59 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 59 = true := 
+private theorem t6e222P59 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 59 = true :=
   oddPackDominates_sound t6e222P57 (by decide +kernel)
-private theorem t6e222P60 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 60 = true := 
+private theorem t6e222P60 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 60 = true :=
   oddPackDominates_sound t6e222P61 (by decide +kernel)
-private theorem t6e222P62 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 62 = true := 
+private theorem t6e222P62 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 62 = true :=
   oddPackDominates_sound t6e222P61 (by decide +kernel)
-private theorem t6e222P63 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 63 = true := 
+private theorem t6e222P63 : t6e222.validPack ⟨4,5,64,6,1,1,1⟩ 222 63 = true :=
   oddPackDominates_sound t6e222P61 (by decide +kernel)
 
 private theorem t6e222Packs (q : ℕ) (hq : q < 64) :
@@ -25853,10 +26980,6 @@ theorem t6e222Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 222 (45769231/64000000) :
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E226.lean -/
-/- Codex's earlier-cutoff multipliers on Astra's signed model from radius 109/32, repriced at 113/32. Source astra_odd_retarget/adaptive_m4d5c6s1t1_r109q32.json, SHA-256
-a9db045dec6950d1058a51d89fa262fa1513307343b2bca12e91db141f237527. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e226 : Dual :=
@@ -25878,105 +27001,105 @@ private theorem t6e226P56 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 56 = true 
 private theorem t6e226P57 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 57 = true := by decide +kernel
 private theorem t6e226P60 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 60 = true := by decide +kernel
 private theorem t6e226P61 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 61 = true := by decide +kernel
-private theorem t6e226P1 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 1 = true := 
+private theorem t6e226P1 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 1 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P2 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 2 = true := 
+private theorem t6e226P2 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 2 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P3 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 3 = true := 
+private theorem t6e226P3 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 3 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P4 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 4 = true := 
+private theorem t6e226P4 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 4 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P5 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 5 = true := 
+private theorem t6e226P5 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 5 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P6 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 6 = true := 
+private theorem t6e226P6 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 6 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P7 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 7 = true := 
+private theorem t6e226P7 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 7 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P8 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 8 = true := 
+private theorem t6e226P8 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 8 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P10 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 10 = true := 
+private theorem t6e226P10 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 10 = true :=
   oddPackDominates_sound t6e226P0 (by decide +kernel)
-private theorem t6e226P11 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 11 = true := 
+private theorem t6e226P11 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 11 = true :=
   oddPackDominates_sound t6e226P9 (by decide +kernel)
-private theorem t6e226P13 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 13 = true := 
+private theorem t6e226P13 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 13 = true :=
   oddPackDominates_sound t6e226P12 (by decide +kernel)
-private theorem t6e226P14 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 14 = true := 
+private theorem t6e226P14 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 14 = true :=
   oddPackDominates_sound t6e226P12 (by decide +kernel)
-private theorem t6e226P15 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 15 = true := 
+private theorem t6e226P15 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 15 = true :=
   oddPackDominates_sound t6e226P12 (by decide +kernel)
-private theorem t6e226P17 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 17 = true := 
+private theorem t6e226P17 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 17 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P18 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 18 = true := 
+private theorem t6e226P18 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 18 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P19 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 19 = true := 
+private theorem t6e226P19 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 19 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P20 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 20 = true := 
+private theorem t6e226P20 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 20 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P21 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 21 = true := 
+private theorem t6e226P21 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 21 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P22 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 22 = true := 
+private theorem t6e226P22 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 22 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P23 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 23 = true := 
+private theorem t6e226P23 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 23 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P24 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 24 = true := 
+private theorem t6e226P24 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 24 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P25 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 25 = true := 
+private theorem t6e226P25 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 25 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P26 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 26 = true := 
+private theorem t6e226P26 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 26 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P27 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 27 = true := 
+private theorem t6e226P27 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 27 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P28 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 28 = true := 
+private theorem t6e226P28 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 28 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P29 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 29 = true := 
+private theorem t6e226P29 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 29 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P30 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 30 = true := 
+private theorem t6e226P30 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 30 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P31 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 31 = true := 
+private theorem t6e226P31 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 31 = true :=
   oddPackDominates_sound t6e226P16 (by decide +kernel)
-private theorem t6e226P34 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 34 = true := 
+private theorem t6e226P34 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 34 = true :=
   oddPackDominates_sound t6e226P32 (by decide +kernel)
-private theorem t6e226P35 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 35 = true := 
+private theorem t6e226P35 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 35 = true :=
   oddPackDominates_sound t6e226P33 (by decide +kernel)
-private theorem t6e226P36 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 36 = true := 
+private theorem t6e226P36 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 36 = true :=
   oddPackDominates_sound t6e226P32 (by decide +kernel)
-private theorem t6e226P37 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 37 = true := 
+private theorem t6e226P37 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 37 = true :=
   oddPackDominates_sound t6e226P33 (by decide +kernel)
-private theorem t6e226P38 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 38 = true := 
+private theorem t6e226P38 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 38 = true :=
   oddPackDominates_sound t6e226P32 (by decide +kernel)
-private theorem t6e226P39 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 39 = true := 
+private theorem t6e226P39 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 39 = true :=
   oddPackDominates_sound t6e226P33 (by decide +kernel)
-private theorem t6e226P40 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 40 = true := 
+private theorem t6e226P40 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 40 = true :=
   oddPackDominates_sound t6e226P32 (by decide +kernel)
-private theorem t6e226P41 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 41 = true := 
+private theorem t6e226P41 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 41 = true :=
   oddPackDominates_sound t6e226P33 (by decide +kernel)
-private theorem t6e226P42 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 42 = true := 
+private theorem t6e226P42 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 42 = true :=
   oddPackDominates_sound t6e226P32 (by decide +kernel)
-private theorem t6e226P43 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 43 = true := 
+private theorem t6e226P43 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 43 = true :=
   oddPackDominates_sound t6e226P33 (by decide +kernel)
-private theorem t6e226P46 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 46 = true := 
+private theorem t6e226P46 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 46 = true :=
   oddPackDominates_sound t6e226P44 (by decide +kernel)
-private theorem t6e226P47 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 47 = true := 
+private theorem t6e226P47 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 47 = true :=
   oddPackDominates_sound t6e226P45 (by decide +kernel)
-private theorem t6e226P50 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 50 = true := 
+private theorem t6e226P50 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 50 = true :=
   oddPackDominates_sound t6e226P48 (by decide +kernel)
-private theorem t6e226P51 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 51 = true := 
+private theorem t6e226P51 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 51 = true :=
   oddPackDominates_sound t6e226P49 (by decide +kernel)
-private theorem t6e226P52 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 52 = true := 
+private theorem t6e226P52 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 52 = true :=
   oddPackDominates_sound t6e226P48 (by decide +kernel)
-private theorem t6e226P53 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 53 = true := 
+private theorem t6e226P53 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 53 = true :=
   oddPackDominates_sound t6e226P49 (by decide +kernel)
-private theorem t6e226P54 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 54 = true := 
+private theorem t6e226P54 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 54 = true :=
   oddPackDominates_sound t6e226P48 (by decide +kernel)
-private theorem t6e226P55 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 55 = true := 
+private theorem t6e226P55 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 55 = true :=
   oddPackDominates_sound t6e226P49 (by decide +kernel)
-private theorem t6e226P58 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 58 = true := 
+private theorem t6e226P58 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 58 = true :=
   oddPackDominates_sound t6e226P56 (by decide +kernel)
-private theorem t6e226P59 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 59 = true := 
+private theorem t6e226P59 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 59 = true :=
   oddPackDominates_sound t6e226P57 (by decide +kernel)
-private theorem t6e226P62 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 62 = true := 
+private theorem t6e226P62 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 62 = true :=
   oddPackDominates_sound t6e226P60 (by decide +kernel)
-private theorem t6e226P63 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 63 = true := 
+private theorem t6e226P63 : t6e226.validPack ⟨4,5,64,6,1,1,1⟩ 226 63 = true :=
   oddPackDominates_sound t6e226P61 (by decide +kernel)
 
 private theorem t6e226Packs (q : ℕ) (hq : q < 64) :
@@ -26053,10 +27176,6 @@ theorem t6e226Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 226 (2369230781/320000000
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6E256.lean -/
-/- Astra's original multipliers from radius 61/16, repriced at 4. Source astra_deepgap_49_4d5m16.json, SHA-256
-be82ddb6b310a360e75623b31a783e5e89a6a50f119d7553abb085f88319b13b. The midpoint refinement has 64 parity packs and
-99 adjacent-compatible words per pack. -/
 namespace AstraOddCertificates
 
 def t6e256 : Dual :=
@@ -26065,131 +27184,131 @@ def t6e256 : Dual :=
    #[150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000,150000000]⟩
 
 private theorem t6e256P0 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 0 = true := by decide +kernel
-private theorem t6e256P1 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 1 = true := 
+private theorem t6e256P1 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 1 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P2 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 2 = true := 
+private theorem t6e256P2 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 2 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P3 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 3 = true := 
+private theorem t6e256P3 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 3 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P4 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 4 = true := 
+private theorem t6e256P4 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 4 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P5 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 5 = true := 
+private theorem t6e256P5 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 5 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P6 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 6 = true := 
+private theorem t6e256P6 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 6 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P7 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 7 = true := 
+private theorem t6e256P7 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 7 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P8 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 8 = true := 
+private theorem t6e256P8 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 8 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P9 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 9 = true := 
+private theorem t6e256P9 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 9 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P10 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 10 = true := 
+private theorem t6e256P10 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 10 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P11 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 11 = true := 
+private theorem t6e256P11 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 11 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P12 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 12 = true := 
+private theorem t6e256P12 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 12 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P13 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 13 = true := 
+private theorem t6e256P13 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 13 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P14 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 14 = true := 
+private theorem t6e256P14 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 14 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P15 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 15 = true := 
+private theorem t6e256P15 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 15 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P16 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 16 = true := 
+private theorem t6e256P16 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 16 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P17 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 17 = true := 
+private theorem t6e256P17 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 17 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P18 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 18 = true := 
+private theorem t6e256P18 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 18 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P19 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 19 = true := 
+private theorem t6e256P19 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 19 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P20 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 20 = true := 
+private theorem t6e256P20 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 20 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P21 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 21 = true := 
+private theorem t6e256P21 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 21 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P22 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 22 = true := 
+private theorem t6e256P22 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 22 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P23 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 23 = true := 
+private theorem t6e256P23 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 23 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P24 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 24 = true := 
+private theorem t6e256P24 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 24 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P25 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 25 = true := 
+private theorem t6e256P25 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 25 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P26 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 26 = true := 
+private theorem t6e256P26 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 26 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P27 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 27 = true := 
+private theorem t6e256P27 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 27 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P28 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 28 = true := 
+private theorem t6e256P28 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 28 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P29 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 29 = true := 
+private theorem t6e256P29 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 29 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P30 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 30 = true := 
+private theorem t6e256P30 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 30 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P31 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 31 = true := 
+private theorem t6e256P31 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 31 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P32 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 32 = true := 
+private theorem t6e256P32 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 32 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P33 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 33 = true := 
+private theorem t6e256P33 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 33 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P34 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 34 = true := 
+private theorem t6e256P34 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 34 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P35 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 35 = true := 
+private theorem t6e256P35 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 35 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P36 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 36 = true := 
+private theorem t6e256P36 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 36 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P37 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 37 = true := 
+private theorem t6e256P37 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 37 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P38 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 38 = true := 
+private theorem t6e256P38 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 38 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P39 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 39 = true := 
+private theorem t6e256P39 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 39 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P40 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 40 = true := 
+private theorem t6e256P40 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 40 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P41 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 41 = true := 
+private theorem t6e256P41 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 41 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P42 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 42 = true := 
+private theorem t6e256P42 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 42 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P43 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 43 = true := 
+private theorem t6e256P43 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 43 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P44 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 44 = true := 
+private theorem t6e256P44 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 44 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P45 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 45 = true := 
+private theorem t6e256P45 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 45 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P46 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 46 = true := 
+private theorem t6e256P46 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 46 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P47 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 47 = true := 
+private theorem t6e256P47 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 47 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P48 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 48 = true := 
+private theorem t6e256P48 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 48 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P49 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 49 = true := 
+private theorem t6e256P49 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 49 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P50 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 50 = true := 
+private theorem t6e256P50 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 50 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P51 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 51 = true := 
+private theorem t6e256P51 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 51 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P52 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 52 = true := 
+private theorem t6e256P52 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 52 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P53 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 53 = true := 
+private theorem t6e256P53 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 53 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P54 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 54 = true := 
+private theorem t6e256P54 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 54 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P55 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 55 = true := 
+private theorem t6e256P55 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 55 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P56 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 56 = true := 
+private theorem t6e256P56 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 56 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P57 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 57 = true := 
+private theorem t6e256P57 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 57 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P58 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 58 = true := 
+private theorem t6e256P58 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 58 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P59 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 59 = true := 
+private theorem t6e256P59 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 59 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P60 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 60 = true := 
+private theorem t6e256P60 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 60 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P61 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 61 = true := 
+private theorem t6e256P61 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 61 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P62 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 62 = true := 
+private theorem t6e256P62 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 62 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
-private theorem t6e256P63 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 63 = true := 
+private theorem t6e256P63 : t6e256.validPack ⟨4,5,64,6,1,1,1⟩ 256 63 = true :=
   oddPackDominates_sound t6e256P0 (by decide +kernel)
 
 private theorem t6e256Packs (q : ℕ) (hq : q < 64) :
@@ -26266,9 +27385,6 @@ theorem t6e256Bound : Certified29 ⟨4,5,64,6,1,1,1⟩ 256 (3/4) :=
 
 end AstraOddCertificates
 
-/- Source: lean/oddphase29/Terminal6All.lean -/
-/- Cut 6 with a full matched terminal deduction. Independent envelope minimum 6531111029/51200000000
-at residual phase 337048889/102400000. Input weights and source hashes are in terminal6_sources.json. -/
 namespace AstraOddCertificates
 
 def mixed6TerminalScheme : Scheme := ⟨4,5,64,6,1,1,1⟩
@@ -26338,6 +27454,14 @@ theorem periodic6_terminal_strong {x : Mass} {b v y err a t : ℝ} {er ep}
   · norm_num [mixed6TerminalScheme]
     linarith only [hu]
 
+theorem periodic6_terminal_bound {x : Mass} {b v y err a t : ℝ} {er ep}
+    (P : Profile mixed6TerminalScheme x b er ep) (hb : 0≤b) (ha : 0≤a) (ht : 0≤t)
+    (row : ∀ k, er k≤a) (pack : ∀ q < mixed6TerminalScheme.angular, ep q≤t)
+    (physical : Transport mixed6TerminalScheme x b v y err) (hl : 2≤v) (hu : v≤4) :
+    y≤(v/4-127/1000)*b+35*a+128*t+err := by
+  have h := periodic6_terminal_strong P hb ha ht row pack physical hl hu
+  linarith only [h,hb]
+
 theorem periodic6_terminal_strong_atPhase {b R v y err a t : ℝ} (hb : 0≤b) (ha : 0≤a) (ht : 0≤t)
     (phase : AtPhase mixed6TerminalScheme b R v y err a t) (hl : 2≤v) (hu : v≤4) :
     y≤(R/4-51/400)*b+35*a+128*t+err := by
@@ -26345,10 +27469,14 @@ theorem periodic6_terminal_strong_atPhase {b R v y err a t : ℝ} (hb : 0≤b) (
   have h := periodic6_terminal_strong P hb ha ht (fun _ => le_rfl) (fun _ _ => le_rfl) physical hl hu
   linarith only [h]
 
-end AstraOddCertificates
+theorem periodic6_terminal_atPhase {b R v y err a t : ℝ} (hb : 0≤b) (ha : 0≤a) (ht : 0≤t)
+    (phase : AtPhase mixed6TerminalScheme b R v y err a t) (hl : 2≤v) (hu : v≤4) :
+    y≤(R/4-127/1000)*b+35*a+128*t+err := by
+  obtain ⟨x,P,physical⟩ := phase
+  have h := periodic6_terminal_bound P hb ha ht (fun _ => le_rfl) (fun _ _ => le_rfl) physical hl hu
+  linarith only [h]
 
-/- Source: lean/AstraNineTail.lean -/
-/- The complete original-set bound from nine periods, with a fixed signed-word bank. -/
+end AstraOddCertificates
 
 namespace MixedUpper
 
@@ -26409,9 +27537,6 @@ theorem compact9 {A S : Finset ℕ} {N a b M E C : ℕ} [NeZero b]
 
 end MixedUpper
 
-/- Source: lean/oddphase/ShortPhysical.lean -/
-/- The short bridge's per-parameter certificate applies to actual members
-of a three-summand admissible family, with repeated operands permitted. -/
 namespace AstraOddCertificates.Short
 
 theorem legal_word_pair {w : List ℤ} (hw : w ∈ words 3) :
@@ -26441,17 +27566,11 @@ theorem actual_local_upper {S : Finset ℕ} (hPR : PR 3 S) {b t : ℤ}
 
 end AstraOddCertificates.Short
 
-/- Source: lean/oddphase/ShortLifts.lean -/
-/- Integer lifts and their exact midpoint prices in the 64-cell junction. -/
-
 section
 namespace ShortJunction
 
 open Finset AstraOddCertificates AstraOddCertificates.Short
 
-/-- An integer multiple of the angular grid denominator can change sign only
-at a boundary. The second assertion also excludes an equality at the actual
-sample, which matters for the closed physical upper endpoint. -/
 private theorem sign_at_midpoint {b t u A H : ℤ} (hb : 0 < b)
     (hl : u*b < 64*t) (hu : 64*t < (u+1)*b) (hH : H ∣ 64) :
     (0 < A*b+H*t ↔ 0 < 128*A+H*(2*u+1)) ∧
@@ -26533,8 +27652,6 @@ private theorem form_mem {u n : ℕ} {a d h : ℤ} (hn : n<7) (hs : admissibleSl
   · simp only [Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one] at hl hu
     simp [htag,hl,hu]
 
-/-- A genuine lift in the truncated tail has an eligible midpoint form and
-the same physical eighth-cell price. -/
 theorem lift_slot {b t y : ℕ} [NeZero b] {u : ℕ} {a d h : ℤ}
     (ht : 0<t) (hhalf : 2*t<b) (hl : (u : ℤ)*b < 64*(t : ℤ))
     (hu : 64*(t : ℤ) < ((u : ℤ)+1)*b) (hs : admissibleSlope h)
@@ -26593,10 +27710,6 @@ theorem lift_slot {b t y : ℕ} [NeZero b] {u : ℕ} {a d h : ℤ}
 end ShortJunction
 end
 
-/- Source: lean/AstraShortPhysical.lean -/
-/- Exact realization of the matched two-slope junction in a clean physical
-tail. Odd moduli place every positive folded parameter in the open grid cell. -/
-
 section
 namespace ShortJunction
 
@@ -26640,6 +27753,10 @@ private theorem raySlice_sum {b : ℕ} [NeZero b] (S : Finset ℕ) (B : Finset (
 
 private def selectedSlots (S : Finset ℕ) (fs : List Form) (b t i : ℕ) : Bool :=
   decide ((S.filter (fun (y : ℕ) => (y : ℤ) = (formAt fs i).value b t)).Nonempty)
+
+private theorem slot_present {S : Finset ℕ} {fs : List Form} {b t i : ℕ} :
+    selectedSlots S fs b t i = true ↔ ∃ y ∈ S, (y : ℤ) = (formAt fs i).value b t := by
+  simp only [selectedSlots, decide_eq_true_eq, Finset.Nonempty, mem_filter]
 
 private theorem load_le_slots {S U : Finset ℕ} {fs : List Form} {b t u mag : ℕ}
     (g : ℕ → ℕ) (realize : ∀ y ∈ U, y ∈ S ∧ ∃ i < fs.length,
@@ -26759,8 +27876,6 @@ private theorem load_one_parameter {b N t : ℕ} [NeZero b] (S : Finset ℕ) (B 
   change _ ≤ (budget q w).toNat
   exact all.trans (by simpa only [Int.toNat_natCast] using Int.toNat_le_toNat cap)
 
-/-- Each physical site is counted once at each of the two slopes. Their two
-eighth-cell prices add to exactly 100. The result has zero transport error. -/
 theorem physical_short_transport {b N : ℕ} [NeZero b] (odd : Odd b)
     (S : Finset ℕ) (B : Finset (ZMod b)) (f : ZMod b ≃ ZMod b)
     (hf : ∀ z, f z=2*z) (hB : ∀ z ∈ B, -z ∉ B) (hC : ∀ z, -z ∈ B → f z ∉ B)
@@ -26785,7 +27900,6 @@ theorem physical_short_transport {b N : ℕ} [NeZero b] (odd : Odd b)
   rw [physicalWordScore (NeZero.pos b) Short.scheme (by decide) (by decide) B f neg hC Short.budget]
   simpa only [Short.scheme,Short.budget,Int.toNat_natCast,Int.cast_natCast] using counts
 
-/-- The ordinary clean tail specializes all sign and membership hypotheses. -/
 theorem clean_short_transport {b N : ℕ} [NeZero b] (odd : Odd b) {A : Finset ℕ}
     (hb : b ∈ A) (hAN : A ⊆ Icc 1 N) (P : PR 3 A) (hmax : 32*N≤171*b)
     (f : ZMod b ≃ ZMod b) (hf : ∀ z, f z=2*z) :
@@ -26814,9 +27928,6 @@ theorem clean_at_junction {b N : ℕ} [NeZero b] (odd : Odd b) {A : Finset ℕ}
 
 end ShortJunction
 end
-
-/- Source: lean/AstraOddObjectivePhase.lean -/
-/- Realization of the four numerical periodic schemes by physical integer tails. -/
 
 namespace OddObjective
 
@@ -26868,9 +27979,6 @@ theorem six_atPhase {b N : ℕ} [NeZero b] (hb : Odd b) (hN : 6*b ≤ N)
 
 end OddObjective
 
-/- Source: lean/AstraOddCleanBounds.lean -/
-/- Absolute odd-reference bounds for the clean sites of the original set. -/
-
 section
 
 open Finset AstraOddCertificates
@@ -26911,9 +28019,6 @@ theorem odd_clean_least_bound {b N : ℕ} [NeZero b] {A : Finset ℕ}
   exact_mod_cast (show (1000:ℝ)*S.card+b≤250*N+341000 by nlinarith only [hprod,upper])
 
 end
-
-/- Source: lean/AstraLayerAlgebra.lean -/
-/- Expanding the numerical row into the signed feature counts of the actual set. -/
 
 section
 
@@ -26992,9 +28097,6 @@ theorem selected_cast_slope {b : ℕ} (B : Finset (ZMod b)) (f : ZMod b ≃ ZMod
   simpa only [mul_assoc] using hh
 
 end
-
-/- Source: lean/AstraResidueCells.lean -/
-/- Realizability of the three-cell rows in the signed residue model. -/
 
 section
 
@@ -27092,9 +28194,6 @@ theorem angular_triple_cap {b : ℕ} [NeZero b] (B : Finset (ZMod b))
 
 end
 
-/- Source: lean/AstraFeatureGeometry.lean -/
-/- Equality of the signed midpoint features and the actual residue features. -/
-
 section
 
 open AstraOddCertificates
@@ -27171,9 +28270,6 @@ theorem layerFeature_actual {b t q j : ℕ} [NeZero b] (s : Scheme) (z : ℤ)
   rfl
 
 end
-
-/- Source: lean/AstraPhysicalLayers.lean -/
-/- Each layer of the actual signed word counts the same angular residue classes. -/
 
 section
 
@@ -27261,10 +28357,15 @@ theorem layerIndicator_sum {b : ℕ} [NeZero b] (B : Finset (ZMod b))
 
 end
 
-/- Source: lean/AstraObservedLayers.lean -/
-/- Coordinate projections of the signed-word observation list. -/
-
 namespace AstraOddCertificates
+
+theorem observed_word_length {d : ℕ} {w : List ℤ} (hw : w ∈ words d) : w.length = d := by
+  induction d generalizing w with
+  | zero => simpa [words] using hw
+  | succ d ih =>
+    obtain ⟨z,_,hz⟩ := List.mem_flatMap.mp hw
+    obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hz
+    simpa using ih (List.mem_filter.mp hv).1
 
 theorem layerFeature_labels (s : Scheme) (q k : ℕ) (z : ℤ)
     (hD : 0 < s.angular) (hm : 0 < s.grid) :
@@ -27407,9 +28508,6 @@ theorem coefficient_observed_word (s : Scheme) (q : ℕ) (w : List ℤ) (tag : �
 
 end AstraOddCertificates
 
-/- Source: lean/AstraPhysicalMarginals.lean -/
-/- Marginal rows of the word profile induced by a physical finite set. -/
-
 section
 
 open Finset AstraOddCertificates
@@ -27446,9 +28544,6 @@ theorem physical_layer_count {b : ℕ} [NeZero b] (ho : Odd b) {s : Scheme}
     split <;> norm_num
 
 end
-
-/- Source: lean/AstraProfileRows.lean -/
-/- Exact row soundness from the layer counts and the stationary word counts. -/
 
 section
 
@@ -27547,9 +28642,6 @@ theorem row_sound_of_counts {b : ℕ} [NeZero b] (ho : Odd b) (s : Scheme) (x : 
 
 end
 
-/- Source: lean/AstraActualProfile.lean -/
-/- Realizing an entire certificate profile by the tail of the original finite set. -/
-
 section
 
 open Finset AstraOddCertificates
@@ -27570,9 +28662,6 @@ theorem physical_profile_of_stationarity {b : ℕ} [NeZero b] {s : Scheme} (hs :
 
 end
 
-/- Source: lean/AstraOddGridInstances.lean -/
-/- Midpoint slope checks for every nonzero signed layer at the odd primary. -/
-
 section
 
 open AstraOddCertificates
@@ -27591,10 +28680,6 @@ theorem schemeShort_grid : PhysicalGrid Short.scheme :=
   ⟨by decide,by decide,by decide,by decide,⟨6,rfl⟩,concrete_grid_8_3_64⟩
 
 end
-
-/- Source: lean/AstraWordStationary.lean -/
-/- Exact stationarity of the physical signed-word histogram under folding
-and the doubling permutation of positive rays. -/
 
 namespace AstraWordStationary
 
@@ -27698,8 +28783,6 @@ theorem physical_word_stationary_global {b : ℕ} [NeZero b] (s : Scheme) (hs : 
   count_of_step s hD he hm (by omega) B f hf h0 hc
     (fun z _ => global_step s hs B f hf hB z _ _) tag
 
-/-- The carry and signed displacement are computed at the midpoint of the
-original angular grid, with the nearest representative in the positive half. -/
 def midValue (q shift : ℕ) : ℤ := 2^shift*(2*(q/2)+1 : ℕ)
 
 def midCarry (D q shift : ℕ) : ℤ := (midValue q shift+D)/(2*(D:ℤ))
@@ -27893,9 +28976,6 @@ theorem physical_word_stationary_local {b : ℕ} [NeZero b] (s : Scheme) (hs : s
 
 end AstraWordStationary
 
-/- Source: lean/AstraActualSchemes.lean -/
-/- The actual clean finite set satisfies each signed certificate used at the odd reference. -/
-
 section
 
 open AstraOddCertificates AstraWordStationary
@@ -27930,9 +29010,6 @@ theorem actual_scheme_fortynine {b : ℕ} [NeZero b] {B : Finset (ZMod b)} {f : 
     (by simp [H.doubles]) H.adjacent H.distinct tag
 
 end
-
-/- Source: lean/AstraMixedLowOdd.lean -/
-/- Two ordinary periods form one period on an odd parity class at an odd reference. -/
 
 namespace MixedColumns
 
@@ -28007,17 +29084,11 @@ theorem odd_period_window {A S : Finset ℕ} {N b : ℕ} (hAN : A ⊆ Icc 1 N)
 
 end MixedColumns
 
-/- Source: lean/AstraParityCapacity.lean -/
-/- A forbidden set of pair-sums improves the interval count by its cardinality. -/
-
 section
 
 open Finset
 
 end
-
-/- Source: lean/AstraMixedColumns.lean -/
-/- Exact counts at the least even and the first retained odd member. -/
 
 section
 
@@ -28025,7 +29096,6 @@ open Finset
 
 namespace MixedColumns
 
-/-- Divide every retained even member strictly above the least member by two. -/
 def evenHalf (S : Finset ℕ) (m : ℕ) : Finset ℕ :=
   (S.filter (fun x => 2*m < x ∧ x%2=0)).image (· / 2)
 
@@ -28035,6 +29105,16 @@ def evenClasses (S : Finset ℕ) (m : ℕ) : ℕ :=
 def oddHalf (S : Finset ℕ) := (oddMembers S).image (· / 2)
 
 def oddClasses (S : Finset ℕ) (m : ℕ) := ((oddHalf S).image (· % m)).card
+
+theorem mem_evenHalf {S : Finset ℕ} {m x : ℕ} :
+    x ∈ evenHalf S m ↔ m < x ∧ 2*x ∈ S := by
+  constructor
+  · intro hx
+    obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨hyS,hm,he⟩ := Finset.mem_filter.mp hy
+    exact ⟨by omega, by rwa [show 2*(y/2)=y by omega]⟩
+  · rintro ⟨hx,hs⟩
+    exact Finset.mem_image.mpr ⟨2*x,Finset.mem_filter.mpr ⟨hs,by omega,by omega⟩,by omega⟩
 
 structure Frame (A S : Finset ℕ) (N b m E C : ℕ) : Prop where
   band : A ⊆ Icc 1 N
@@ -28054,7 +29134,6 @@ section Occupancy
 
 variable {ι α : Type*} [DecidableEq α]
 
-/-- Each parameter admitting every listed sign must leave at least one eligible site vacant. -/
 end Occupancy
 
 structure Affine where
@@ -28065,17 +29144,11 @@ end MixedColumns
 
 end
 
-/- Source: lean/AstraMixedLowCore.lean -/
-/- Scaled two-level cores at the first retained odd reference. -/
-
 namespace MixedColumns
 
 open Finset
 
 end MixedColumns
-
-/- Source: lean/AstraMixedLowCombinatorics.lean -/
-/- Physical counts used by the 47 rectangles. -/
 
 namespace MixedColumns
 
@@ -28090,9 +29163,6 @@ structure DuplicatePhysical (S : Finset ℕ) (N b m E : ℕ) (kappa : ℕ) where
   oddResidues : (points.image (·%m)).card ≤ oddClasses S m
 
 end MixedColumns
-
-/- Source: lean/AstraMixedLowProfile.lean -/
-/- Homogeneous physical upper rows and their compact finite join. -/
 
 namespace MixedColumns
 
@@ -28143,52 +29213,31 @@ structure ScalarProfile where
 
 end MixedColumns
 
-/- Source: lean/AstraMixedLowPhysics.lean -/
-/- Real physical variables for the rational mixed-period atlas. -/
-
 namespace MixedColumns
 
 open Finset
 
 end MixedColumns
 
-/- Source: lean/mixedlow/AstraMixedLowBankA.lean -/
-/- Rational primary-period rectangle inequalities for the mixed three-summand case. -/
+namespace MixedColumns
+
+end MixedColumns
 
 namespace MixedColumns
 
 end MixedColumns
 
-/- Source: lean/mixedlow/AstraMixedLowBankB.lean -/
-/- Rational primary-period rectangle inequalities for the mixed three-summand case. -/
+namespace MixedColumns
+
+end MixedColumns
 
 namespace MixedColumns
 
 end MixedColumns
 
-/- Source: lean/mixedlow/AstraMixedLowBankC.lean -/
-/- Rational primary-period rectangle inequalities for the mixed three-summand case. -/
-
 namespace MixedColumns
 
 end MixedColumns
-
-/- Source: lean/mixedlow/AstraMixedLowBankD.lean -/
-/- Rational primary-period rectangle inequalities for the mixed three-summand case. -/
-
-namespace MixedColumns
-
-end MixedColumns
-
-/- Source: lean/AstraMixedLowCertificate.lean -/
-/- Coverage of the full compact rectangle partition. -/
-
-namespace MixedColumns
-
-end MixedColumns
-
-/- Source: lean/AstraMixedLow.lean -/
-/- The low secondary-ratio case at the first retained odd member. -/
 
 namespace MixedColumns
 
@@ -28213,9 +29262,6 @@ theorem first_odd_mixed_low {A S : Finset ℕ} {N a b E C : ℕ}
   exact f.below_three (by rwa [eq]) hScaled hB hbo hR hC
 
 end MixedColumns
-
-/- Source: lean/AstraMidRayTwelve.lean -/
-/- Vacant odd-part slots for matched residues from twelve periods onward. -/
 
 namespace MixedUpper
 
@@ -28316,8 +29362,6 @@ private theorem doubled_vacancy {b N : ℕ} [NeZero b] (hb : Odd b) (hN : 12*b�
     exact ⟨t,vacant htc (by omega) (by omega) (by omega) (by omega) ht,htc,by omega⟩
   · exact ⟨w,vacant hwc (by omega) (by omega) (by omega) (by omega) hw,hwc,by omega⟩
 
-/-- Matched residues admit one vacant whole odd-part slot per charge. Two charges
-in the same residue have two distinct choices. -/
 theorem twelve_buckets {b N : ℕ} [NeZero b] (hb : Odd b) (hN : 12*b≤N)
     (B : Finset (ZMod b)) (f : ZMod b ≃ ZMod b) (hf : ∀ z, f z=2*z)
     (S : Finset ℕ) (hSD : S⊆residueInterval B b N) (hpr : PR 3 S) :
@@ -28350,9 +29394,6 @@ theorem twelve_buckets {b N : ℕ} [NeZero b] (hb : Odd b) (hN : 12*b≤N)
 
 end MixedUpper
 
-/- Source: lean/AstraMixedUpperComplete.lean -/
-/- Complete mixed first-odd dispatch at ratios at least twelve. -/
-
 namespace MixedUpper
 
 open Finset AstraOddCertificates
@@ -28368,9 +29409,6 @@ theorem compact12 {A S : Finset ℕ} {N a b M E C : ℕ} [NeZero b]
   exact compact12_of_plan h hM hl H P plan
 
 end MixedUpper
-
-/- Source: lean/AstraTiles.lean -/
-/- The uniform sharp large-block tile receipts for four and for at least five summands. -/
 
 namespace AstraTiles
 
@@ -28403,22 +29441,17 @@ def tileLimit (m threshold q lo hi : ℕ) : ℚ :=
 def frameFloor (m : ℕ) (rho : ℚ) (i : ℕ) : ℚ :=
   rho * (1 - sourceSize m i) - 1 / 10000
 
-/-- Sum of normalized physical cell counts over `lo ≤ j < hi`. -/
 noncomputable def cellSum {m : ℕ} (mass : Fin m → ℝ) (lo hi : ℕ) : ℝ :=
   ∑ j, if lo ≤ j.val ∧ j.val < hi then mass j else 0
 
-/-- The two-block tail or the longest complete chain used by the generator. -/
 abbrev TailFit (m i q : ℕ) : Prop :=
   1 ≤ i ∧ i < m / 3 ∧ 2 ≤ q ∧ (q + 1) * (i + 1) ≤ m ∧
     (q = 2 ∨ q = m / (i + 1) - 1)
 
-/-- The physical window lies above the source cell and fits all `q` disjoint pairs. -/
 abbrev TileFit (m i q lo hi : ℕ) : Prop :=
   1 ≤ i ∧ i < m / 3 ∧ i + 1 ≤ lo ∧ lo ≤ hi ∧ hi ≤ m ∧ 1 ≤ q ∧
     2 * q * (i + 1) ≤ hi - lo ∧ q = (hi - lo) / (2 * (i + 1))
 
-/-- Physical interface. The threshold is the fixed lower bound on `N/a`.
-The grid is cut at the floors of `j*N/m` and the counts are divided by `N*F/a`. -/
 structure TileProfile (m threshold : ℕ) (rho gamma : ℚ) (mass : Fin m → ℝ) : Prop where
   nonneg : ∀ i, 0 ≤ mass i
   cap : ∀ i, mass i ≤ (cellCap m threshold : ℝ)
@@ -28433,6 +29466,11 @@ inductive Spec (m : ℕ) where
   | tail (i : Fin m) (q : ℕ)
   | tile (i : Fin m) (q lo hi : ℕ)
   | frame (i : Fin m)
+
+def Spec.fits {m : ℕ} : Spec m → Bool
+  | .tail i q => decide (TailFit m i.val q)
+  | .tile i q lo hi => decide (TileFit m i.val q lo hi)
+  | .frame i => decide (1 ≤ i.val)
 
 structure Entry (m : ℕ) where
   spec : Spec m
@@ -28481,7 +29519,6 @@ private theorem exclude {m count threshold : ℕ} {rho gamma : ℚ} {x : Fin m �
   · simpa only [errorCharge, mul_zero, Finset.sum_const_zero] using
       (Rat.cast_pos.mpr pos : 0 < (claimed : ℝ))
 
-/-- sol_tile_5_sharp.cert, grid 30, threshold 370. -/
 def r5Entries : Fin 12 → Entry 30 :=
   ![⟨.tail 1 14, 27725869⟩,
     ⟨.tail 2 2, 27725869⟩,
@@ -28498,7 +29535,6 @@ def r5Entries : Fin 12 → Entry 30 :=
 
 def r5Margin : ℚ := 79136460884788058453 / 183306511850000
 
-/-- sol_tile_4_400.cert, grid 42, threshold 400. -/
 def r4Entries : Fin 18 → Entry 42 :=
   ![⟨.tail 1 20, 14778982⟩,
     ⟨.tail 2 2, 11700332⟩,
@@ -28531,20 +29567,15 @@ theorem r4_fits : ∀ j, (r4Entries j).spec.fits = true := by decide +kernel
 theorem r4_receipt : checksMargin (fun j => row 400 (7999/10000) (17/27) (r4Entries j))
     (fun _ => 0) (fun _ => cellCap 42 400) r4Margin = true := by decide +kernel
 
-/-- The geometric profile is impossible throughout the large-block range for r ≥ 5. -/
 theorem r5_tile_contradiction {x : Fin 30 → ℝ}
     (profile : TileProfile 30 370 (833/1000) (1/2) x) : False :=
   exclude profile r5Entries r5Margin r5_fits r5_receipt
 
-/-- The four-summand profile uses the elementary 17/27 shift bound. -/
 theorem r4_tile_contradiction {x : Fin 42 → ℝ}
     (profile : TileProfile 42 400 (7999/10000) (17/27) x) : False :=
   exclude profile r4Entries r4Margin r4_fits r4_receipt
 
 end AstraTiles
-
-/- Source: lean/AstraShiftWindows.lean -/
-/- The local window budget, with an arbitrary shift and either orientation. -/
 
 section
 
@@ -28602,9 +29633,6 @@ theorem counted_shift_window {a b t v J L : ℕ} [NeZero a] (hb : 0 < b)
   omega
 
 end
-
-/- Source: lean/AstraFourExit.lean -/
-/- Worst shift defects for a fourfold zero-sum-free residue set. -/
 
 section
 
@@ -28682,8 +29710,6 @@ private theorem astraBipartiteEdges {α : Type*} [DecidableEq α] (R : α → α
     · have h : (y,x) = (v,u) := by simpa [f,hx,hu] using he
       exact congrArg Prod.swap h
 
-/-- A directed graph without closed walks of lengths two and four has an induced
-vertex of outdegree at most two fifths of any nonempty vertex set. -/
 theorem astraFour_minDegree_twoFifths {α : Type*} [DecidableEq α] (R : α → α → Prop)
     [DecidableRel R] (g : AstraFourGraph R) {S : Finset α} (hs : S.Nonempty) :
     ∃ x ∈ S, 5 * (S.filter (R x)).card ≤ 2 * S.card := by
@@ -28776,7 +29802,6 @@ private theorem astraDifferenceFour {G : Type*} [AddCommGroup G] [DecidableEq G]
     rw [show 4=1+1+1+1 by decide, rsum_succ, rsum_succ, rsum_succ, rsum_one]
     simpa only [he] using Finset.add_mem_add (Finset.add_mem_add (Finset.add_mem_add h₁ h₂) h₃) h₄
 
-/-- The four-summand medium-block witness, with no additive loss. -/
 private def AstraDegreeFraction {α : Type*} (R : α → α → Prop) [DecidableRel R] (c : ℚ) : Prop :=
   ∀ S : Finset α, S.Nonempty → ∃ x ∈ S, ((S.filter (R x)).card : ℚ) ≤ c * S.card
 
@@ -28862,7 +29887,6 @@ private theorem astraGirthStep {α : Type*} [DecidableEq α] (R : α → α → 
   have low := mul_le_mul_of_nonneg_right step (Nat.cast_nonneg (α := ℚ) d)
   nlinarith only [upl,low]
 
-/-- Omitting directed triangles improves the induced minimum outdegree to 8/25. -/
 theorem astraFour_triangleFree_minDegree {α : Type*} [DecidableEq α] (R : α → α → Prop)
     [DecidableRel R] (g : AstraFourGraph R) (tri : ∀ v x y, R v x → R x y → ¬ R y v)
     {S : Finset α} (hs : S.Nonempty) : ∃ x ∈ S, 25*(S.filter (R x)).card ≤ 8*S.card := by
@@ -28890,7 +29914,6 @@ private theorem astraDoubleTriangle {G : Type*} [AddCommGroup G] [DecidableEq G]
   simpa only [he] using Finset.add_mem_add
     (Finset.add_mem_add (Finset.mem_inter.mp h₁).2 (Finset.mem_inter.mp h₂).1) (Finset.mem_inter.mp h₃).1
 
-/-- The large-block four-summand witness, with the exact coefficient 17/27. -/
 theorem astraFour_rowExit_seventeenTwentySevenths {G : Type*} [AddCommGroup G] [DecidableEq G]
     [Fintype G] {C X : Finset G} (hz : (0 : G) ∉ rsum C 4) (hX : X ⊆ C)
     (hne : X.Nonempty) :
@@ -28973,12 +29996,7 @@ theorem astraFour_rowExit_seventeenTwentySevenths {G : Type*} [AddCommGroup G] [
     change 17*X.card ≤ 27*miss x
     omega
 
-/-- Select an actual period from a physical witness cell. The same period obeys both
-success bounds, regardless of multiplicities in the residue image of the cell. -/
 end
-
-/- Source: lean/AstraTilePhysical.lean -/
-/- Physical period windows and normalized large-block tile counts. -/
 
 namespace AstraTiles
 
@@ -29012,14 +30030,13 @@ theorem physicalCount_add (S : Finset ℕ) {l t u : ℝ} (hlt : l ≤ t) (htu : 
   unfold physicalCount
   exact_mod_cast h.symm
 
-/-- A fixed residue fits at most (u-l)/a+1 times, including nonintegral endpoints. -/
 theorem physical_residue_capacity {a : ℕ} [NeZero a] {W : Finset ℕ} {l u : ℝ}
     (hlu : l ≤ u) (hW : ∀ x ∈ W, l < (x : ℝ) ∧ (x : ℝ) ≤ u)
     (C : Finset (ZMod a)) (hC : ∀ x ∈ W, (x : ZMod a) ∈ C) :
     (W.card : ℝ) ≤ ((u-l)/(a : ℝ)+1)*C.card := by
   classical
   have ha : (0 : ℝ) < a := by exact_mod_cast NeZero.pos a
-  have hf (r : ZMod a) : ((W.filter fun x : ℕ => (x : ZMod a) = r).card : ℝ) ≤ 
+  have hf (r : ZMod a) : ((W.filter fun x : ℕ => (x : ZMod a) = r).card : ℝ) ≤
       (u-l)/(a : ℝ)+1 := by
     let U := W.filter fun x : ℕ => (x : ZMod a)=r
     change (U.card : ℝ) ≤ _
@@ -29045,8 +30062,6 @@ theorem physical_residue_capacity {a : ℕ} [NeZero a] {W : Finset ℕ} {l u : �
   rw [hr]
   simpa only [Finset.sum_const,nsmul_eq_mul,mul_comm] using hsum
 
-/-- Integer sites between real endpoints separated by a natural width inhabit an
-exact integer interval of that width. -/
 private theorem physical_integer_window {t : ℝ} (ht : 0 ≤ t) {x L : ℕ}
     (hx : t < (x : ℝ) ∧ (x : ℝ) ≤ t+L) : x ∈ Icc (⌊t⌋₊+1) (⌊t⌋₊+L) := by
   have h₁ := Nat.floor_le ht
@@ -29072,15 +30087,13 @@ private theorem physical_source_contains {W : Finset ℕ} {l : ℝ} {q b a : ℕ
     omega
   exact Finset.mem_Icc.mpr ⟨h₁,h₂.trans (Nat.add_le_add_left hu _)⟩
 
-/-- Two successive translates of a q-period window, with the sharpened endpoint
-term retained. The same statement applies to the original or retained suffix W. -/
 theorem physical_pair_budget {a b q : ℕ} [NeZero a] (hb : 0<b)
     (W : Finset ℕ) (C : Finset (ZMod a)) (R : Finset ℕ) {s t : ℝ}
     (_hs : 0 ≤ s) (ht : (b : ℝ) ≤ t)
     (hc : (C.card : ℝ) ≤ s*a) (hr : (R.card : ℝ) ≤ s*b)
     (hC : ∀ x ∈ W, (x : ZMod a) ∈ C) (hR : ∀ x ∈ W, b<x → x%b ∈ R) :
     physicalCount W t (t+q*b) + physicalCount W (t+b) (t+(q+1)*b) +
-      ((q : ℝ)*b/a+1)*(C.filter (fun y => (b : ZMod a)+y ∉ C)).card ≤ 
+      ((q : ℝ)*b/a+1)*(C.filter (fun y => (b : ZMod a)+y ∉ C)).card ≤
       2*s*q*b+s*a := by
   classical
   have ha : (0:ℝ)<a := by exact_mod_cast NeZero.pos a
@@ -29157,7 +30170,7 @@ private theorem physical_pair_tile {a b : ℕ} [NeZero a] (hb : 0<b)
     (hs : 0 ≤ s) (ht : (b:ℝ) ≤ t) (hc : (C.card:ℝ) ≤ s*a) (hr : (R.card:ℝ) ≤ s*b)
     (hC : ∀ x ∈ W, (x:ZMod a) ∈ C) (hR : ∀x ∈ W, b<x → x%b ∈ R) (q : ℕ) :
     physicalCount W t (t+2*q*b) +
-      (q:ℝ)*((b:ℝ)/a+1)*(C.filter (fun y => (b:ZMod a)+y ∉ C)).card ≤ 
+      (q:ℝ)*((b:ℝ)/a+1)*(C.filter (fun y => (b:ZMod a)+y ∉ C)).card ≤
       2*q*b*s+q*s*a := by
   induction q with
   | zero => simp [physicalCount,physicalSites]
@@ -29182,7 +30195,7 @@ theorem physical_tile_window {a b : ℕ} [NeZero a] (hb : 0<b)
     (hC : ∀ x ∈ W, (x:ZMod a) ∈ C) (hR : ∀x ∈ W, b<x → x%b ∈ R) {q : ℕ}
     (hfit : l+2*q*b ≤ u) :
     physicalCount W l u +
-      (q:ℝ)*((b:ℝ)/a+1)*(C.filter (fun y => (b:ZMod a)+y ∉ C)).card ≤ 
+      (q:ℝ)*((b:ℝ)/a+1)*(C.filter (fun y => (b:ZMod a)+y ∉ C)).card ≤
       (u-l)*s+((q:ℝ)+1)*s*a := by
   let t := l+2*(q:ℝ)*b
   have hlt : l ≤ t := by dsimp [t]; apply le_add_of_nonneg_right; positivity
@@ -29204,7 +30217,7 @@ theorem physical_chain_window {a b : ℕ} [NeZero a] (hb : 0<b)
     (hs : 0 ≤ s) (ht : (b:ℝ) ≤ t) (hc : (C.card:ℝ) ≤ s*a) (hr : (R.card:ℝ) ≤ s*b)
     (hC : ∀ x ∈ W, (x:ZMod a) ∈ C) (hR : ∀x ∈ W, b<x → x%b ∈ R) {q : ℕ} (hq : 1 ≤ q) :
     2*physicalCount W t (t+((q:ℝ)+1)*b) +
-      ((q:ℝ)*b/a+1)*(C.filter (fun y => (b:ZMod a)+y ∉ C)).card ≤ 
+      ((q:ℝ)*b/a+1)*(C.filter (fun y => (b:ZMod a)+y ∉ C)).card ≤
       2*s*((q:ℝ)+1)*b+s*a := by
   let u := t+(q:ℝ)*b
   let v := t+((q:ℝ)+1)*b
@@ -29277,10 +30290,9 @@ theorem physicalMass_sum (S : Finset ℕ) (N m : ℕ) (s : ℝ) {lo hi : ℕ} (h
       by_cases h : lo ≤ i.val ∧ i.val<hi <;> simp [h,hstep]
     _ = _ := by rw [← Finset.sum_div,grid_sum_aux f hl hh]; congr 1; linarith
 
-/-- Witness form available simultaneously to both large-block certificates. -/
 def PhysicalWitness {a : ℕ} [NeZero a] (gamma : ℚ) (S : Finset ℕ) (C : Finset (ZMod a)) : Prop :=
   ∀ W ⊆ S, W.Nonempty → ∃ b ∈ W,
-    (gamma:ℝ)*(W.image (fun t : ℕ => (t:ZMod a))).card ≤ 
+    (gamma:ℝ)*(W.image (fun t : ℕ => (t:ZMod a))).card ≤
       (C.filter (fun y => (b:ZMod a)+y ∉ C)).card
 
 theorem physicalWitness_half {a r : ℕ} [NeZero a] {S : Finset ℕ} {C : Finset (ZMod a)}
@@ -29317,8 +30329,6 @@ theorem physicalWitness_four {a : ℕ} [NeZero a] {S : Finset ℕ} {C : Finset (
   norm_num
   linarith
 
-/-- The untrimmed primary suffix is A. The retained physical population S supplies
-the good periods. All numeric inputs refer to the same per-integer rate s. -/
 structure PhysicalFrame (N m k a : ℕ) [NeZero a] (rho gamma : ℚ) (s : ℝ)
     (A S : Finset ℕ) (C : Finset (ZMod a)) : Prop where
   grid_pos : 0 < m
@@ -29391,7 +30401,7 @@ theorem physicalGrid_witness {N m k a : ℕ} [NeZero a] {rho gamma : ℚ} {s : �
     {A S : Finset ℕ} {C : Finset (ZMod a)} (f : PhysicalFrame N m k a rho gamma s A S C)
     (i : Fin m) : physicalMass S N m s i = 0 ∨
     ∃ b ∈ S, gridPoint N m i.val < (b:ℝ) ∧ (b:ℝ) ≤ gridPoint N m (i.val+1) ∧
-      (tailWeight m k gamma : ℝ) * physicalMass S N m s i ≤ 
+      (tailWeight m k gamma : ℝ) * physicalMass S N m s i ≤
       ((C.filter (fun y => (b:ZMod a)+y ∉ C)).card:ℝ)/(s*a) := by
   classical
   let W := physicalSites S (gridPoint N m i.val) (gridPoint N m (i.val+1))
@@ -29418,8 +30428,6 @@ theorem physicalGrid_witness {N m k a : ℕ} [NeZero a] {rho gamma : ℚ} {s : �
     change (W.card:ℝ)/_=_
     simp [Finset.not_nonempty_iff_eq_empty.mp hW]
 
-/-- Moving to the fixed lower source height and the uniform upper edge preserves
-the terminal ratio estimate, even if its linear slope is negative. -/
 theorem physical_tail_transfer {x t e E z h T : ℝ} (ht : 0 ≤ t) (htx : t ≤ x)
     (he : 0 ≤ e) (heE : e ≤ E) (hz : z ≤ 1) (hw : (h*x+e)*z ≤ T*x+e) :
     (h*t+E)*z ≤ T*t+E := by
@@ -29608,7 +30616,7 @@ private theorem physical_terminal {N m k a b : ℕ} [NeZero a] {rho gamma : ℚ}
     {q : ℕ} (hq : 2 ≤ q) (hb : b ∈ S) (hab : (a:ℝ) ≤ b) (hfit : ((q:ℝ)+1)*b ≤ N) :
     let j : ℕ := if q=2 then 1 else q-1
     let T : ℝ := if q=2 then 2*(1-(rho:ℝ)) else 2*q*(1-(rho:ℝ))
-    ((j:ℝ)*((b:ℝ)/N)+a/N)*(((C.filter (fun y => (b:ZMod a)+y ∉ C)).card:ℝ)/(s*a)) ≤ 
+    ((j:ℝ)*((b:ℝ)/N)+a/N)*(((C.filter (fun y => (b:ZMod a)+y ∉ C)).card:ℝ)/(s*a)) ≤
       T*((b:ℝ)/N)+a/N := by
   have ha : (0:ℝ)< a := by exact_mod_cast NeZero.pos a
   have hbp : 0< b := by exact_mod_cast ha.trans_le hab
@@ -29709,8 +30717,6 @@ theorem physicalMass_tail {N m k a : ℕ} [NeZero a] {rho gamma : ℚ} {s : ℝ}
     apply hw.trans
     exact (le_div_iff₀ hden).mpr (by linarith only [trans, mul_comm z ((j:ℝ)*t+E)])
 
-/-- The profile is realized by actual retained cell populations, while the
-terminal dense windows use the primary original suffix. -/
 theorem physicalTileProfile {N m k a : ℕ} [NeZero a] {rho gamma : ℚ} {s : ℝ}
     {A S : Finset ℕ} {C : Finset (ZMod a)} (f : PhysicalFrame N m k a rho gamma s A S C) :
     TileProfile m k rho gamma (physicalMass S N m s) where
@@ -29778,8 +30784,6 @@ private theorem real_dense_suffix {r a N : ℕ} {A : Finset ℕ} (hAN : A ⊆ Ic
       exact div_le_div_of_nonneg_right (by linarith) hr.le
     _ ≤ _ := htotal.trans hcard
 
-/-- Construct the analytic frame from precisely the natural dense final segments
-and one common good-anchor trim. No least-anchor assumption is needed. -/
 theorem physicalFrame_of_good {N r m k a : ℕ} [NeZero a] {A G : Finset ℕ} {s : ℝ} {rho gamma : ℚ}
     (hAN : A ⊆ Icc 1 N) (hPR : PR r A) (hG : G ⊆ A) (ha : a ∈ G)
     (hd : ∀ t< N, N-t < (r+1)*(A.filter (fun x => t< x)).card)
@@ -29836,9 +30840,6 @@ theorem rate_five {r : ℕ} (hr : 5 ≤ r) :
       apply (div_le_div_iff₀ hp (by positivity)).mpr
       linarith only [h5]
 
-/-- In the original integer dense-suffix frame, ordinary goodness alone excludes
-every retained anchor in the certified large-ratio range. The scale cutoff is
-explicit and can be absorbed in the fixed additive induction constant. -/
 theorem pr_largeTile_good_anchors {r N : ℕ} {A : Finset ℕ} (hr : 4 ≤ r)
     (hAN : A ⊆ Icc 1 N) (hPR : PR r A)
     (hd : ∀ t< N, N-t < (r+1)*(A.filter (fun x => t< x)).card)
@@ -29885,9 +30886,6 @@ theorem pr_largeTile_good_anchors {r N : ℕ} {A : Finset ℕ} (hr : 4 ≤ r)
     · exact Or.inl ⟨rfl,by omega⟩
 
 end AstraTiles
-
-/- Source: lean/AstraHigherFrame.lean -/
-/- Natural-number integration of the few-, finite- and large-height cases. -/
 
 section
 
@@ -29999,10 +30997,6 @@ theorem higher_case_of_references (r M : ℕ) (hr : 4 ≤ r)
 
 end
 
-/- Source: lean/AstraPhaseCertificates.lean -/
-/- Finite whole-block receipts for the high-summand frame. The original row keys
-number occupancy coordinates from 1 through K, with phase at K + 1. -/
-
 namespace AstraPhaseCertificates
 
 open AstraCertificate
@@ -30021,10 +31015,13 @@ inductive Budget where
   | suffix
   | position (p start : ℕ)
 
-/-- An inclusive run in the original one-based coordinates. -/
 structure Run where
   first : ℕ
   last : ℕ
+
+def Run.length (u : Run) : ℕ := u.last + 1 - u.first
+def Run.within (u : Run) (lo hi : ℕ) : Bool :=
+  decide (lo ≤ u.first ∧ u.first ≤ u.last ∧ u.last ≤ hi)
 
 structure Shift where
   kind : ShiftKind
@@ -30041,6 +31038,62 @@ inductive Spec where
   | prefixCap (p start : ℕ)
   | shift (s : Shift)
 
+def Shift.low (s : Shift) : Bool := match s.kind with
+  | .low | .lowMean => true
+  | _ => false
+
+def Shift.mean (s : Shift) : Bool := match s.kind with
+  | .mean | .lowMean => true
+  | _ => false
+
+def Window.top (k : ℕ) : Window → ℕ
+  | .full | .tail _ => k
+  | .up _ t | .down _ t => t
+
+def Window.start (k i : ℕ) : Window → ℕ
+  | .full => i
+  | .tail q => k - q * (i + 1)
+  | .up q t | .down q t => t - q * (i + 1)
+
+def Window.hasTail : Window → Bool
+  | .full | .tail _ => true
+  | .up _ _ | .down _ _ => false
+
+def suitablePosition (k p start : ℕ) : Bool := decide (1 ≤ p ∧ p + 1 ≤ start ∧ start + p < k)
+
+def Shift.fits (k : ℕ) (s : Shift) : Bool :=
+  let i := s.i
+  let ordered := s.donors.Pairwise fun a b => a.last < b.first
+  let prefixOK := match s.budget with
+    | .position p start => suitablePosition k p start
+    | .suffix => s.window.hasTail
+  let checkRuns := fun (lo hi : ℕ) => s.donors.all (fun u => u.within lo hi)
+  let bounded := fun (q t : ℕ) => decide (1 ≤ q ∧ (q + 1) * (i + 1) ≤ t ∧ t ≤ k)
+  let ordinary := match s.kind with
+    | .worst => !s.keepSame
+    | _ => false
+  let windowOK := match s.window with
+    | .full =>
+      let plus := if s.low then 1 else 0
+      checkRuns (i + 1) (k + plus - (i + 2)) &&
+        (!s.keepSame || (s.mean && decide (2 * i + 2 ≤ k + plus)))
+    | .up q t =>
+      ordinary && bounded q t && checkRuns (max (i + 1) (t - (q + 1) * i)) (t - (i + 2))
+    | .tail q =>
+      ordinary && bounded q k &&
+        checkRuns (max (i + 1) (k + 1 - (q + 1) * i)) (k - (i + 2))
+    | .down q t =>
+      ordinary && bounded q t && checkRuns (t - (q - 1) * i) (min k (t + i - 1))
+  decide (1 ≤ i ∧ i < k) && decide ordered && (!s.donors.isEmpty || s.keepSame) &&
+    s.donors.all (fun u => u.within 1 k) && prefixOK && windowOK
+
+def Spec.fits (k : ℕ) : Spec → Bool
+  | .cap j => decide (j ≤ k)
+  | .bulk => true
+  | .top p => decide (1 ≤ p ∧ 2*p+1 ≤ k)
+  | .prefixCap p start => suitablePosition k p start
+  | .shift s => s.fits k
+
 def scale : ℤ := 30000
 
 structure Term where
@@ -30051,13 +31104,46 @@ structure Term where
 def single (j : ℕ) (c : ℤ) : Term := ⟨j, j, c⟩
 def span (lo hi : ℕ) : Term := ⟨lo, hi, scale⟩
 
+def Shift.count (s : Shift) : ℕ := (s.donors.map Run.length).sum
+
+def Shift.gain (gamma : ℤ) (s : Shift) : ℤ :=
+  (s.count : ℤ) * (if s.mean then 15000 else gamma) + (if s.keepSame then 22500 else 0)
+
+def Shift.form (k : ℕ) (rho gamma : ℤ) (s : Shift) : List Term × ℤ :=
+  let g := s.gain gamma
+  let a := [single s.i g] ++ s.donors.map fun u => span u.first u.last
+  let right := (s.count : ℤ) * scale + (if s.keepSame then 15003 else 0)
+  let a := if s.low then single k g :: a else a
+  let right := if s.low then right + g else right
+  match s.budget with
+  | .suffix =>
+    match s.window with
+    | .full => (single (k+1) (rho-scale) :: a, right + (scale-rho) * (k-s.i : ℕ))
+    | .tail q => (a, right + (scale-rho) * q * (s.i+1))
+    | _ => ([], 0)
+  | .position p start =>
+    let lo := s.window.start k s.i
+    let t := s.window.top k
+    let a := span lo (t-1) :: a
+    let a := if s.window.hasTail then single k scale :: single (k+1) (-scale) :: a else a
+    (single p scale :: span start (start+p) :: a,
+      right + scale * (t-lo : ℕ) + scale * (p+2))
+
+def Spec.form (k : ℕ) (rho gamma : ℤ) : Spec → List Term × ℤ
+  | .cap j => ([single (j+1) scale], scale)
+  | .bulk => ([⟨1, k, -scale⟩, single (k+1) rho], -rho*k)
+  | .top p => ([single k scale, single (k+1) (-scale), single p scale, span (k-p) (k-1)],
+      scale*(p+1))
+  | .prefixCap p start => ([single k scale, single (k+1) (-scale), single p scale,
+      span start (start+p)], scale*(p+2))
+  | .shift s => s.form k rho gamma
+
 def Term.atCoordinate (t : Term) (j : ℕ) : ℤ :=
   if t.first ≤ j ∧ j ≤ t.last then t.coefficient else 0
 
 def coefficient (terms : List Term) (j : ℕ) : ℤ :=
   (terms.map fun t => t.atCoordinate j).sum
 
-/-- Bounded physical sum matching one original inclusive row interval. -/
 noncomputable def cellSum {k : ℕ} (x : Fin (k+1) → ℝ) (lo hi : ℕ) : ℝ :=
   ∑ j, if lo ≤ j.val+1 ∧ j.val+1 ≤ hi then x j else 0
 
@@ -30105,8 +31191,6 @@ theorem row_sound {k : ℕ} {rho gamma : ℤ} {x : Fin (k+1) → ℝ}
     evaluate (asRow k rho gamma e).coefficient x ≤ ((asRow k rho gamma e).rhs : ℝ) := by
   simpa only [asRow, evaluate_terms, Rat.cast_intCast] using profile.row e.spec fit
 
-/-- Each row code contains its positive weight, a tag and base-512 coordinates.
-The budget, one or two exact source runs, and window type belong to the tag. -/
 def decodeEntry (code : ℕ) : Entry :=
   let body := code / 1000000001
   let tag := body % 132
@@ -30131,6 +31215,24 @@ def decodeEntry (code : ℕ) : Entry :=
       .shift ⟨kind, field 0, runs, flags / 16 % 2 = 1, window, budget⟩
   ⟨key, code % 1000000001⟩
 
+def decodedRow (k : ℕ) (rho gamma : ℤ) (codes : Array ℕ) (i : Fin codes.size) : Row (k+1) :=
+  asRow k rho gamma (decodeEntry codes[i])
+
+theorem receipt_elim {k : ℕ} {rho gamma : ℤ} {x : Fin (k+1) → ℝ}
+    (profile : PhaseProfile k rho gamma x) (codes : Array ℕ) (reported : ℚ)
+    (fit : ∀ i : Fin codes.size, (decodeEntry codes[i]).spec.fits k = true)
+    (check : checksMargin (decodedRow k rho gamma codes) (fun _ => 0) (fun _ => 1) reported = true) :
+    False := by
+  have pos : 0 < reported := (of_decide_eq_true check).2.1
+  apply checksMargin_elim (decodedRow k rho gamma codes) (fun _ => 0) (fun _ => 1)
+    reported check x (fun _ => 0)
+  · simpa using profile.nonneg
+  · simpa using profile.cap
+  · intro i
+    simpa only [decodedRow, add_zero] using row_sound profile (decodeEntry codes[i]) (fit i)
+  · simpa only [errorCharge, mul_zero, Finset.sum_const_zero] using
+      (Rat.cast_pos.mpr pos : 0 < (reported : ℝ))
+
 def r4k4Codes : Array ℕ := #[134026739763, 135303352844511, 18159727957913754679383, 9516264919435759233956929805, 1507799060, 396048577389]
     (hk : k+1 < 512) (profile : PhaseProfile k rho gamma x) (codes : Array ℕ) (reported : ℤ)
     (checked : subtreeCheck k rho gamma codes reported = true) : False := by
@@ -30147,15 +31249,6 @@ end AstraPhaseCertificates
 
 namespace AstraPhaseCertificates.Bank
 
-/- The compacted dual witnesses below use row supports extracted from these exact receipts. Weights and exact positive margins were recomputed.
-sol_phase_r4_early.jsonl  f29dc32ebb2a61fbfac17b36acc3feb8d6e3b590c0033c35fe4e34ebb5f147f0
-sol_phase_r4_low.jsonl  74508263170885aa0bec137f1f164db296b1c7d36c4d909ddfbb41e1436ccab1
-sol_phase_r4_middle.jsonl  880ce0078679e78ef75c1deded6cac8aa6c17c5809d79fd3ef6e931a0486dd58
-sol_phase_r5.jsonl  bf8d6b3cde8f2943d4a513c956475b075d0ab3535d6478e4d38290076c077419
-verify_sol_phase.py  d24c551bf90cf9a972d9724569f8ad937c7a92ed2ec01c9c25b0a2acbcde3304
--/
-
-/- AstraPhaseBatch01, SHA-256 of the original declarations 0b7fa7cd955ca23c50e3cd9a32d7490ed3a28eff4dd23ae24bbb7282c0d8aa7d. -/
 noncomputable def r4k4Codes : Array ℕ := #[135303000135342, 18159727957913727939762, 1000000064]
 theorem r4k4_contradiction {x : Fin (4+1) → ℝ}
     (profile : PhaseProfile 4 23997 17500 x) : False :=
@@ -30381,7 +31474,6 @@ theorem r4k58_contradiction {x : Fin (58+1) → ℝ}
     (profile : PhaseProfile 58 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k58Codes 959148 (by decide +kernel)
 
-/- AstraPhaseBatch02, SHA-256 of the original declarations 765eecd5984efbbd19f1abdbc63cced9f01e6b53679b2cd6399379afb77adf22. -/
 noncomputable def r4k59Codes : Array ℕ := #[134000000273, 137932186299577258857645072735, 1834297877834297888, 137932186299576988785644802649, 9306835701755283692448498, 1765227293765227310, 23239846991835246968595424, 23239846956826866933587041, 18595509802056581783461095, 18595509767183369748587881, 13951172612548252598597104, 13951172577742624563791474, 9288675764693667755405020, 9288675729888039720599389, 9288675695149995685861341, 92742786118201564249458778255, 92742786118236167389493381393, 4662498130128470125465998, 4662498095390426090727948, 4662498060719966056057486, 1000000512]
 theorem r4k59_contradiction {x : Fin (59+1) → ℝ}
     (profile : PhaseProfile 59 23997 18000 x) : False :=
@@ -30607,7 +31699,6 @@ theorem r4k103_contradiction {x : Fin (103+1) → ℝ}
     (profile : PhaseProfile 103 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k103Codes 2001312 (by decide +kernel)
 
-/- AstraPhaseBatch03, SHA-256 of the original declarations 97e93b0f49325ca9d1989b952efbc001ecfc4925597d2515fed18561cc20a5be. -/
 noncomputable def r4k104Codes : Array ℕ := #[3356897947356897953, 3322362655322362661, 3287827363287827369, 3253292071253292077, 4662500002947507998285119, 27884185566681069538796897, 27884185531605105503720932, 4662499898733375894070954, 23239848341961608318721772, 23239848306953228283713391, 18595511152588447133992949, 18595511117647651099052153, 18595511082706855064111356, 13933014269995818256062819, 13933014235122606221189606, 13933014200249394186316393, 13951173824060357810109196, 9288677011619657002330997, 9288676976814028967525368, 9288676942008400932719740, 9288676907202772897914110, 9288676872397144863108481, 9288676837861852828573189, 4662499342924671338262195, 4662499308186627303524148, 4662499273448583268786102, 4662499238710539234048057, 4662499203972495199310011, 4662499169234451164571965, 4662499134496407129833920, 1000000512]
 theorem r4k104_contradiction {x : Fin (104+1) → ℝ}
     (profile : PhaseProfile 104 23997 18000 x) : False :=
@@ -30798,7 +31889,6 @@ theorem r4k141_contradiction {x : Fin (141+1) → ℝ}
     (profile : PhaseProfile 141 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k141Codes 29622621 (by decide +kernel)
 
-/- AstraPhaseBatch04, SHA-256 of the original declarations 341b93d8df3d1f50b245df6950e0d98947a0925f3db126c437ad3ec34337bf4d. -/
 noncomputable def r4k142Codes : Array ℕ := #[9306838614220050604913284, 4602741668602741671, 4568206376568206379, 9306838440191910430885118, 9306838405386282396079489, 41817198207967814166150624, 32528523933570791901042278, 309159607256256274823096667885, 27884186743859710715975534, 27884186708783746680899569, 27884186673707782645823605, 4662501042525653037863206, 23239849484402205461162365, 23239849449393825426153985, 23239849414385445391145604, 18595512260426168241830666, 18595512225485372206889869, 18595512190544576171949073, 18595512155738948137143445, 13933015343365831329432827, 13933015308492619294559614, 13933015273619407259686402, 13933015238746195224813189, 13951174862692326848741161, 9288678050657130041368465, 9288678015851502006562836, 9288677981045873971757207, 9288677946240245936951578, 9288677911434617902145950, 9288677876628989867340321, 9288677841958529832669861, 9288677807423237798134569, 4662500278288684273626197, 4662500243550640238888153, 4662500208812596204150108, 4662500174074552169412063, 4662500139336508134674018, 4662500104598464099935974, 4662500069860420065197929, 1000000512]
 theorem r4k142_contradiction {x : Fin (142+1) → ℝ}
     (profile : PhaseProfile 142 23997 18000 x) : False :=
@@ -30954,7 +32044,6 @@ theorem r4k172_contradiction {x : Fin (172+1) → ℝ}
     (profile : PhaseProfile 172 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k172Codes 2429259 (by decide +kernel)
 
-/- AstraPhaseBatch05, SHA-256 of the original declarations b8aeef52115edf384915fedfec065459789bc772dcf41958ceafa3fdac8e7659. -/
 noncomputable def r4k173Codes : Array ℕ := #[5779040793779051013, 5744505501744515742, 171222794779013833911791130001, 18595513824385665805828372, 5640899625640910153, 5606364333606374884, 5571829041571839615, 13951176564995744551095528, 46461536367036604320588456, 37172862092707166055549792, 41799039518303427476517128, 32528524902928500870415314, 375740824214956274063215464329, 32528524832641404800126382, 27884187678344207650474923, 27884187643268243615398161, 4662502013099874008525137, 23239850454165418430940906, 23239850419157038395931816, 4662501908885741904298467, 23239850349140278325913816, 18577353536834745518273512, 18595513160510541141930516, 18595513125569745106989135, 18595513090628949072047798, 18595513055755737037174204, 13933016243788124229872542, 13933016208914912194998755, 13933016174041700160125005, 13933016139168488125251288, 13933016104295276090377150, 13951175728173823714237390, 13951175693638531679702148, 9288678881806086872537405, 9288678847000458837730597, 9288678812194830802923837, 9288678777389202768117756, 9288678742583574733311403, 9288678707777946698504482, 9288678672972318663698226, 9288678638369442629095215, 9288678603834150594559682, 4662501075172685070533615, 4662501040434641035792930, 4662501005696597001053872, 411381467274878281951496833483, 4662500936220508931572757, 1001000001]
 theorem r4k173_contradiction {x : Fin (173+1) → ℝ}
     (profile : PhaseProfile 173 23997 18000 x) : False :=
@@ -31085,7 +32174,6 @@ theorem r4k198_contradiction {x : Fin (198+1) → ℝ}
     (profile : PhaseProfile 198 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k198Codes 1445655 (by decide +kernel)
 
-/- AstraPhaseBatch06, SHA-256 of the original declarations cb3679bffe5b71b840d834706aec117e29c2b27da6f528e120225ae01ab9b21a. -/
 noncomputable def r4k199Codes : Array ℕ := #[473216171698193475484977305490, 473230104709553234420323130620, 195001800835724700688722900607, 6506042542506042611, 6471507250471507319, 18595514586057874567462673, 6402436666402436736, 41817200113634128071817183, 46443377539162805492719522, 37172862923720294886547542, 41799040349181388307382440, 32528525734076797701548383, 32528525698933249666404829, 4662502949273310944611834, 32528525628646153596117722, 27884188474551708446667625, 27884188439475744411591656, 27884188404399780376515688, 23239851250575671227335930, 23239851215567291192327546, 4662502706107002701445043, 23239851145550531122310778, 23239851110542151087302394, 18577354298506954279929714, 18595513922182749903587346, 18595513887241953868646547, 18595513852301157833705746, 18595513817360361798764947, 13933017005730668991797781, 13933016970857456956924563, 13933016935984244922051348, 13933016901111032887178133, 13933016866237820852304916, 13933016831364608817431700, 13951176455175572441224498, 13951176420640280406689206, 9288679609213339599924801, 9288679574407711565119170, 9288679539602083530313536, 9288679504796455495507903, 9288679469990827460702269, 9288679435185199425896638, 9288679400379571391091006, 9306839024190535014883807, 9288679330835899321547327, 9288679296300607287012035, 9288679261765315252476740, 9288679227230023217941444, 4662501698703725694041362, 4662501663965681659303302, 4662501629227637624565256, 4662501594489593589827209, 4662501559751549555089157, 4662501525013505520351108, 1000008192]
 theorem r4k199_contradiction {x : Fin (199+1) → ℝ}
     (profile : PhaseProfile 199 23997 18000 x) : False :=
@@ -31201,7 +32289,6 @@ theorem r4k221_contradiction {x : Fin (221+1) → ℝ}
     (profile : PhaseProfile 221 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k221Codes 17980512 (by decide +kernel)
 
-/- AstraPhaseBatch07, SHA-256 of the original declarations 160ba1f4f3a86d43b7abcf5d64ee8b3a4a018d9e4165d457fea9bd3a14b8b4d6. -/
 noncomputable def r4k222Codes : Array ℕ := #[527912529965590151261677622874, 7440052895440052953, 527921818639829675335907857661, 7370982311370982370, 7336447019336447078, 7301911727301911786, 7267376435267376494, 7232841143232841202, 18595515348540695329945462, 7163770559163770619, 51105875114626999063521209, 41817200840500312798683209, 9306840970199876960893589, 37172863650721647613548880, 41799041076047573034248613, 9306840865782992856476510, 32528526426069770393541337, 32528526390926222358397785, 32528526355782674323254233, 27884189201823397173939303, 27884189166747433138863335, 27884189131671469103787367, 27884189096595505068711400, 23239851942974147919734393, 23239851907965767884726009, 23239851872957387849717626, 23239851837949007814709243, 23239851802940627779700860, 18577354991108182972530930, 18577354956167386937590131, 18595514579843182561247764, 18595514544902386526306965, 18595514509961590491366167, 18595514475020794456425367, 13933017663661437649728532, 13933017628788225614855318, 13933017593915013579982103, 13933017559041801545108887, 13933017524168589510235672, 13933017489295377475362455, 13933017454422165440489241, 13951177078368297064417213, 13951177043833005029881921, 9288680232608816223320260, 9288680197803188188514626, 9288680162997560153708994, 9288680128191932118903364, 9288680093386304084097732, 9288680058580676049292102, 9288680023775048014486470, 9288679988969419979680841, 9288679954163791944875204, 9288679919493331910204744, 9288679884958039875669451, 9288679850422747841134156, 9288679815887455806598862, 4662502287699078283037398, 4662502252961034248298659, 4662502218222990213560605, 527898596951937410416038814102, 4662502148746902144084510, 1000008192]
 theorem r4k222_contradiction {x : Fin (222+1) → ℝ}
     (profile : PhaseProfile 222 23997 18000 x) : False :=
@@ -31307,7 +32394,6 @@ theorem r4k242_contradiction {x : Fin (242+1) → ℝ}
     (profile : PhaseProfile 242 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k242Codes 11697978 (by decide +kernel)
 
-/- AstraPhaseBatch08, SHA-256 of the original declarations b3f3227da897b7d9dcde55dd80297166c4140e14505a34b514ae3340b2ca0dd0. -/
 noncomputable def r4k243Codes : Array ℕ := #[577853087021658305835805317431, 8166716064166723271, 577857731358777730084920052680, 577867020033017186443150200081, 8063110188063117534, 240181912343378837243196985969, 7994039603994047028, 7959504311959511747, 577848442684536585050688186663, 7890433727890441244, 13951178887317550873406498, 46461538687939146641488453, 41817201533304029491504269, 46461538617246546570794562, 46443378923283654876849293, 37172864308381816271219652, 37172864273170684236007979, 37172864237959552200796357, 32528527083865107051347140, 32528527048721559016203127, 32528527013578010981059153, 27884189859753901831880557, 27884189824677937796804170, 27884189789601973761727816, 27884189754526009726651489, 4662504127398920122875815, 23239852566031440542802433, 23239852531023060507793699, 23239852496014680472784987, 23221692802389708779177863, 23239852425997920402767622, 18577355614368227595802503, 18577355579427431560861379, 18595515203103227184518706, 18595515168162431149577616, 18595515133221635114636542, 18595515098280839079695382, 13933018287124234273204349, 13933018252251022238330820, 13933018217377810203457305, 13933018182504598168583675, 13933018147631386133710190, 13933018112758174098836486, 13933018077884962063963030, 13933018043011750029089470, 13933018008273705994351230, 13951177632355005618414394, 9288680821468736812194779, 9288680786663108777388363, 9288680751857480742582467, 9288680717051852707776412, 9288680682246224672970235, 9288680647440596638164209, 9288680612634968603358219, 9288680577829340568552228, 9288680543023712533746243, 9306840166834676157538554, 9288680473480040464201988, 9288680438944748429666578, 9288680404409456395131178, 9288680369874164360595108, 9288680335338872326059844, 4662502807353246802706196, 4662502772615202767966861, 1001000001]
 theorem r4k243_contradiction {x : Fin (243+1) → ℝ}
     (profile : PhaseProfile 243 23997 18000 x) : False :=
@@ -31408,7 +32494,6 @@ theorem r4k262_contradiction {x : Fin (262+1) → ℝ}
     (profile : PhaseProfile 262 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k262Codes 822312 (by decide +kernel)
 
-/- AstraPhaseBatch09, SHA-256 of the original declarations 83876f5c513d4652b56637165f53b01b6723ae57f44ef55f6640c92982381fd0. -/
 noncomputable def r4k263Codes : Array ℕ := #[625411099134942167501531069795, 625425032146301048108876016859, 8755170348755170395, 259205117188692381909487265479, 625415743472060240598644498016, 13951179685349027671398338, 8617029180617029229, 625411099134939735665528637408, 60394550774969242714574766, 55750213620063789564313651, 46461539346004687299543233, 51087716771263028720175384, 41817202156158438114341320, 46443379581349195534905887, 37172864966582524929409745, 41799042391705698349906728, 37154705237543669200389041, 32528527742133399709604956, 32528527706989851674461405, 32510368013229711980719421, 32510367978086163945575870, 27884190483013814455129708, 27884190447937850420053741, 4662504820810760816149662, 27866030719169330691303375, 27884190342709958314825841, 23239853189426521166186753, 23239853154418141131178370, 23239853119409761096169988, 23239853084401381061161605, 23221693390776409367554791, 23239853014384620991144841, 18577356202957680184380413, 18577356168016884149439615, 18595515791692679773097249, 18595515756751883738156451, 18595515721811087703215652, 18595515686870291668274854, 18595515651997079633401641, 13933018841043226827110307, 13933018806170014792237093, 13933018771296802757363878, 13933018736423590722490663, 13933018701550378687617448, 13933018666677166652744234, 13933018631803954617871020, 13933018596930742582997807, 13933018562192698548259762, 13951178186273998172322899, 9288681375658065366369494, 9288681340852437331563861, 9288681306046809296758232, 9288681271241181261952602, 9288681236435553227146971, 9288681201629925192341338, 9288681166824297157535708, 9288681132018669122730079, 9288681097213041087924449, 9288681062407413053118817, 9306840686218376676911619, 9288680992863740983575140, 9288680958328448949039849, 9288680923793156914504553, 9288680889257864879969258, 9288680854722572845433966, 4662503327074867322412476, 4662503292336823287674429, 4662503257598779252936382, 4662503222860735218198332, 625392521783752470302359949239, 4662503153384647148722239, 1000008192]
 theorem r4k263_contradiction {x : Fin (263+1) → ℝ}
     (profile : PhaseProfile 263 23997 18000 x) : False :=
@@ -31499,7 +32584,6 @@ theorem r4k280_contradiction {x : Fin (280+1) → ℝ}
     (profile : PhaseProfile 280 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k280Codes 1910805 (by decide +kernel)
 
-/- AstraPhaseBatch10, SHA-256 of the original declarations 28c87e4d097e25077eb5478c3a83f01a1eb00bfdfbe3132d2c4f7205a2986aa0. -/
 noncomputable def r4k281Codes : Array ℕ := #[668208665699777340555568676372, 668222598711137031906914434231, 668208665699776935315568270901, 27884191738451823710567891, 9308953909308953952, 278228322034074862519846541170, 9239883325239883369, 13951180239673260225722440, 55750214279615914223866001, 60394551363490847303096365, 60376391669325203608948877, 46461539934729043888267583, 13951180065307200051356276, 41817202744950378703133255, 46443380170073552123630239, 41799043015776354973977383, 9306842806931038797624603, 37172865485019785447846993, 37154705791192061754037426, 32528528295916960263388509, 32528528260773412228244958, 32510368567013272534502975, 32510368531869724499359425, 27884191036932543009048429, 27884191001856578973972463, 27884190966780614938896496, 27866031273088059245222098, 27884190896628686868744564, 23239853743480417720240643, 23239853708472037685232261, 23239853673463657650223879, 23239853638455277615215497, 23221693944830305921608683, 23221693909821925886600301, 23239853533430137510190351, 18577356722205948703628674, 18577356687265152668687875, 18595516310940948292345510, 18595516276000152257404712, 18595516241059356222463914, 18595516206118560187523117, 18595516171245348152649903, 13933019360494247346561319, 13933019325621035311688105, 13933019290747823276814892, 13933019255874611241941677, 13933019221001399207068463, 13933019186128187172195249, 13933019151254975137322035, 13933019116381763102448821, 13933019081508551067575608, 13951178705522266691571164, 13951178670986974657035869, 9288681860506209851217629, 9288681825700581816411999, 9288681790894953781606369, 9288681756089325746800736, 9288681721283697711995107, 9288681686478069677189478, 9288681651672441642383847, 9288681616866813607578214, 9288681582061185572772584, 9288681547255557537966955, 9288681512449929503161326, 9288681477644301468355695, 9288681443041425433752820, 9288681408506133399217523, 9288681373970841364682230, 9288681339435549330146936, 4662503812193347807530957, 4662503777455303772792908, 4662503742717259738054857, 611125118149663097670537980229, 611125118149628359626503242184, 668194732685534255581339523648, 4662503569027039564364616, 1000008192]
 theorem r4k281_contradiction {x : Fin (281+1) → ℝ}
     (profile : PhaseProfile 281 23997 18000 x) : False :=
@@ -31590,7 +32674,6 @@ theorem r4k298_contradiction {x : Fin (298+1) → ℝ}
     (profile : PhaseProfile 298 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k298Codes 48660780 (by decide +kernel)
 
-/- AstraPhaseBatch11, SHA-256 of the original declarations 4609f749c7b50c8be3d34f3de1f9f57441dac413bb30626f1120b61b3d8b8f52. -/
 noncomputable def r4k299Codes : Array ℕ := #[10139019806139019843, 10104484514104484551, 711020165275972542748952378619, 10035413930035413968, 711015520938852037683836517863, 9966343345966343384, 711015520938851497275835977373, 27884192292370552264486568, 294873626273758682074885056466, 711015520938850686663835166688, 60394552023110555962716078, 18595517913353893894758606, 711052675635804186588751511733, 13951180724251068710300160, 46461540523453400476991935, 51105877607193165556087352, 41817203333742319291925191, 46461540417414500370953024, 46443380723451608677008289, 37172866109090442071917649, 37172866073879310036706514, 37154706380051586342896947, 37154706344840454307685813, 9306843256973555247666968, 32528528814556972782028513, 32510369120796833088286530, 32510369085653285053142980, 27884191590851271562967152, 27884191555775307527891186, 27884191520699343492815220, 27866031827006787799140822, 27866031791930823764064856, 27866031756854859728988890, 23239854262525934239286153, 23239854227517554204277771, 23239854192509174169269389, 23239854157500794134261007, 23221694463875822440654194, 23221694428867442405645812, 18577357276395013257817734, 18577357241454217222876937, 18577357206513421187936139, 18595516830189216811593773, 18595516795248420776652976, 18595516760307624741712177, 18595516725366828706771380, 18595516690493616671898167, 13933019879945267866012334, 13933019845072055831139120, 13933019810198843796265907, 13933019775325631761392693, 13933019740452419726519478, 13933019705579207691646264, 13933019670705995656773051, 13933019635832783621899837, 13933019600959571587026624, 13933019566153943552220993, 13951179190235243176284133, 13951179155699951141748841, 9288682345354354336065767, 9288682310548726301260137, 9288682275743098266454506, 9288682240937470231648875, 9288682206131842196843246, 9288682171326214162037615, 9288682136520586127231984, 9288682101714958092426354, 9288682066909330057620725, 9288682032103702022815093, 9288681997298073988009464, 9306841621109037611802267, 9288681927754401918465789, 9288681893219109883930495, 9288681858683817849395203, 9288681824148525814859909, 9288681789613233780324615, 4662504262573784257911385, 4662504227835740223173340, 4662504193097696188435293, 4662504158359652153697243, 710996943587316040860319098067, 1000008192]
 theorem r4k299_contradiction {x : Fin (299+1) → ℝ}
     (profile : PhaseProfile 299 23997 18000 x) : False :=
@@ -31676,7 +32759,6 @@ theorem r4k315_contradiction {x : Fin (315+1) → ℝ}
     (profile : PhaseProfile 315 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k315Codes 1764233037 (by decide +kernel)
 
-/- AstraPhaseBatch12, SHA-256 of the original declarations d64dce51842a12c28155eee4676afe067b80d22d544fa35771ec98d093750138. -/
 noncomputable def r4k316Codes : Array ℕ := #[751439831235144400915704571235, 751439831235143860507704030567, 10589129774589129809, 10554594482554594517, 751439831235142779691702949534, 27884192881770616853886633, 311518930513408033657889103827, 23239855692127119668887476, 18595518537694754519099483, 60394552576961568516567085, 751481630269214757821733128368, 60376392847246872786870541, 60376392811697820751321486, 46461541077507165031045944, 51105878161179346110073529, 51087718467148870416061210, 41817203852584951810767816, 9306843985596131976289591, 41799044123410928081611946, 37172866628068242590895443, 37172866592857110555684309, 37154706899029386861874742, 9306843811567991802261395, 32528529368813489336285026, 32528529333669941301141476, 32510369639909801607399494, 32528529263382845230854376, 27884192110099408082215284, 27884192075023444047139318, 27884192039947480012063352, 27866032346254924318388954, 27866032311178960283312989, 27866032276102996248237023, 23239854781909238758669453, 23239854746900858723661071, 23239854711892478688652690, 23239854676884098653644308, 23221694983259126960037495, 23221694948250746925029113, 23221694913242366890020732, 18577357760972689742395405, 18577357726031893707454607, 18595517349707689331112242, 18595517314766893296171444, 18595517279826097261230647, 18595517244885301226289849, 18595517209944505191349052, 18595517175138877156543423, 13933020364725696350792757, 13933020329852484315919543, 13933020294979272281046330, 13933020260106060246173116, 13933020225232848211299902, 13933020190359636176426688, 13933020155486424141553475, 13933020120613212106680261, 13933020085740000071807048, 13933020050866788036933834, 13933020016263912002330959, 13951179640345211626394096, 13951179605809919591858804, 9288682795531906786243311, 9288682760726278751437682, 9288682725920650716632051, 9288682691115022681826422, 9288682656309394647020792, 9288682621503766612215161, 9288682586698138577409531, 9288682551892510542603901, 9288682517086882507798272, 9288682482281254472992643, 9288682447475626438187010, 9306842071286590061979813, 9288682377864370368575750, 9288682343329078334040459, 9288682308793786299505166, 9288682274258494264969873, 9288682239723202230434579, 9288682205187910195899287, 4662504678283628673621455, 4662504643545584638883171, 4662504608807540604145126, 4662504574069496569407078, 499363789689339213853975424748, 751421253883433633056012380008, 4662504469855364465192934, 1000008192]
 theorem r4k316_contradiction {x : Fin (316+1) → ℝ}
     (profile : PhaseProfile 316 23997 18000 x) : False :=
@@ -31757,7 +32839,6 @@ theorem r4k331_contradiction {x : Fin (331+1) → ℝ}
     (profile : PhaseProfile 331 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k331Codes 1681931292 (by decide +kernel)
 
-/- AstraPhaseBatch13, SHA-256 of the original declarations d0eab041ee428b333a4dafb66a18c90d35aabf8d87bd9b8d8c3e2581be884bcc. -/
 noncomputable def r4k332Codes : Array ℕ := #[11280919071280924236, 11246383779246388949, 789481596588650985183169476195, 11177313195177318404, 789486240925770409432284219014, 11108242611108247859, 789500173937128951987628801825, 27884193436500089408641395, 789490885262888887769398030049, 13951182007873453993968172, 10935566150935571544, 18595519022542635003973292, 55750215941371703885629522, 789523395622720936585197549231, 55732056211792176156067301, 46461541596890337550436993, 51087719021878342970797711, 51087718986464458935383502, 41817204372035708330226421, 46443381796888545750451983, 41799044642861684601069918, 37172867147586583110421594, 37172867112375451075210168, 9306844366297464357020674, 37154707383336595346188944, 32528529888399413855878687, 32528529853255865820734885, 32510370159495726126992667, 32510370124352178091848895, 27884192629752916601876758, 27884192594676952566800563, 27884192559600988531724380, 27884192524525024496648209, 27866032830832468802973617, 27866032795756504767897467, 27866032760680540732821327, 23239855266621951243390091, 23239855231613571208381519, 23239855196605191173372955, 23239855161596811138364401, 23221695467971839444757422, 23221695432963459409748882, 23221695397955079374740349, 18577358245820570227251754, 18577358210879774192310782, 18577358175938978157369817, 18595517799614773781027233, 18595517764673977746086282, 18595517729733181711145283, 18595517694792385676204344, 18595517659851589641263411, 18595517625181129606592951, 13933020814835532800911837, 13933020779962320766038391, 13933020745089108731165023, 13933020710215896696291595, 13933020675342684661418238, 13933020640469472626544887, 13933020605596260591671408, 13933020570723048556798067, 13933020535849836521924730, 13933020500976624487051397, 13933020466306164452380876, 13951180090387464076443964, 13951180055852172041908373, 9288683245844495236565992, 9288683211038867201760219, 9288683176233239166954367, 9288683141427611132148420, 9288683106621983097342578, 9288683071816355062536739, 9288683037010727027730990, 9288683002205098992925076, 9288682967399470958119249, 9288682932593842923313513, 9288682897788214888507779, 9288682862982586853701729, 9306842486793550477494436, 9288682793371330784090125, 9288682758836038749554848, 9288682724300746715019327, 9288682689765454680483975, 9288682655230162645948530, 9288682620694870611413078, 4662505094060925089513807, 4662505059322881054671593, 4662505024584837019933425, 722886446615393839968507404324, 722886446615359101924472666170, 525520696351818353470297667427, 4662504885632660880979895, 4662504850894616846241592, 1001000001]
 theorem r4k332_contradiction {x : Fin (332+1) → ℝ}
     (profile : PhaseProfile 332 23997 18000 x) : False :=
@@ -31833,7 +32914,6 @@ theorem r4k346_contradiction {x : Fin (346+1) → ℝ}
     (profile : PhaseProfile 346 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k346Codes 47975196 (by decide +kernel)
 
-/- AstraPhaseBatch14, SHA-256 of the original declarations 07a4eb391280a595870213455f0d2ff6d55f4e1256f04541d68fdde5e9944076. -/
 noncomputable def r4k347Codes : Array ℕ := #[11765428899765428929, 825154750010733846089579097445, 11696358315696358345, 825154750010733305681578556904, 825168683022092321192923639206, 825154750010732765273578016416, 27884193956558969928674986, 825159394347851784018692390716, 27884193886407041858523025, 342431638387111479684679841960, 65038890771106322706067497, 825201193381924032220722839724, 69665068160477692090812677, 55750216425949116370198963, 51105879271381583220275769, 55732056696369588640637589, 55732056660888120605156118, 13951182214073426200122454, 51087719471109455420021790, 41817204856815872814998731, 46443382281601126235157798, 41799045127641849085842862, 37172867632434331595261600, 37172867597223199560050393, 37154707903395475866240826, 37154707868184343831029693, 9306844781939460772632840, 32528530338171198305642729, 32528530303027650270499179, 32510370609267510576757197, 32510370574123962541613647, 27884193079659869051775739, 27884193044583905016699773, 27884193009507940981623808, 27866033315815385287949410, 27866033280739421252873445, 27866033245663457217797479, 27866033210587493182721514, 23239855716664071693424279, 23239855681655691658415898, 23239855646647311623407516, 23239855611638931588399135, 23221695918013959894792322, 23221695883005579859783941, 23221695847997199824775559, 18577358695997858677420568, 18577358661057062642479771, 18577358626116266607538973, 18595518249792062231196608, 18595518214851266196255810, 18595518179910470161315013, 18595518144969674126374216, 18595518110028878091433419, 18595518075155666056560206, 13933021265147989251215043, 13933021230274777216341829, 13933021195401565181468616, 13933021160528353146595403, 13933021125655141111722189, 13933021090781929076848976, 13933021055908717041975763, 13933021021035505007102549, 13933020986162292972229336, 13933020951289080937356122, 13933020916415868902482909, 13933020881745408867812449, 13951180505826708491875589, 13951180471291416457340296, 9288683661486491652197889, 9288683626680863617392260, 9288683591875235582586630, 9288683557069607547780999, 9288683522263979512975370, 9288683487458351478169739, 9288683452652723443364110, 9288683417847095408558481, 9288683383041467373752852, 9288683348235839338947222, 9288683313430211304141593, 9288683278624583269335962, 9288683243818955234530333, 9306842867629918858323137, 9288683174275283164986660, 9288683139739991130451366, 9288683105204699095916073, 9288683070669407061380780, 9288683036134115026845488, 9288683001598822992310194, 9288682967063530957774901, 9288682932528238923239609, 4662505440429585435767909, 4662505405691541401029119, 4662505370953497366291074, 4662505336215453331553028, 4662505301477409296814977, 4662505232001321227338886, 1000008192]
 theorem r4k347_contradiction {x : Fin (347+1) → ℝ}
     (profile : PhaseProfile 347 23997 18000 x) : False :=
@@ -31909,7 +32989,6 @@ theorem r4k361_contradiction {x : Fin (361+1) → ℝ}
     (profile : PhaseProfile 361 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k361Codes 21794778 (by decide +kernel)
 
-/- AstraPhaseBatch15, SHA-256 of the original declarations 565496bd983a5c61315eece7f9636c22db6bcaa50642f4d0cf139d724fdfcca6. -/
 noncomputable def r4k362Codes : Array ℕ := #[860837192107056636310219445378, 12215403436215403463, 860823259095696201930872944104, 9306846067722158058416153, 860837192107054744486217553430, 356699042020993234268294193012, 860827903432814680267986777917, 860827903432814342479986440112, 23239857251965973228726314, 69683228410521604340838436, 860874346804006217287131871400, 60394554100710698040316205, 860865058129765882732900825521, 18595519957838007939242670, 51105879756026579704920762, 55732057180947001125214998, 46461542566315498519854380, 51087719991168335940080670, 51087719955754451904666783, 46443382801660006755216678, 46443382766313706719870376, 41799045612422013570623024, 41799045577143297535344306, 37172868082070948044898139, 37172868046859816009687005, 9306845301998341292691767, 32528530858230078825701609, 32528530823086530790558059, 32528530787942982755414509, 32510371094182843061672527, 32510371059039295026528978, 32510371023895746991385428, 27884193529566821501682688, 27884193494490857466606722, 27884193459414893431530757, 27866033765722337737856359, 27866033730646373702780394, 27866033695570409667704429, 23239856201714572178474778, 23239856166706192143466396, 23239856131697812108458015, 23239856096689432073449634, 23239856061681052038441253, 23221696368056080344834439, 23221696333047700309826058, 23221696298039320274817677, 23221696263166108239944465, 18577359111234351092657056, 18577359076293555057716258, 18577359041352759022775461, 18595518665028554646433096, 18595518630087758611492299, 18595518595146962576551502, 18595518560206166541610705, 18595518525265370506669908, 18595518490594910471999448, 13933021680587233666654283, 13933021645714021631781069, 13933021610840809596907856, 13933021575967597562034643, 13933021541094385527161430, 13933021506221173492288216, 13933021471347961457415003, 13933021436474749422541789, 13933021401601537387668576, 13933021366728325352795363, 13933021331855113317922151, 13933021297184653283251690, 13951180921265952907314830, 13951180886730660872779537, 9288684077128488067839882, 9288684042322860033034252, 9288684007517231998228623, 9288683972711603963422993, 9288683937905975928617364, 9288683903100347893811735, 9288683868294719859006106, 9288683833489091824200474, 9288683798683463789394845, 9288683763877835754589217, 9288683729072207719783588, 9288683694266579684977957, 9288683659460951650172328, 9288683624655323615366699, 9288683589849695580561069, 9288683555179235545890608, 9288683520643943511355316, 9288683486108651476820021, 9288683451573359442284729, 9288683417038067407749437, 9288683382502775373214144, 9288683347967483338678851, 4662505821536289816874101, 4662505786798245782135819, 4662505752060201747397775, 4662505717322157712659728, 501741690295453247757711558037, 860804681743534920314730239505, 4662505578369981573707547, 1000008192]
 theorem r4k362_contradiction {x : Fin (362+1) → ℝ}
     (profile : PhaseProfile 362 23997 18000 x) : False :=
@@ -31980,7 +33059,6 @@ theorem r4k375_contradiction {x : Fin (375+1) → ℝ}
     (profile : PhaseProfile 375 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k375Codes 17198784 (by decide +kernel)
 
-/- AstraPhaseBatch16, SHA-256 of the original declarations d639e999e8ce46cf062e97e79b6813bd192bdb3113688bc75b6624ff24e4d237. -/
 noncomputable def r4k376Codes : Array ℕ := #[894127800586355339476227540100, 12699845548699845574, 894113867574994905096881038826, 894137089260593444418456356217, 894118511912114059009995548257, 32528532081632876049104524, 894123156249232942587109787417, 370966445655047328712080883775, 23239857737354261714114603, 12423563212423563239, 23239857667337501644097817, 13951183393886655379935747, 894160310946183739548023429549, 55750217395914817340164660, 60376394820835238760458896, 51105880206000984154895163, 55732057630853821575121815, 46461543016357486969896003, 51087720441142740390055071, 51087720405728856354641185, 46443383251701995205258664, 41817205756426893714609744, 41799046062531586020732594, 41799046027252869985453876, 37172868532248104495075293, 37172868497036972459864159, 37154708803209248766054593, 37154708767998116730843459, 32528531273331271240802797, 32528531238187723205659247, 818030336869076331251045995254, 32510371509284035476773716, 32510371474140487441630167, 27884193979879145951995010, 27884193944803181916919045, 27884193909727217881843079, 27884193874651253846767114, 27866034180958698153092717, 27866034145882734118016751, 27866034110806770082940786, 23239856617086100593846303, 23239856582077720558837922, 23239856547069340523829541, 23239856512060960488821159, 23239856477052580453812778, 23221696783427608760205965, 23221696748419228725197584, 23221696713410848690189203, 18577359561681843543104547, 18577359526741047508163750, 18577359491800251473222953, 18577359456859455438282156, 18595519080535251061939791, 18595519045594455026998993, 18595519010653658992058196, 18595518975712862957117399, 18595518940772066922176602, 18595518905966438887370974, 13933022096229098082296145, 13933022061355886047422932, 13933022026482674012549719, 13933021991609461977676505, 13933021956736249942803292, 13933021921863037907930079, 13933021886989825873056866, 13933021852116613838183653, 13933021817243401803310440, 13933021782370189768437226, 13933021747496977733564014, 13933021712623765698690801, 13933021678020889664087925, 13951181302102189288151063, 13951181267566897253615771, 9288684458099892448811285, 9288684423294264414005655, 9288684388488636379200025, 9288684353683008344394395, 9288684318877380309588766, 9288684284071752274783137, 9288684249266124239977507, 9288684214460496205171878, 9288684179654868170366248, 9288684144849240135560619, 9288684110043612100754989, 9288684075237984065949359, 9288684040432356031143729, 9288684005626727996338100, 9306843629437691620130903, 9288683936015471926726842, 9288683901480179892191550, 9288683866944887857656258, 9288683832409595823120963, 9288683797874303788585670, 9288683763339011754050378, 9288683728803719719515086, 4662506202710446198048755, 4662506167972402163309977, 4662506133234358128571930, 4662506098496314093833884, 4662506063758270059095839, 818002470841475230683472760730, 894095290222694671304599382045, 4662505959544137954881700, 1000008192]
 theorem r4k376_contradiction {x : Fin (376+1) → ℝ}
     (profile : PhaseProfile 376 23997 18000 x) : False :=
@@ -32051,7 +33129,6 @@ theorem r4k389_contradiction {x : Fin (389+1) → ℝ}
     (profile : PhaseProfile 389 23997 18000 x) : False :=
   subtreeCheck_elim (by decide) profile r4k389Codes 4743771 (by decide +kernel)
 
-/- AstraPhaseBatch17, SHA-256 of the original declarations 5d8ae740662cc3e1129f022898da3fd085187f2084de5aa1229368f36a341447. -/
 noncomputable def r4k390Codes : Array ℕ := #[13287893537287897910, 13253358245253362622, 927404476054294148670889739626, 13184287661184292065, 927404476054293608262889182975, 927427697739892147584464470829, 927409120391412762176003674961, 385233849288963551267729752203, 927413764728531645753117904482, 927413764728531240381117497399, 927413764728530835009117090557, 18595521068377769049810605, 23239858152725790129507018, 927404476054291176426886725136, 927450919425482442714031530717, 69665069579944709510285452, 55750217845821637790078330, 927441630751241702787800079465, 51105880655975388604876361, 55732058080760642025034586, 46461543466399475419944842, 51087720891117144840035448, 51087720855703260804621331, 41817206241815182200004800, 46443383666397683619960216, 41799046512641158470848462, 41799046477362442435569533, 37172868982425260945259078, 37172868947214128910047735, 37154709253386405216237973, 37154709218175273181026655, 32528531723576011691054248, 848943044742745444341802407027, 32528531653288915620766784, 32510371959528775927024634, 32510371924385227891880925, 32510371889241679856737224, 27884194395115506367238052, 27884194360039542332161927, 27884194324963578297085809, 27866034631271022603411265, 27866034596195058568335161, 27866034561119094533259062, 27866034526043130498182970, 23239857032457629009224682, 23239856997449248974216160, 23239856962440868939207644, 23239856927432488904199133, 23239856892424108869190627, 23221697198799137175583694, 23221697163790757140575197, 23221697128782377105566704, 23221697093909165070693427, 18577359942247743923677617, 18577359907306947888736696, 18577359872366151853795778, 18595519496041947477453297, 18595519461101151442512346, 18595519426160355407571401, 18595519391219559372630500, 18595519356278763337689602, 18595519321337967302748707, 13933022511870962497946126, 13933022476997750463072739, 13933022442124538428199408, 13933022407251326393326032, 13933022372378114358452709, 13933022337504902323579291, 13933022302631690288705975, 13933022267758478253832614, 13933022232885266218959305, 13933022198012054184085998, 13933022163138842149212600, 13933022128265630114339300, 13933022093392418079466001, 13933022058857126044930587, 13951181682938425668993736, 13951181648403133634458405, 9288684839071296829791548, 9288684804265668794985619, 9288684769460040760179887, 9288684734654412725374033, 9288684699848784690568241, 9288684665043156655762336, 9288684630237528620956618, 9288684595431900586150901, 9288684560626272551345127, 9288684525820644516539113, 9288684491015016481733351, 9288684456209388446927647, 9288684421403760412121888, 9288684386598132377316068, 9288684351792504342510310, 9288684316986876307704498, 9288684282316416273033981, 9288684247781124238498637, 9288684213245832203963300, 9288684178710540169427899, 9288684144175248134892618, 9288684109639956100357088, 4662506549146558544589585, 4662506514408514509755255, 4662506479670470475017124, 4662506444932426440278888, 4662506410194382405540761, 848915178714970788590055619229, 4662506271242206266587851, 1001000001]
 theorem r4k390_contradiction {x : Fin (390+1) → ℝ}
     (profile : PhaseProfile 390 23997 18000 x) : False :=
@@ -32277,7 +33354,6 @@ theorem r5k39_contradiction {x : Fin (39+1) → ℝ}
     (profile : PhaseProfile 39 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k39Codes 2110083 (by decide +kernel)
 
-/- AstraPhaseBatch18, SHA-256 of the original declarations 79184a52a9652df06efb1186e7564416b789a3943b5340267921faa6927d3954. -/
 noncomputable def r5k40Codes : Array ℕ := #[13951172267665912253714796, 18160835457333835439190, 92747430454837220378089790094, 18160800922041800903911, 18595509248137721229542250, 18595509213332093194736619, 13951172058426640044475500, 9288675245174931235886296, 9288675210369303201080663, 9306834834450602825143798, 4662497679815485675153023, 4662497645077441640414970, 1000000512]
 theorem r5k40_contradiction {x : Fin (40+1) → ℝ}
     (profile : PhaseProfile 40 24990 15000 x) : False :=
@@ -32503,7 +33579,6 @@ theorem r5k84_contradiction {x : Fin (84+1) → ℝ}
     (profile : PhaseProfile 84 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k84Codes 31092195 (by decide +kernel)
 
-/- AstraPhaseBatch19, SHA-256 of the original declarations d873b4e1e997bb7e50467101777f4863d9feb4bf63500e2e660521547f6750c7. -/
 noncomputable def r5k85Codes : Array ℕ := #[2733976103733976315, 2699440811699441023, 2664905519664905731, 2630370227630370439, 32528522097921238065392988, 4662499344206259339545856, 27884184907939820880055889, 23239847753237119729997549, 23239847718228739694989145, 18595510563728790545133573, 18595510528787994510192746, 13933013715874205701941521, 13933013681000993667068265, 13951173304744373290793468, 13951173270209081256258176, 9288676457295292448006937, 9288676422489664413201264, 9288676387684036378395608, 9288676353081160343792696, 4662498823135598818473805, 4662498788397554783735311, 1000008192]
 theorem r5k85_contradiction {x : Fin (85+1) → ℝ}
     (profile : PhaseProfile 85 24990 15000 x) : False :=
@@ -32729,7 +33804,6 @@ theorem r5k129_contradiction {x : Fin (129+1) → ℝ}
     (profile : PhaseProfile 129 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k129Codes 719652 (by decide +kernel)
 
-/- AstraPhaseBatch20, SHA-256 of the original declarations 53453e43f33f3754af678917ae096ae6c31a4616375dfd3d6c42235f90e842cd. -/
 noncomputable def r5k130Codes : Array ℕ := #[4222040881222041016, 4662500973858988969197847, 4152970297152970435, 9306838024144806014838957, 9306837989339177980033219, 37172860672293972635121296, 37154700978466248941311716, 32528523482380139449851794, 32510363788619999756109801, 27884186292736642264852636, 23239849138371861115132215, 23221689444746889421525391, 23239849068355101045115432, 18577352255644064237066921, 18595511879319859860724547, 18595511844379063825783741, 18595511809573435790978108, 13933014997065150983132351, 13933014962191938948259130, 13933014927318726913385910, 13951174551062106537111112, 13951174516526814502575815, 9288677704221281694932838, 9288677669415653660127195, 9288677634610025625321559, 9288677599804397590515911, 9288677564998769555710265, 9288677530328309521039805, 4662499966455711961793429, 4662499931717667927055379, 4662499896979623892317308, 1000008192]
 theorem r5k130_contradiction {x : Fin (130+1) → ℝ}
     (profile : PhaseProfile 130 24990 15000 x) : False :=
@@ -32895,7 +33969,6 @@ theorem r5k162_contradiction {x : Fin (162+1) → ℝ}
     (profile : PhaseProfile 162 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k162Codes 21626697 (by decide +kernel)
 
-/- AstraPhaseBatch21, SHA-256 of the original declarations 5deb9fedf5eb3a178663cec34f364c7fa9d8b57ab540c25291ad5df905076ce2. -/
 noncomputable def r5k163Codes : Array ℕ := #[387621038568522859172901821956, 5398475438398475540, 5363940146363940248, 18595513477679745459084846, 5294869562294869666, 5260334270260334374, 9306839133468715124162715, 13951176218289824204339148, 46443376361714092315270847, 41799039206876223165077319, 37172861710790113673617393, 37154702016962389979807819, 32528524521079032488550649, 27884187366714251338830219, 27866027673021695645155814, 27884187296562323268678274, 23239850142467878119228186, 23239850107459498084219799, 23221690413834526390612980, 23239850037442738014203025, 18577353225069621206492433, 18595512848745416830150062, 18595512813804620795209257, 18577353120247233101670024, 18577353085644357067067149, 13933015931955415918022569, 13933015897082203883149352, 13933015862208991848276131, 13933015827335779813402908, 13951175451214327437263295, 13951175416679035402727997, 9288678604711422595422927, 9288678569905794560617286, 9288678535100166525811653, 9288678500294538491006009, 9288678465488910456200372, 9288678430683282421394737, 9288678395945238386656691, 9288678361409946352121399, 1000008192]
 theorem r5k163_contradiction {x : Fin (163+1) → ℝ}
     (profile : PhaseProfile 163 24990 15000 x) : False :=
@@ -33036,7 +34109,6 @@ theorem r5k190_contradiction {x : Fin (190+1) → ℝ}
     (profile : PhaseProfile 190 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k190Codes 585995679 (by decide +kernel)
 
-/- AstraPhaseBatch22, SHA-256 of the original declarations 06fd59f0d2c71c05f8b3ff6072bc02f0c8bc7939cdb67da60ed03e4bd81f391d. -/
 noncomputable def r5k191Codes : Array ℕ := #[6401894955401895039, 6367359663367359747, 454192966852879795782686830617, 454206899864239351966032453001, 6263753787263753873, 6229218495229218581, 6194683203194683289, 6160147911160147997, 6125612619125612705, 9306839999828407990522197, 46443377261798069215354801, 41799040107095368065296442, 9306839895411523886105187, 37154702917316702880162113, 416165134511281348743116214769, 32528525386424965353896555, 27884188232262936204378876, 27866028538570380510704474, 27884188162111008134226936, 4662502532956398528294883, 23239850973210934949971212, 23221691279585963256364395, 23221691244577583221356010, 23239850868185794844946058, 18577354056083014037505797, 18595513679758809661163428, 18595513644818013626222626, 18595513609877217591281826, 18577353916387413897810179, 13933016763239144749306279, 13933016728365932714433062, 13933016693492720679559846, 13933016658619508644686628, 13933016623746296609813410, 13933016588873084574940190, 13951176212886800198935745, 13951176178351508164400449, 9288679366654231357365709, 9288679331848603322560065, 9288679297042975287754434, 9288679262237347252948799, 9288679227431719218143166, 9288679192626091183337535, 9306838816437054807130333, 9288679123082419113793850, 9288679088547127079258558, 9288679054011835044723266, 1000008192]
 theorem r5k191_contradiction {x : Fin (191+1) → ℝ}
     (profile : PhaseProfile 191 24990 15000 x) : False :=
@@ -33157,7 +34229,6 @@ theorem r5k214_contradiction {x : Fin (214+1) → ℝ}
     (profile : PhaseProfile 214 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k214Codes 5400834 (by decide +kernel)
 
-/- AstraPhaseBatch23, SHA-256 of the original declarations b839ce9ffbf967e18a2f55fdf314dcaaf8ae2bd5b0f4320b9e77826046bb6686. -/
 noncomputable def r5k215Codes : Array ℕ := #[511271870063060899503789030916, 7197831856197831929, 7163296564163296637, 18595515280550531261955790, 7094225980094226054, 23239852330430844307191362, 7025155396025155471, 6990620103990620179, 55732052368221716312489765, 13951177916540973902590185, 46461537717162569670701137, 46443378023199677976756399, 41799040868632144826833207, 41799040833353428791554485, 37172863337605239300432480, 32510366524759034492248781, 32510366489615486457105227, 32510366454471938421961674, 27884188959129252931245179, 27866029265436697237570778, 27884188888977324861093241, 27866029195284769167418841, 23239851700280003677040269, 23239851665271623642031885, 23221691971646651948425069, 23239851595254863572015117, 18577354783354834764777608, 18577354748414038729836808, 18595514372089834353494440, 18595514337149038318553639, 18595514302208242283612839, 18577354608718438590141190, 13933017455840505441907623, 13933017420967293407034408, 13933017386094081372161192, 13933017351220869337287974, 13933017316347657302414755, 13933017281474445267541538, 13933017246601233232668324, 13951176870682532856731464, 13951176836147240822196170, 9288680024720300015431758, 9288679989914671980626125, 9288679955109043945820485, 9288679920303415911014854, 9288679885497787876209224, 9288679850692159841403589, 9288679815886531806597956, 9306839439697495430390758, 9288679746342859737054279, 9288679711807567702518981, 9288679677272275667983682, 4662502079742978075081742, 1000008192]
 theorem r5k215_contradiction {x : Fin (215+1) → ℝ}
     (profile : PhaseProfile 215 24990 15000 x) : False :=
@@ -33273,7 +34344,6 @@ theorem r5k237_contradiction {x : Fin (237+1) → ℝ}
     (profile : PhaseProfile 237 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k237Codes 40296960 (by decide +kernel)
 
-/- AstraPhaseBatch24, SHA-256 of the original declarations f993920976f7682e85115b044fa83d9f466d7e4d2f44df95213b97050684116a. -/
 noncomputable def r5k238Codes : Array ℕ := #[565963583993337340419373874639, 7993701040993709824, 565977517004696693982719223647, 565977517004696221026718744236, 565968228330456089092487909680, 27884190247616366219770299, 565958939656216024874257149733, 7786489288786498480, 566005383027411211165405841214, 7717418704717427983, 55732053130163865074443532, 51087715975325995924250215, 51087715939912111888835577, 46443378785276994738845196, 46443378749930694703498245, 41799041595498329553710800, 37154704441201132404058741, 37154704405990000368847016, 518414860554978441868563594547, 32510367216752007184253876, 32510367181608459149109812, 27884189686400941658529897, 27866029992708385964854989, 27866029957632421929778551, 27866029922556457894702148, 23239852427686860404460613, 23239852392678480369451773, 23239852357670100334442963, 23221692664045128640835749, 23221692629036748605826991, 23221692594028368570818256, 18577355441015267422451842, 18577355406074471387510653, 18595515029750267011167918, 18595514994809470976226771, 18595514959868674941285642, 18577355266446455247881422, 13933018113771274099853561, 13933018078898062064979979, 13933018044024850030106229, 13933018009151637995232493, 13933017974278425960358968, 13933017939405213925485457, 13933017904532001890611452, 13933017869793957855873319, 13951177493875257479936107, 13951177459339965445400463, 9288680648115776638842492, 9288680613310148604036335, 9288680578504520569230176, 9288680543698892534424029, 9288680508893264499617673, 9288680474087636464811580, 9288680439282008430005065, 9288680404476380395199231, 9288680335000292325721832, 4662502668738330664176677, 1001000001]
 theorem r5k238_contradiction {x : Fin (238+1) → ℝ}
     (profile : PhaseProfile 238 24990 15000 x) : False :=
@@ -33379,7 +34449,6 @@ theorem r5k258_contradiction {x : Fin (258+1) → ℝ}
     (profile : PhaseProfile 258 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k258Codes 32029185 (by decide +kernel)
 
-/- AstraPhaseBatch25, SHA-256 of the original declarations 3b75ad3941d22b3be5e60f78727113646a1d46c854f6965d08b9e46c7a06bbb9. -/
 noncomputable def r5k259Codes : Array ℕ := #[615913429723644748731731320005, 615899496712284314352384818752, 27884190975698798947814923, 615904141049403468265499328153, 615890208038044250266154043556, 615945940083478825067532885697, 615899496712282963332383467545, 60376390977670282917293983, 55732053822764829767032868, 55732053787283361731551394, 51087716632580660581493033, 51087716597166776546079144, 46443379442666827396223535, 41799042288302046246503096, 41799042253023330211224376, 37154705098861301061706690, 37154705063650169026495554, 37154705028439036991284418, 32510367874547343842037071, 32510367839403795806893519, 27884190344331446316447358, 27884190309255482281371391, 27866030615562926587696991, 27866030580486962552621024, 27866030545410998517545057, 23239853050744153027504404, 23239853015735772992496021, 23239852980727392957487638, 23221693287102421263880823, 23221693252094041228872440, 23221693217085661193864058, 18577356064275312045698064, 18577356029334516010757265, 18595515653010311634414899, 18595515618069515599474100, 18595515583128719564533302, 18577355889571331870994070, 18577355854968455836391192, 13933018702360858688427954, 13933018667487646653554739, 13933018632614434618681525, 13933018597741222583808311, 13933018562868010548935096, 13933018527994798514061877, 13933018493121586479188662, 13933018458315958444383031, 13933018423780666409847737, 13951178047861966033910877, 9288681236975697227687136, 9288681202170069192881501, 9288681167364441158075869, 9288681132558813123270239, 9288681097753185088464609, 9288681062947557053658973, 9288681028141929018853343, 9288680993336300984047710, 9288680958530672949242081, 9306840582341636573034877, 4662503188392499183730117, 4662503153654455148992071, 4662503118916411114254023, 409003566673580829588577263434, 4662503049440323044777929, 1000008192]
 theorem r5k259_contradiction {x : Fin (259+1) → ℝ}
     (profile : PhaseProfile 259 24990 15000 x) : False :=
@@ -33475,7 +34544,6 @@ theorem r5k277_contradiction {x : Fin (277+1) → ℝ}
     (profile : PhaseProfile 277 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k277Codes 59833419 (by decide +kernel)
 
-/- AstraPhaseBatch26, SHA-256 of the original declarations 665e6928ce895c36a2da3a6cbd00c891f300ae177e9e5ccb514a3898038eed03. -/
 noncomputable def r5k278Codes : Array ℕ := #[9412356654412356706, 661084252557024825787940574517, 661093541231264417314170877122, 9308750778308750831, 661079608219903982934824375865, 661084252557023474635939223091, 661084252557023136847938885268, 661084252557022799059938547452, 661130695928218052803087357625, 9101539026101539081, 69665065875259501805594513, 18595517185271461166676220, 661112118579736843022624725194, 55732054410543142354811167, 661107474242616202789508729296, 46443380101408076054964781, 46443380066061776019618477, 46443380030715475984272173, 41799042876485862834686902, 37154705722391417685236800, 37154705687180285650025664, 37154705651969153614814529, 32510368498145044465634765, 32510368463001496430491214, 32510368427857948395347663, 27884190932920766905036669, 27884190897844802869960702, 27866031204152247176286303, 27866031169076283141210336, 27866031134000319106134370, 23239853639468641616229238, 23239853604460261581220501, 23239853569451881546212118, 23221693875826909852605303, 23221693840818529817596921, 23221693805810149782588539, 23221693770936937747715326, 18577356618194172599616914, 18577356583253376564676115, 18595516206929172188333749, 18595516171988376153392951, 18595516137047580118452152, 18595516102106784083511354, 18577356408819732390242462, 13933019256482471242549559, 13933019221609259207676344, 13933019186736047172803129, 13933019151862835137929914, 13933019116989623103056700, 13933019082116411068183487, 13933019047243199033310271, 13933019012369986998437054, 13933018977631942963699009, 13933018943096650929163716, 13951178567177950553226855, 9288681756494433747205860, 9288681721688805712400230, 9288681686883177677594600, 9288681652077549642788969, 9288681617271921607983334, 9288681582466293573177703, 9288681547660665538372073, 9288681512855037503566444, 9288681478049409468760813, 9288681443243781433955184, 9288681408438153399149549, 9288681373767693364479087, 1000008192]
 theorem r5k278_contradiction {x : Fin (278+1) → ℝ}
     (profile : PhaseProfile 278 24990 15000 x) : False :=
@@ -33566,7 +34634,6 @@ theorem r5k295_contradiction {x : Fin (295+1) → ℝ}
     (profile : PhaseProfile 295 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k295Codes 16252170 (by decide +kernel)
 
-/- AstraPhaseBatch27, SHA-256 of the original declarations 226bbd26ca626eaae33412998ec80ef69d878b6cc99490050cd547161c0e5359. -/
 noncomputable def r5k296Codes : Array ℕ := #[10035210799035217746, 10000675507000682454, 703895752133219892813324187249, 9931604922931611919, 703881819121859458433977699354, 9862534338862541385, 703886463458978612347092187711, 703872530447619394347746949128, 703886463458977936771091505886, 9724393170724400375, 69665066499330158429674369, 18595517809342117790779869, 703918973818811607338892644222, 13951180620239292606327492, 703914329481690831937776512857, 51087717844564797793486402, 46443380690132432643698798, 46443380654786132608352029, 46443380619439832573005303, 41799043465277803423488173, 41799043429999087388209061, 37154706276039810238894850, 37154706240828678203683339, 32528528745688744713170535, 32510369051928605019428183, 32510369016785056984284288, 32510368981641508949140417, 27884191486839495458965791, 27884191451763531423889496, 27866031758070975730214789, 27866031722995011695138533, 27866031687919047660062293, 27866031652843083624986069, 23239854158514158135284848, 23239854123505778100276188, 23221694429880806406669110, 23221694394872426371660478, 23221694359864046336651858, 23221694324855666301643249, 18577357172383237153817231, 18577357137442441118876174, 18577357102501645083934923, 18595516726177440707592325, 18595516691236644672651306, 18595516656295848637710295, 18577356962738460944170862, 18577356928068000909500402, 13933019775933491762012754, 13933019741060279727139055, 13933019706187067692265618, 13933019671313855657392189, 13933019636440643622518659, 13933019601567431587645248, 13933019566694219552771394, 13933019531821007517898004, 13933019496947795483024511, 13933019462344919448421691, 13951179086426219072484718, 13951179051890927037949306, 9288682241342578232066533, 9288682206536950197260705, 9288682171731322162454576, 9288682136925694127648470, 9288682102120066092842368, 9288682067314438058036432, 9288682032508810023230209, 9288681997703181988424434, 9288681962897553953618665, 9288681928091925918812612, 9288681893286297884006295, 9288681858480669849200548, 9288681823945377814664971, 4662504158562008154020015, 1001000001]
 theorem r5k296_contradiction {x : Fin (296+1) → ℝ}
     (profile : PhaseProfile 296 24990 15000 x) : False :=
@@ -33652,7 +34719,6 @@ theorem r5k312_contradiction {x : Fin (312+1) → ℝ}
     (profile : PhaseProfile 312 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k312Codes 1320676893 (by decide +kernel)
 
-/- AstraPhaseBatch28, SHA-256 of the original declarations baac894d4f6619b48ffc07b3680bb967fd63dd44a15c18dae72e3e96a6ad8871. -/
 noncomputable def r5k313Codes : Array ℕ := #[10588926643588926687, 744306129418151281257845153231, 10519856059519856103, 744306129418150740849844612663, 23239855728148863704909399, 744315418092389589084074171999, 744310773755269556974958784251, 744366505800703929024337424046, 744310773755268881398958108631, 10278109015278109061, 69665067053046002983381008, 18595518363801386345206125, 60376392743235096682858777, 744338639777982114353643475400, 55732055553050927497318943, 51087718398550978347463333, 51087718363137094312049446, 46443381208839897162396589, 46443381173493597127050286, 41799044019399151977600183, 41799043984120435942321464, 37154706830228742793074113, 37154706795017610757862979, 37154706759806478722651844, 32528529264801713232273263, 32510369571041573538531281, 32510369535898025503387730, 32510369500754477468244180, 27884192006087631978204181, 27884191971011667943127555, 27866032277319112249453157, 27866032242243148214377191, 27866032207167184179301224, 27866032172091220144225259, 23239854677897462654657691, 23239854642889082619649309, 23239854607880702584640927, 23221694914255730891034113, 23221694879247350856025731, 23221694844238970821017349, 23221694809365758786144136, 18577357656960913638383643, 18577357622020117603442845, 18595517245695913227100478, 18595517210755117192159681, 18595517175814321157218882, 18595517140873525122278085, 18577357447316137428738855, 18577357412713261394135980, 13933020260713920246780995, 13933020225840708211907780, 13933020190967496177034566, 13933020156094284142161352, 13933020121221072107288138, 13933020086347860072414924, 13933020051474648037541710, 13933020016601436002668496, 13933019981728223967795280, 13933019946990179933057235, 13933019912454887898521941, 13951179536536187522585081, 13951179502000895488049788, 9288682691520130682231543, 9288682656714502647425913, 9288682621908874612620281, 9288682587103246577814650, 9288682552297618543009020, 9288682517491990508203390, 9288682482686362473397761, 9288682447880734438592124, 9288682413075106403786495, 9288682378269478368980864, 9288682343463850334175235, 9288682308658222299369606, 9288682274055346264766728, 9288682239520054230231433, 9288682204984762195696141, 1000008192]
 theorem r5k313_contradiction {x : Fin (313+1) → ℝ}
     (profile : PhaseProfile 313 24990 15000 x) : False :=
@@ -33733,7 +34799,6 @@ theorem r5k328_contradiction {x : Fin (328+1) → ℝ}
     (profile : PhaseProfile 328 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k328Codes 1461587910 (by decide +kernel)
 
-/- AstraPhaseBatch29, SHA-256 of the original declarations 360480c81a613ade7729c5dce4dc5097174a6cfdcb1fec54f1e41a8632c64974. -/
 noncomputable def r5k329Codes : Array ℕ := #[11177110064177116293, 11142574772142581001, 782352539108778370590425911266, 11073504188073510457, 11038968896038975165, 11004433604004439873, 782357183445896984095539839419, 782357183445896646307539498240, 782357183445896308519539157616, 13951181903861677889982945, 23239856107836436084625071, 74309404727131876652830612, 18595518918530858899966588, 65020730417185802352173281, 782389693805728357335338673240, 55732056107780400052056916, 55732056072298932016575016, 51087718917866566866787308, 51087718882452682831373036, 46443381728223069681788185, 46443381692876769646441528, 41799044538849908497059552, 41799044503571192461780499, 37154707349747083312601429, 37154707314535951277389971, 9306844227480060218207812, 32528529784387637751868422, 32510370090627498058126139, 32510370055483950022982307, 32510370020340401987838492, 27884192525741140497916552, 27884192490665176462790298, 27866032796972620769115641, 27866032761896656734039430, 27866032726820692698963232, 27866032691744728663887047, 27866032656668764628810872, 23239855162610175139379864, 23239855127601795104371254, 23239855092593415069362656, 23221695398968443375755635, 23221695363960063340747056, 23221695328951683305738485, 23221695293943303270729923, 18577358141808794123241545, 18577358106867998088300541, 18577358071927202053359462, 18595517695602997677016908, 18595517660662201642075929, 18595517625721405607134957, 18595517590780609572193912, 18577357897290805878722146, 18577357862755513844186854, 13933020710823756696901600, 13933020675950544662028198, 13933020641077332627154803, 13933020606204120592281218, 13933020571330908557407838, 13933020536457696522534464, 13933020501584484487661095, 13933020466711272452787640, 13933020431838060417914189, 13933020397032432383108122, 13933020362497140348572830, 13951179986578439972635970, 13951179952043147938100678, 9288683141832719132555334, 9288683107027091097749419, 9288683072221463062943507, 9288683037415835028137730, 9288683002610206993331709, 9288682967804578958525595, 9288682932998950923719838, 9288682898193322888913972, 9288682863387694854107636, 9288682828582066819301898, 9288682793776438784495930, 9288682758970810749690200, 9288682724165182714884130, 9288682689562306680281195, 9288682655027014645745687, 1001000001]
 theorem r5k329_contradiction {x : Fin (329+1) → ℝ}
     (profile : PhaseProfile 329 24990 15000 x) : False :=
@@ -33814,7 +34879,6 @@ theorem r5k344_contradiction {x : Fin (344+1) → ℝ}
     (profile : PhaseProfile 344 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k344Codes 780402 (by decide +kernel)
 
-/- AstraPhaseBatch30, SHA-256 of the original declarations 42b5da852bf61e6f236fc1b8c46ee77443e1ffb4a42a9526ed6b11c5cbac660d. -/
 noncomputable def r5k345Codes : Array ℕ := #[11730758192730758230, 11696222900696222938, 820412881810765353894352473280, 11627152316627152354, 820398948799404919515005972024, 820403593136524073428120481427, 820403593136523735640120143611, 820403593136523397852119805800, 820403593136523060064119467992, 820454680844836386112381706160, 23239856627557528604317892, 23239856592549148569309498, 69665068091136508021471504, 820440747833474600317033853372, 60376393781595937721219610, 55732056627028404571296416, 55732056591546936535814944, 51087719437182155386094503, 51087719401768271350680616, 46443382247606242201162928, 46443382212259942165816625, 41799045058300665016501689, 41799045023021948981222971, 41799044987743232945944252, 37154707834054291796899654, 37154707798843159761688520, 37154707763632027726477385, 32528530268830014236301556, 32510370575069874542559574, 32510370539926326507416024, 32510370504782778472272474, 27884193010318684982435112, 27884192975242720947358601, 27866033281550165253684203, 27866033246474201218608237, 27866033211398237183532272, 27866033176322273148456306, 27866033141246309113380340, 23239855647322887624083108, 23239855612314507589074726, 23239855577306127554066344, 23221695883681155860459531, 23221695848672775825451149, 23221695813664395790442768, 23221695778656015755434386, 18577358626656674608079397, 18577358591715878573138600, 18577358556775082538197801, 18577358521834286503257003, 18595518145510082126914638, 18595518110569286091973841, 18595518075628490057033043, 18595518040687694022092246, 18577358347333058328755769, 13933021195806805181873872, 13933021160933593147000659, 13933021126060381112127444, 13933021091187169077254231, 13933021056313957042381018, 13933021021440745007507804, 13933020986567532972634590, 13933020951694320937761375, 13933020916821108902888161, 13933020881947896868014948, 13933020847074684833141735, 13933020812539392798606441, 13933020778004100764071148, 13951180402085400388134288, 9288683592145307582856715, 9288683557339679548051083, 9288683522534051513245454, 9288683487728423478439821, 9288683452922795443634192, 9288683418117167408828562, 9288683383311539374022932, 9288683348505911339217301, 9288683313700283304411671, 9288683278894655269606038, 9288683244089027234800409, 9288683209283399199994781, 9288683174477771165189151, 9288683139672143130383519, 9288683105069267095780642, 9288683070533975061245349, 9288683035998683026710057, 1000008192]
 theorem r5k345_contradiction {x : Fin (345+1) → ℝ}
     (profile : PhaseProfile 345 24990 15000 x) : False :=
@@ -33890,7 +34954,6 @@ theorem r5k359_contradiction {x : Fin (359+1) → ℝ}
     (profile : PhaseProfile 359 24990 15000 x) : False :=
   subtreeCheck_elim (by decide) profile r5k359Codes 858916377 (by decide +kernel)
 
-/- AstraPhaseBatch31, SHA-256 of the original declarations d351b32c7224c2eab4b455d0c2bc35c99092a895febc98f5084518d4c7a7c7b3. -/
 noncomputable def r5k360Codes : Array ℕ := #[12249803313249808991, 12215268021215273699, 856067457884368356172300978234, 12146197437146203148, 856086035232847133720761129587, 856072102221487307465415248835, 856072102221486969677414906857, 32528531526903403494401083, 856076746558605853254529134481, 856067457884366464744299044806, 856127834266918706346790881161, 78953742921276630842330658, 23239857112608029089393374, 856113901255557596259443704085, 856109256918437496566328248869, 65020731420740883355727598, 60376394266105766205736991, 55732057111605817055881623, 55732057076124349020399795, 51087719921827151870747264, 51087719886413267835333051, 46443382732318822685883367, 46443382696972522650536759, 41799045543080829501289941, 41799045507802113466010931, 41799045472523397430731942, 37154708318902040281755592, 37154708283690908246544191, 37154708248479776211332807, 32528530753745346721225400, 32510371059985207027483166, 32510371024841658992339378, 32510370989698110957195603, 32510370954554562922051841, 27884193460225637432426090, 27884193425149673397273953, 27866033731457117703599344, 27866033696381153668523177, 27866033661305189633447019, 27866033626229225598370871, 23221696473756796450544117, 23239856097365008074133967, 23239856062356628039125394, 23239856027348248004116829, 23221696333723276310509840, 23221696298714896275501290, 23221696263706516240492747, 23221696228698136205484210, 18577359076833963058266147, 18577359041893167023325169, 18577359006952370988384198, 18577358972011574953443162, 18595518595687370577100637, 18595518560746574542159685, 18595518525805778507218739, 18595518490864982472277798, 18577358797307594778738366, 18577358762772302744203007, 13933021611246049597323282, 13933021576372837562449905, 13933021541499625527576534, 13933021506626413492703088, 13933021471753201457829643, 13933021436879989422956128, 13933021402006777388082780, 13933021367133565353209436, 13933021332260353318336095, 13933021297387141283462606, 13933021262513929248589276, 13933021227978637214053688, 13933021193443345179518319, 13951180817524644803581313, 9288684007787303998509186, 9288683972981675963703307, 9288683938176047928897545, 9288683903370419894091678, 9288683868564791859285924, 9288683833759163824479556, 9288683798953535789673718, 9288683764147907754867982, 9288683729342279720062248, 9288683694536651685256215, 9288683659731023650450292, 9288683624925395615644571, 9288683590119767580838665, 9288683555314139546032754, 9288683520508511511226859, 1001000001]
 theorem r5k360_contradiction {x : Fin (360+1) → ℝ}
     (profile : PhaseProfile 360 24990 15000 x) : False :=
@@ -33979,9 +35042,6 @@ theorem r5_whole_range {k : ℕ} (lo : 5 ≤ k) (hi : k ≤ 369)
 
 end AstraPhaseCertificates.Bank
 
-/- Source: lean/AstraHigherCoarse.lean -/
-/- Applying the finite coarse receipt bank to the original family. -/
-
 section
 
 open Finset AstraPhasePhysical
@@ -34023,10 +35083,6 @@ theorem higher_four_coarse_false {N a : ℕ} {A S : Finset ℕ} (h : HigherRefer
     exact AstraPhaseCertificates.Bank.r4_whole_range hl (by omega) (physicalPhaseProfile hf)
 
 end
-
-/- Source: lean/AstraFourSubcells.lean -/
-/- Physical rows and quarter-cell certificates for four summands.  All geometric
-intervals are open on the left, closed on the right, with their actual endpoints. -/
 
 namespace AstraFourSubcells
 
@@ -34092,13 +35148,7 @@ noncomputable def sourceLoss {a : ℕ} [NeZero a] (S : Finset ℕ) (C : Finset (
     (i L : ℕ) (l u : ℝ) : ℝ :=
   physicalCount S l u+(L:ℝ)*((3/5:ℝ)*(periodRow S a i).card-C.card)
 
-/-- The source-loss lower bound can be charged against occupied original
-targets in the true window. This single estimate handles both signs. -/
 end AstraFourSubcells
-
-/- Source: lean/AstraFourCellCertificates.lean -/
-/- The active quarter-grid row language. Its integer scale covers both the
-whole-block denominator and the quarter endpoints in the dense-frame rows. -/
 
 namespace AstraFourCellCertificates
 
@@ -34110,11 +35160,8 @@ def density : ℤ := 95988
 def phaseIndex (k : ℕ) := 4*k+5
 def periodIndex (k i : ℕ) := phaseIndex k+i
 
-/-- Three base-six digits. Digit four denotes an empty period row, and digit
-five denotes a witness on which a shorter receipt has not branched. -/
 def digit (path i : ℕ) : ℕ := path / 6^(i-1) % 6
 
-/-- Lower and upper box endpoints in units of one quarter, at one-based coordinates. -/
 def upper4 (k p path j : ℕ) : ℕ :=
   if j ≤ 4*k then (if j+3 ≤ 4*k+p then 4 else 0)
   else if j < phaseIndex k then 4 else if j = phaseIndex k then p+1 else
@@ -34132,11 +35179,13 @@ structure Window where
   low : ℕ
   high : ℕ
 
-/-- An endpoint is measured in quarter units of the reference period plus an
-integer multiple of the actual witness period. -/
 structure End where
   fixed : ℤ
   slope : ℤ
+
+def gridEnd (j : ℕ) : End := ⟨j,0⟩
+def Window.start (w : Window) : End :=
+  match w.kind with | .startTarget => gridEnd w.boundary | _ => ⟨w.boundary,-(w.q:ℤ)⟩
 
 inductive Key where
   | coarse (c : Spec)
@@ -34205,9 +35254,6 @@ def covers {k : ℕ} (bank : List (Leaf k)) : Bool :=
     (List.finRange 5).all fun c => (List.finRange 5).all fun d => bank.any (fun l => l.matches p b c d)
 
 end AstraFourCellCertificates
-
-/- Source: lean/AstraFourCellPhysical.lean -/
-/- Occupancy coordinates and exact realization of the four-summand quarter rows. -/
 
 namespace AstraFourCellPhysical
 
@@ -34334,10 +35380,6 @@ structure Observation {a : ℕ} [NeZero a] (A S : Finset ℕ) (C : Finset (ZMod 
 
 end AstraFourCellPhysical
 
-/- Source: lean/AstraFourCellRefinement.lean -/
-/- Whole-row inequalities restrict the quarter model by summing the four
-physical occupancies in each block and preserving the terminal phase. -/
-
 namespace AstraFourCellRefinement
 
 open Finset AstraPhaseCertificates AstraFourCellCertificates
@@ -34358,271 +35400,214 @@ noncomputable def coarse {k : ℕ} (x : Fin (4*k+7+1) → ℝ) (j : Fin (k+1)) :
 
 end AstraFourCellRefinement
 
-/- Source: lean/fourcells/AstraFourK6P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK6P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK6P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK6P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK6.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK7P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK7P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK7P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK7P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK7.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK8P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK8P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK8P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK8P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK8.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK9P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK9P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK9P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK9P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK9.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK10P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK10P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK10P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK10P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK10.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK11P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK11P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK11P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK11P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK11.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK12P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK12P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK12P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK12P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK12.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK13P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK13P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK13P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK13P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK13.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK14P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK14P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK14P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK14P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK14.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK15P0.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK15P1.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK15P2.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK15P3.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourK15.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
 
-/- Source: lean/fourcells/AstraFourBank.lean -/
 namespace AstraFourCellCertificates.Bank
 
 end AstraFourCellCertificates.Bank
-
-/- Source: lean/AstraFourCellFamily.lean -/
-/- Assembly of the exhaustive quarter-cell case family at the actual least
-good reference period. -/
 
 namespace AstraFourCellFamily
 
 open Finset AstraFourSubcells AstraFourCellPhysical AstraFourCellCertificates AstraPhaseCertificates
 
-/-- Every quarter-cell premise except the already separate whole-row profile
-is realized by the integer frame and the same three chosen witness periods. -/
 theorem excluded {a N k : ℕ} [NeZero a] {s : ℝ} {A S : Finset ℕ} {C : Finset (ZMod a)}
     (f : Frame N k a s A S C) (hk : 6≤k) (hu : k≤15)
     (hc : ∀ w : Choices S C, PhaseProfile k 23997 18000 (AstraFourCellRefinement.coarse (coords N k s w))) :
@@ -34640,7 +35625,6 @@ theorem excluded {a N k : ℕ} [NeZero a] {s : ℝ} {A S : Finset ℕ} {C : Fins
   exact profile_of_window_rows f hk p.isLt hp w agree
     (fun c fit => AstraFourCellRefinement.coarse_rows (hc w) c fit) (window_row f hk p.isLt hp w agree)
 
-/-- `rate` is the original common good-anchor capacity per integer at four summands. -/
 noncomputable def rate : ℝ := 8001/32000
 
 private theorem suffix_trim {A G : Finset ℕ} (hG : G⊆A) {E : ℕ} (ht : A.card≤G.card+E) (a : ℕ) :
@@ -34659,8 +35643,6 @@ private theorem suffix_trim {A G : Finset ℕ} (hG : G⊆A) {E : ℕ} (ht : A.ca
   change T.card≤S.card+E
   omega
 
-/-- The explicit size cutoff buys the global retained-density premise, which
-has the smallest slack: `1/5 − (7999/10000) * rate = 1/320000000`. -/
 theorem frame_of_good {a N k E : ℕ} [NeZero a] {A G : Finset ℕ}
     (hAN : A⊆Icc 1 N) (hPR : PR 4 A) (hG : G⊆A) (ht : A.card≤G.card+E)
     (ha : a ∈ G) (least : ∀ x ∈ G, a≤x)
@@ -34716,10 +35698,6 @@ theorem frame_of_good {a N k E : ℕ} [NeZero a] {A G : Finset ℕ}
     linarith only [d,hT,hcard',hBig]
 
 end AstraFourCellFamily
-
-/- Source: lean/AstraFourCellWholeFrame.lean -/
-/- Join the original whole-period and quarter-cell profiles on the very same
-retained set. The graph premise is inherited by the residue image of the original suffix. -/
 
 namespace AstraFourCellWhole
 
@@ -34786,9 +35764,6 @@ theorem physical_coarse {a N k : ℕ} [NeZero a] {s : ℝ} {A S : Finset ℕ} {C
 
 end AstraFourCellWhole
 
-/- Source: lean/AstraFourCellWhole.lean -/
-/- The natural entry points for the complete four-summand quarter-cell family. -/
-
 namespace AstraFourCellWhole
 
 open Finset AstraFourSubcells AstraFourCellPhysical AstraFourCellRefinement
@@ -34797,7 +35772,6 @@ theorem excluded {a N k : ℕ} [NeZero a] {s : ℝ} {A S : Finset ℕ} {C : Fins
     (f : Frame N k a s A S C) (hl : 6≤k) (hh : k≤15) : False := by
   exact AstraFourCellFamily.excluded f hl hh (physical_coarse f)
 
-/-- Raw finite contradiction in the four-summand middle strip. -/
 theorem good_least_excluded {a N k E : ℕ} [NeZero a] {A G : Finset ℕ}
     (hAN : A⊆Icc 1 N) (hPR : PR 4 A) (hG : G⊆A) (ht : A.card≤G.card+E)
     (ha : a ∈ G) (least : ∀ x ∈ G, a≤x)
@@ -34806,12 +35780,7 @@ theorem good_least_excluded {a N k E : ℕ} [NeZero a] {A G : Finset ℕ}
     (hk : 6≤k) (hu : k≤15) (lo : k*a≤N) (up : N<(k+1)*a) (big : 320000000*(E+1)≤N) : False :=
   excluded (AstraFourCellFamily.frame_of_good hAN hPR hG ht ha least hd good hk hu lo up big) hk hu
 
-/-- The common good set of the original finite induction cannot have its
-least element in the ten quarter-certified ratios. -/
 end AstraFourCellWhole
-
-/- Source: lean/AstraHigherAll.lean -/
-/- Closing every arity at least four in the original induction frame. -/
 
 section
 
@@ -34867,9 +35836,6 @@ theorem target_of_three_only
 
 end
 
-/- Source: lean/AstraThreeOnlyMiddle.lean -/
-/- The only remaining geometric input after the original odd and low-mixed bounds. -/
-
 section
 
 open AstraOddCertificates
@@ -34908,15 +35874,10 @@ theorem target_of_mixed_middle (M C₁ : ℕ) (hM : 10000000≤M)
 
 end
 
-/- Source: lean/AstraMixedUpper.lean -/
-/- Repeated odd classes in the third period at the first retained odd element. -/
-
 namespace MixedUpper
 
 open Finset
 
-/-- Two finite scale-three matchings. An offset set avoiding its triples loses
-at least the two bands `(W/9,W/3]` and `(W/81,W/27]`, up to endpoint rounding. -/
 def doubleOffsets (S : Finset ℕ) (b N : ℕ) :=
   (Icc 1 ((N-3*b)/2)).filter (fun u => b+2*u∈S ∧ 3*b+2*u∈S)
 
@@ -34932,8 +35893,6 @@ private theorem odd_gap {b x y : ℕ} (hb : 0<b) (hbo : b%2=1) (hx : b<x) (hy : 
     rcases (show y/b=1 ∨ y/b=2 ∨ y/b=3 ∨ y/b=4 by omega) with h' | h' | h' | h' <;>
     rw [h] at ex <;> rw [h'] at ey <;> omega
 
-/-- Every extra odd occurrence modulo `b` gives the exact pair `b+2u,3b+2u`.
-Odd points at the reference itself cost one. -/
 theorem odd_multiplicity {A S : Finset ℕ} {N b : ℕ} (hAN : A⊆Icc 1 N) (hSA : S⊆A)
     (hb : b∈S) (hbo : b%2=1) (hfirst : ∀ x∈S, x<b → x%2=0) (hN : N≤4*b) :
     (oddMembers S).card ≤ ((A.filter (fun x => b<x)).image (·%b)).card+(doubleOffsets S b N).card+1 := by
@@ -35002,9 +35961,6 @@ theorem odd_multiplicity {A S : Finset ℕ} {N b : ℕ} (hAN : A⊆Icc 1 N) (hSA
 
 end MixedUpper
 
-/- Source: lean/AstraMixedUpperCore.lean -/
-/- Odd quotients in the offset set shared by physical levels one and three. -/
-
 namespace MixedUpper
 
 open Finset
@@ -35055,8 +36011,6 @@ private theorem odd_shell_pr {T : Finset ℕ} {W : ℕ} (hr : OddRule T) (hb : T
     omega
   exact hr c hc _ (hv 0) _ (hv 1) _ (hv 2) h₀ h₁ h₂ q (by omega) (by simpa [Nat.mul_comm] using e)
 
-/-- The odd part of a set obeying the three possible odd quotient exclusions
-has density at most .277 with an absolute error. -/
 theorem odd_rule_odd_count (W : ℕ) (T : Finset ℕ) (hr : OddRule T) (hb : T⊆Icc 1 W)
     (ho : ∀ x∈T, x%2=1) : 1000*T.card≤277*W+1000000 := by
   induction W using Nat.strong_induction_on generalizing T with
@@ -35080,8 +36034,6 @@ theorem odd_rule_odd_count (W : ℕ) (T : Finset ℕ) (hr : OddRule T) (hb : T�
     have hcount : L.card+H.card=T.card := Finset.card_filter_add_card_filter_not _
     omega
 
-/-- Splitting off the even offsets and dividing them by two preserves every
-quotient exclusion. The absolute error is independent of the terminal offset. -/
 theorem odd_rule_count (W : ℕ) (T : Finset ℕ) (hr : OddRule T) (hb : T⊆Icc 1 W) :
     1000*T.card≤555*W+2000000000 := by
   induction W using Nat.strong_induction_on generalizing T with
@@ -35135,9 +36087,6 @@ theorem through_327_100 {A S : Finset ℕ} {N b E C : ℕ} (hAN : A⊆Icc 1 N)
   omega
 
 end MixedUpper
-
-/- Source: lean/AstraMixedMiddleLowOffsets.lean -/
-/- The first surviving good divisor in an odd shell of the repeated offsets. -/
 
 namespace MixedMiddleLow
 
@@ -35229,8 +36178,6 @@ private theorem matched_shell {T L G : Finset ℕ} {c W : ℕ} (rule : OddRule T
   have count := Finset.card_le_card rest
   omega
 
-/-- An odd slice loses its lower triples when its first good upper site is large.
-At a smaller first site the two odd periods at that site bound the entire upper slice. -/
 theorem odd_offset_count (W : ℕ) (T : Finset ℕ) (rule : OddRule T) (band : T⊆Icc 1 W)
     (odd : ∀ x∈T, x%2=1) : 100000*T.card≤26345*W+shellError := by
   induction W using Nat.strong_induction_on generalizing T with
@@ -35347,9 +36294,6 @@ theorem through_33_10 {A S : Finset ℕ} {N b E C : ℕ} (hAN : A⊆Icc 1 N)
 
 end MixedMiddleLow
 
-/- Source: lean/AstraOpenStrip.lean -/
-/- One remaining bounded interval at the first odd member. -/
-
 section
 
 open AstraOddCertificates
@@ -35376,9 +36320,6 @@ theorem target_of_open_strip (H : ∃ M D, 10000000≤M ∧ OpenMixedStrip M D) 
       hi f data prof
 
 end
-
-/- Source: lean/AstraWordRangeJoin.lean -/
-/- Combining independent finite ratio covers with their own physical and numerical cutoffs. -/
 
 section
 
@@ -35422,9 +36363,6 @@ theorem target_of_uniform_word_range (all : UniformMixedRange (fun N b => 33*b<1
   · exact h.small_reference (Nat.le_of_not_ge large) ((Nat.le_add_left _ _).trans hC)
 
 end
-
-/- Source: lean/AstraWordNineJoin.lean -/
-/- The remaining finite intervals at the first odd member. -/
 
 section
 
@@ -35473,9 +36411,6 @@ theorem uniform_four_nine
 
 end
 
-/- Source: lean/AstraMixedMiddleLowState.lean -/
-/- A physical column records all of its actual integer lifts on one signed residue ray. -/
-
 namespace MixedWords
 
 open Finset
@@ -35521,6 +36456,8 @@ def word (U : Finset ℕ) (b t k : ℕ) :=
 def negative (k w : ℕ) : Bool := decide (2^k≤w)
 def payload (k w : ℕ) := if w<2^k then w else w-2^k
 def occupied (k w i : ℕ) := (payload k w).testBit i
+def signature (k w : ℕ) : ℤ := if w=0 then 0 else if negative k w then -1 else 1
+
 theorem sideMask_bit {k i : ℕ} (U : Finset ℕ) (b t : ℕ) (s : Bool) (hi : i<k) :
     (sideMask U b t k s).testBit i=true ↔ liftSite b t s i∈U := by
   rw [sideMask,maskOf_bit _ hi,decide_eq_true_eq]
@@ -35671,9 +36608,6 @@ theorem slot_unique {b t u i j : ℕ} {s v : Bool} (odd : Odd b) (ht : t∈rays 
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowSlots.lean -/
-/- The first column counts each clean physical element exactly once. -/
-
 namespace MixedWords
 
 open Finset
@@ -35752,9 +36686,6 @@ theorem clean_cap {A : Finset ℕ} {b k : ℕ} (hb : Odd b) (cap : anchorCapacit
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowReceipt.lean -/
-/- Finite occupation and rational-dual arithmetic on the first three physical lifts. -/
-
 namespace MixedWords
 
 structure WordReceipt where
@@ -35781,6 +36712,8 @@ def foldedCell (m j : ℕ) := if reflected m j then m-1-j else j
 def foldedParity (m j : ℕ) := if reflected m j then 1 else 0
 
 def WordReceipt.price (r : WordReceipt) (c p w : ℕ) := r.potential[16*(2*c+p)+w]?.getD 0
+def WordReceipt.budget (r : WordReceipt) (j p : ℕ) := r.budgets[2*j+p]?.getD 0
+
 def forbiddenPositive (w v : ℕ) : Bool :=
   (atBit w 0 && atBit w 1 && atBit v 0) ||
   (atBit w 0 && atBit v 0 && atBit v 2) ||
@@ -35817,6 +36750,37 @@ def WordReceipt.siteScore (r : WordReceipt) (j p w : ℕ) : ℤ :=
 
 def WordReceipt.score (r : WordReceipt) (j p w v : ℕ) : ℤ :=
   r.siteScore j p w-r.price (j/2) p w+r.price (foldedCell r.grid j) (foldedParity r.grid j) v
+
+def WordReceipt.checkWord (r : WordReceipt) (j p w : ℕ) : Bool :=
+  (List.range 16).all (fun v => !(possible r j w v) || decide (r.score j p w v ≤ r.budget j p))
+
+def WordReceipt.checkBlock (r : WordReceipt) (j p g : ℕ) : Bool :=
+  (List.range 4).all (fun i => r.checkWord j p (4*g+i))
+
+def WordReceipt.packOK (r : WordReceipt) (j p : ℕ) : Prop :=
+  ∀ g<4, r.checkBlock j p g=true
+
+def WordReceipt.tableOK (r : WordReceipt) : Prop :=
+  ∀ j < r.grid, ∀ p<2, r.packOK j p
+
+theorem WordReceipt.localBound (r : WordReceipt) (table : r.tableOK) {j p w v : ℕ}
+    (hj : j < r.grid) (hp : p<2) (hw : w<16) (hv : v<16) (can : possible r j w v=true) :
+    r.score j p w v ≤ r.budget j p := by
+  have block := table j hj p hp (w/4) (by omega)
+  have small := List.all_eq_true.mp block (w%4) (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
+  have eq : 4*(w/4)+w%4=w := by omega
+  rw [eq] at small
+  have value := List.all_eq_true.mp small v (List.mem_range.mpr hv)
+  simpa [can] using value
+
+def WordReceipt.numeric (r : WordReceipt) : Bool :=
+  let load : ℤ := (r.cuts.map (fun k => (k.1:ℤ)*k.2)).sum
+  let packs := r.budgets.toList.sum
+  decide (0 < r.den ∧ (r.cuts.map Prod.snd).sum=r.den ∧
+    2*(r.clipEven+r.clipOdd)=r.den ∧ r.budgets.size=2*r.grid ∧
+    8*(r.grid:ℤ)*10800*r.den ≤
+      4*10800*1000*((r.clipEven:ℤ)+r.clipOdd)*r.index - 10800*1000*load -
+      8*(r.grid:ℤ)*1000*3601*r.residue - 2*10800*1000*packs)
 
 namespace FastBank2
 
@@ -35978,6 +36942,44 @@ theorem geometry0 (g : ℕ) (h : g<4) : geometryBlock shape0 rows0 g=true := by
   · exact geom0b2
   · exact geom0b3
 
+noncomputable def shape1 : AngularShape := ⟨false,[true,true,true],[true,true,false],[true,true,true],[true,true,true]⟩
+
+noncomputable def rows1 : List ℕ := [65279,19,255,17,255,17,3,1,0,3585,65025,513,0,0,0,0]
+
+private theorem geom1b0 : geometryBlock shape1 rows1 0=true := by decide +kernel
+
+private theorem geom1b1 : geometryBlock shape1 rows1 1=true := by decide +kernel
+
+private theorem geom1b2 : geometryBlock shape1 rows1 2=true := by decide +kernel
+
+private theorem geom1b3 : geometryBlock shape1 rows1 3=true := by decide +kernel
+
+theorem geometry1 (g : ℕ) (h : g<4) : geometryBlock shape1 rows1 g=true := by
+  interval_cases g
+  · exact geom1b0
+  · exact geom1b1
+  · exact geom1b2
+  · exact geom1b3
+
+noncomputable def shape2 : AngularShape := ⟨true,[true,true,true],[true,true,false],[true,true,true],[true,true,true]⟩
+
+noncomputable def rows2 : List ℕ := [65279,4609,65025,4097,65025,4097,513,1,0,15,255,3,0,0,0,0]
+
+private theorem geom2b0 : geometryBlock shape2 rows2 0=true := by decide +kernel
+
+private theorem geom2b1 : geometryBlock shape2 rows2 1=true := by decide +kernel
+
+private theorem geom2b2 : geometryBlock shape2 rows2 2=true := by decide +kernel
+
+private theorem geom2b3 : geometryBlock shape2 rows2 3=true := by decide +kernel
+
+theorem geometry2 (g : ℕ) (h : g<4) : geometryBlock shape2 rows2 g=true := by
+  interval_cases g
+  · exact geom2b0
+  · exact geom2b1
+  · exact geom2b2
+  · exact geom2b3
+
 noncomputable def shape3 : AngularShape := ⟨true,[true,true,true],[true,true,false],[true,true,false],[true,true,true]⟩
 
 noncomputable def rows3 : List ℕ := [3839,513,3585,1,3585,1,513,1,0,15,255,3,0,0,0,0]
@@ -35996,6 +36998,25 @@ theorem geometry3 (g : ℕ) (h : g<4) : geometryBlock shape3 rows3 g=true := by
   · exact geom3b1
   · exact geom3b2
   · exact geom3b3
+
+noncomputable def shape4 : AngularShape := ⟨true,[true,true,true],[true,true,true],[true,true,false],[true,true,true]⟩
+
+noncomputable def rows4 : List ℕ := [3839,513,3585,1,3585,1,513,1,0,15,255,3,255,3,15,3]
+
+private theorem geom4b0 : geometryBlock shape4 rows4 0=true := by decide +kernel
+
+private theorem geom4b1 : geometryBlock shape4 rows4 1=true := by decide +kernel
+
+private theorem geom4b2 : geometryBlock shape4 rows4 2=true := by decide +kernel
+
+private theorem geom4b3 : geometryBlock shape4 rows4 3=true := by decide +kernel
+
+theorem geometry4 (g : ℕ) (h : g<4) : geometryBlock shape4 rows4 g=true := by
+  interval_cases g
+  · exact geom4b0
+  · exact geom4b1
+  · exact geom4b2
+  · exact geom4b3
 
 noncomputable def shape5 : AngularShape := ⟨true,[true,true,true],[true,true,true],[true,true,true],[true,true,true]⟩
 
@@ -36035,12 +37056,85 @@ theorem geometry6 (g : ℕ) (h : g<4) : geometryBlock shape6 rows6 g=true := by
   · exact geom6b2
   · exact geom6b3
 
+noncomputable def shape7 : AngularShape := ⟨false,[true,true,true],[true,true,false],[true,true,false],[true,true,false]⟩
+
+noncomputable def rows7 : List ℕ := [3599,3,15,1,15,1,3,1,0,3585,3585,513,0,0,0,0]
+
+private theorem geom7b0 : geometryBlock shape7 rows7 0=true := by decide +kernel
+
+private theorem geom7b1 : geometryBlock shape7 rows7 1=true := by decide +kernel
+
+private theorem geom7b2 : geometryBlock shape7 rows7 2=true := by decide +kernel
+
+private theorem geom7b3 : geometryBlock shape7 rows7 3=true := by decide +kernel
+
+theorem geometry7 (g : ℕ) (h : g<4) : geometryBlock shape7 rows7 g=true := by
+  interval_cases g
+  · exact geom7b0
+  · exact geom7b1
+  · exact geom7b2
+  · exact geom7b3
+
+noncomputable def shape8 : AngularShape := ⟨true,[true,true,true],[true,true,false],[true,true,false],[true,true,false]⟩
+
+noncomputable def rows8 : List ℕ := [3599,513,3585,1,3585,1,513,1,0,15,15,3,0,0,0,0]
+
+private theorem geom8b0 : geometryBlock shape8 rows8 0=true := by decide +kernel
+
+private theorem geom8b1 : geometryBlock shape8 rows8 1=true := by decide +kernel
+
+private theorem geom8b2 : geometryBlock shape8 rows8 2=true := by decide +kernel
+
+private theorem geom8b3 : geometryBlock shape8 rows8 3=true := by decide +kernel
+
+theorem geometry8 (g : ℕ) (h : g<4) : geometryBlock shape8 rows8 g=true := by
+  interval_cases g
+  · exact geom8b0
+  · exact geom8b1
+  · exact geom8b2
+  · exact geom8b3
+
+noncomputable def shape9 : AngularShape := ⟨true,[true,true,false],[true,true,false],[true,true,false],[true,true,false]⟩
+
+noncomputable def rows9 : List ℕ := [3599,513,3585,1,0,0,0,0,0,15,15,3,0,0,0,0]
+
+private theorem geom9b0 : geometryBlock shape9 rows9 0=true := by decide +kernel
+
+private theorem geom9b1 : geometryBlock shape9 rows9 1=true := by decide +kernel
+
+private theorem geom9b2 : geometryBlock shape9 rows9 2=true := by decide +kernel
+
+private theorem geom9b3 : geometryBlock shape9 rows9 3=true := by decide +kernel
+
+theorem geometry9 (g : ℕ) (h : g<4) : geometryBlock shape9 rows9 g=true := by
+  interval_cases g
+  · exact geom9b0
+  · exact geom9b1
+  · exact geom9b2
+  · exact geom9b3
+
+noncomputable def shape10 : AngularShape := ⟨true,[true,true,false],[true,true,false],[true,true,false],[true,true,true]⟩
+
+noncomputable def rows10 : List ℕ := [3839,513,3585,1,0,0,0,0,0,15,255,3,0,0,0,0]
+
+private theorem geom10b0 : geometryBlock shape10 rows10 0=true := by decide +kernel
+
+private theorem geom10b1 : geometryBlock shape10 rows10 1=true := by decide +kernel
+
+private theorem geom10b2 : geometryBlock shape10 rows10 2=true := by decide +kernel
+
+private theorem geom10b3 : geometryBlock shape10 rows10 3=true := by decide +kernel
+
+theorem geometry10 (g : ℕ) (h : g<4) : geometryBlock shape10 rows10 g=true := by
+  interval_cases g
+  · exact geom10b0
+  · exact geom10b1
+  · exact geom10b2
+  · exact geom10b3
+
 end FastBank2
 
 end MixedWords
-
-/- Source: lean/AstraRemoval.lean -/
-/- The integer triangle-removal estimate for two-summand conflicts. -/
 
 section
 namespace PairRemoval
@@ -36061,6 +37155,12 @@ private noncomputable def indices {ι : Type*} (N : ℕ) (I : Finset ι) (U V : 
     Finset (Vertex N × Vertex N × Vertex N) := by
   classical
   exact univ.filter fun t => ∃ i ∈ I, t.2.1.val = t.1.val + U i ∧ t.2.2.val = t.2.1.val + V i
+
+private theorem mem_indices {ι : Type*} {N : ℕ} {I : Finset ι} {U V : ι → ℕ}
+    {a b c : Vertex N} :
+    (a, b, c) ∈ indices N I U V ↔ ∃ i ∈ I, b.val = a.val + U i ∧ c.val = b.val + V i := by
+  classical
+  simp [indices]
 
 private theorem indices_disjoint {ι : Type*} {I : Finset ι} {U V : ι → ℕ}
     (iu : Set.InjOn U I) (iv : Set.InjOn V I) (ius : Set.InjOn (fun i => U i + V i) I) (N : ℕ) :
@@ -36167,8 +37267,6 @@ private theorem clique_card_upper {ι : Type*} {N q : ℕ} {A : Finset ℕ} {I :
   apply hc.trans
   simpa [Vertex] using Nat.mul_le_mul_left (3 * N + 1) (markedPairs_card_le hAN)
 
-/-- In separated ranges the number of disjoint aligned two-summand witnesses has
-arbitrarily small density. The cutoff is uniform in the quotient, sets, and maps. -/
 theorem separated_pair_patterns_sparse {ε : ℝ} (hε : 0 < ε) :
     ∃ N₀ : ℕ, ∀ {N q : ℕ} {A : Finset ℕ} {I : Finset ℕ} {D U V : ℕ → ℕ},
       N₀ ≤ N → 0 < q → A ⊆ Icc 1 N → PR 3 A →
@@ -36287,10 +37385,6 @@ private theorem same_bucket {x y W : ℕ} (hw : 0 < W) (he : x / W = y / W) : x 
   rw [he] at h₁
   omega
 
-/-- On a bounded physical scale, simultaneous occupation of an affine divisor and
-two strictly larger affine summands costs arbitrarily small parameter mass.
-All three slopes may be signed. The two summand functions may coincide.
-The cutoff is uniform even in the integer coefficients and positive quotient. -/
 theorem affine_pair_patterns_sparse (C : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ b₀ : ℕ, ∀ {b N q : ℕ} {A I : Finset ℕ} {D U V : ℕ → ℕ} {a s c r e t : ℤ},
       b₀ ≤ b → N ≤ C * b → 0 < q → A ⊆ Icc 1 N → PR 3 A →
@@ -36392,10 +37486,6 @@ theorem affine_pair_patterns_sparse (C : ℕ) {ε : ℝ} (hε : 0 < ε) :
 end PairRemoval
 end
 
-/- Source: lean/AstraOccupancyExceptions.lean -/
-/- Sparsity of a finite family of two-summand conflicts on the original ray
-parameters, with a uniform bound for their contribution to the complete sum. -/
-
 namespace OccupancyExceptions
 
 open Finset AstraOddCertificates.Short
@@ -36462,8 +37552,6 @@ def PairFreeAt (A : Finset ℕ) (b t L H Q : ℕ) : Prop :=
   ∀ (d u v : Form) (q : ℕ), FormBounded L H d → FormBounded L H u → FormBounded L H v →
     0<q → q≤Q → ¬(PairTemplate.mk d u v q).realized A b t
 
-/-- Physical membership witnesses and the two integer coefficient identities
-can be passed directly by a finite occupancy-state checker. -/
 private noncomputable def forms (L H : ℕ) : Finset Form := by
   classical
   exact ((range (L+1)) ×ˢ (Icc (-(H:ℤ)) (H:ℤ))).image (fun v => ⟨v.1,v.2⟩)
@@ -36479,8 +37567,6 @@ private theorem bounded_mem {L H : ℕ} {f : Form} (h : FormBounded L H f) : f�
   exact Finset.mem_image.mpr ⟨(f.n,f.h),Finset.mem_product.mpr
     ⟨Finset.mem_range.mpr (by have := h.1; omega),Finset.mem_Icc.mpr (abs_le.mp ha)⟩,rfl⟩
 
-/-- All affine donors and operands with bounded level and signed slope are
-covered at once. The original parameter set may be any finite set of naturals. -/
 theorem bounded_trim (C L H Q : ℕ) {ε : ℝ} (hε : 0<ε) :
     ∃ b₀ : ℕ, ∀ {b N : ℕ} {A : Finset ℕ} (T : Finset ℕ),
       b₀≤b → N≤C*b → A⊆Icc 1 N → PR 3 A →
@@ -36498,8 +37584,6 @@ theorem bounded_trim (C L H Q : ℕ) {ε : ℝ} (hε : 0<ε) :
       Finset.mem_product.mpr ⟨bounded_mem hv,Finset.mem_range.mpr (Nat.lt_succ_of_le hQ)⟩⟩⟩,rfl⟩
   exact result t ht he _ hits ⟨hq,hd.2.1,hu.2.1,hv.2.1⟩
 
-/-- Any telescoping terms in the original sum retain their full domain. Only
-the pointwise gap at an exceptional parameter incurs a charge. -/
 theorem sum_le_with_exceptions {α R : Type*} [DecidableEq α] [CommRing R] [LinearOrder R]
     [IsStrictOrderedRing R] {T E : Finset α} {F G : α → R} {K : R} (hET : E⊆T)
     (good : ∀ t∈T \ E, F t≤G t) (loss : ∀ t∈T, F t-G t≤K) :
@@ -36517,9 +37601,6 @@ theorem sum_le_with_exceptions {α R : Type*} [DecidableEq α] [CommRing R] [Lin
 
 end OccupancyExceptions
 
-/- Source: lean/AstraMixedMiddleLowClashes.lean -/
-/- Realisation of the ten minimal forbidden subsets of two three-lift columns. -/
-
 namespace MixedWords
 
 open Finset AstraOddCertificates.Short OccupancyExceptions
@@ -36536,7 +37617,93 @@ theorem form_site {A : Finset ℕ} {b t mag i : ℕ} {s : Bool} (h : mag*t≤b)
   refine ⟨_,site,?_⟩
   cases s <;> simp [rawSite,slotForm,Form.value,Nat.cast_sub h] <;> ring
 
+def pairTest (d x y : Form) (q : ℕ) : Bool :=
+  decide (d.n≤13 ∧ d.h≠0 ∧ d.h.natAbs≤2 ∧ x.n≤13 ∧ x.h≠0 ∧ x.h.natAbs≤2 ∧
+    y.n≤13 ∧ y.h≠0 ∧ y.h.natAbs≤2 ∧ 0<q ∧ q≤4 ∧ x.n+y.n=q*d.n ∧
+    x.h+y.h=(q:ℤ)*d.h ∧ d.before x=true ∧ d.before y=true)
+
+theorem pair_ban {A : Finset ℕ} {b t q : ℕ} (free : PairFreeAt A b t 13 2 4) (ht : 0<t)
+    (hb : 2*t<b) {d x y : Form} (valid : pairTest d x y q=true) (a : present A b t d)
+    (u : present A b t x) (v : present A b t y) : False := by
+  obtain ⟨d₁,d₂,d₃,x₁,x₂,x₃,y₁,y₂,y₃,q₁,q₂,level,slope,lx,ly⟩ := of_decide_eq_true valid
+  have tpos : (0:ℤ)<t := by exact_mod_cast ht
+  have bpos : 2*(t:ℤ)<b := by exact_mod_cast hb
+  exact free.exclude_present ⟨d₁,d₂,d₃⟩ ⟨x₁,x₂,x₃⟩ ⟨y₁,y₂,y₃⟩ q₁ q₂ level slope a u v
+    (Form.value_lt lx tpos bpos) (Form.value_lt ly tpos bpos)
+
+def threeTest (d x y z : Form) (q : ℕ) : Bool :=
+  decide (x.n+y.n+z.n=q*d.n ∧ x.h+y.h+z.h=(q:ℤ)*d.h ∧
+    d.before x=true ∧ d.before y=true ∧ d.before z=true)
+
+theorem three_ban {A : Finset ℕ} {b t q : ℕ} (pr : PR 3 A) (ht : 0<t) (hb : 2*t<b)
+    {d x y z : Form} (valid : threeTest d x y z q=true) (a : present A b t d)
+    (u : present A b t x) (v : present A b t y) (w : present A b t z) : False := by
+  obtain ⟨level,slope,lx,ly,lz⟩ := of_decide_eq_true valid
+  obtain ⟨a,ha,ea⟩ := a
+  obtain ⟨u,hu,eu⟩ := u
+  obtain ⟨v,hv,ev⟩ := v
+  obtain ⟨w,hw,ew⟩ := w
+  have tpos : (0:ℤ)<t := by exact_mod_cast ht
+  have bpos : 2*(t:ℤ)<b := by exact_mod_cast hb
+  have h₁ := Form.value_lt lx tpos bpos
+  have h₂ := Form.value_lt ly tpos bpos
+  have h₃ := Form.value_lt lz tpos bpos
+  rw [←ea,←eu] at h₁
+  rw [←ea,←ev] at h₂
+  rw [←ea,←ew] at h₃
+  apply pr3_ne_sum_mul pr ha hu hv hw (by exact_mod_cast h₁) (by exact_mod_cast h₂)
+    (by exact_mod_cast h₃) (q:=q)
+  have l : (x.n:ℤ)+y.n+z.n=(q:ℤ)*d.n := by exact_mod_cast level
+  have eq : (u:ℤ)+v+w=(q:ℤ)*a := by
+    rw [ea,eu,ev,ew]
+    dsimp only [Form.value]
+    linear_combination (b:ℤ)*l+(t:ℤ)*slope
+  exact_mod_cast eq
+
+theorem plus_legal {A : Finset ℕ} {b t w v : ℕ} (pr : PR 3 A)
+    (free : PairFreeAt A b t 13 2 4) (ht : 0<t) (hb : 2*t<b)
+    (W : ∀ i<3, atBit w i=true → present A b t (slotForm false 1 i))
+    (V : ∀ i<3, atBit v i=true → present A b t (slotForm false 2 i)) : forbiddenPositive w v=false := by
+  cases e : forbiddenPositive w v with
+  | false => rfl
+  | true =>
+    exfalso
+    simp only [forbiddenPositive,Bool.or_eq_true,Bool.and_eq_true,or_assoc,and_assoc] at e
+    rcases e with ⟨a,c,d⟩ | ⟨a,c,d⟩ | ⟨a,c⟩ | ⟨a,c,d⟩ | ⟨a,c,d⟩ | ⟨a,c,d⟩
+    · exact pair_ban free ht hb (q:=3) (by decide) (W 0 (by decide) a) (W 1 (by decide) c) (V 0 (by decide) d)
+    · exact pair_ban free ht hb (q:=4) (by decide) (W 0 (by decide) a) (V 0 (by decide) c) (V 2 (by decide) d)
+    · exact pair_ban free ht hb (q:=4) (by decide) (W 0 (by decide) a) (V 1 (by decide) c) (V 1 (by decide) c)
+    · exact three_ban pr ht hb (q:=5) (by decide) (W 0 (by decide) a) (W 2 (by decide) c)
+        (V 0 (by decide) d) (V 0 (by decide) d)
+    · exact pair_ban free ht hb (q:=3) (by decide) (W 1 (by decide) a) (W 2 (by decide) c) (V 2 (by decide) d)
+    · exact three_ban pr ht hb (q:=4) (by decide) (W 1 (by decide) a) (W 2 (by decide) c)
+        (W 2 (by decide) c) (V 1 (by decide) d)
+
+theorem minus_legal {A : Finset ℕ} {b t w v : ℕ} (pr : PR 3 A)
+    (free : PairFreeAt A b t 13 2 4) (ht : 0<t) (hb : 2*t<b)
+    (W : ∀ i<3, atBit w i=true → present A b t (slotForm true 1 i))
+    (V : ∀ i<3, atBit v i=true → present A b t (slotForm true 2 i)) : forbiddenNegative w v=false := by
+  cases e : forbiddenNegative w v with
+  | false => rfl
+  | true =>
+    exfalso
+    simp only [forbiddenNegative,Bool.or_eq_true,Bool.and_eq_true,or_assoc,and_assoc] at e
+    rcases e with ⟨a,c,d⟩ | ⟨a,c⟩ | ⟨a,c,d⟩ | ⟨a,c,d⟩
+    · exact pair_ban free ht hb (q:=3) (by decide) (W 0 (by decide) a) (W 1 (by decide) c) (V 1 (by decide) d)
+    · exact pair_ban free ht hb (q:=4) (by decide) (W 0 (by decide) a) (V 2 (by decide) c) (V 2 (by decide) c)
+    · exact three_ban pr ht hb (q:=5) (by decide) (W 0 (by decide) a) (W 2 (by decide) c)
+        (V 1 (by decide) d) (V 1 (by decide) d)
+    · exact three_ban pr ht hb (q:=4) (by decide) (W 1 (by decide) a) (W 2 (by decide) c)
+        (W 2 (by decide) c) (V 2 (by decide) d)
+
 def actualFlip (b t : ℕ) := decide (b≤4*t)
+
+theorem folded_in_rays {b t : ℕ} (ho : Odd b) (ht : t∈rays b) : folded b t∈rays b := by
+  obtain ⟨n,hn⟩ := ho
+  have mem := Finset.mem_Icc.mp ht
+  apply Finset.mem_Icc.mpr
+  unfold folded
+  split <;> omega
 
 theorem doubled_slot {b t : ℕ} (ht : t∈rays b) (s : Bool) (i : ℕ) :
     liftSite b (folded b t) s i = rawSite b t (xor s (actualFlip b t)) 2 i := by
@@ -36551,11 +37718,38 @@ theorem raw_residue {b t d i : ℕ} (h : d*t≤b) (s : Bool) :
     ((rawSite b t s d i : ℕ):ZMod b)=if s then -((d:ZMod b)*t) else (d:ZMod b)*t := by
   cases s <;> simp [rawSite,Nat.cast_sub h]
 
-end MixedWords
+theorem compatible_sides {A : Finset ℕ} {b t : ℕ} [NeZero b] (hb : b∈A) (odd : Odd b)
+    (pr : PR 3 A) (ht : t∈rays b) :
+    let U := cleanThreeTail A b
+    let w := word U b t 3
+    let v := word U b (folded b t) 3
+    w≠0 → v≠0 → negCode w=xor (negCode v) (actualFlip b t) := by
+  intro U w v hw hv
+  have low := Finset.mem_Icc.mp ht
+  let s := negCode w
+  let d := xor (negCode v) (actualFlip b t)
+  let B := U.image (fun x : ℕ => (x:ZMod b))
+  have h₁ : (if s then -(t:ZMod b) else (t:ZMod b))∈B := by
+    obtain ⟨i,_,hi⟩ := word_live hw
+    change liftSite b t s i∈U at hi
+    have h : ((rawSite b t s 1 i : ℕ):ZMod b)∈B := Finset.mem_image_of_mem _ (by simpa [rawSite,liftSite] using hi)
+    simpa only [raw_residue (show 1*t≤b by omega) s,Nat.cast_one,one_mul] using h
+  have h₂ : (if d then -(2*(t:ZMod b)) else 2*t)∈B := by
+    obtain ⟨i,_,hi⟩ := word_live hv
+    rw [doubled_slot ht] at hi
+    have h : ((rawSite b t d 2 i : ℕ):ZMod b)∈B := Finset.mem_image_of_mem _ hi
+    simpa only [raw_residue (show 2*t≤b by omega) d,Nat.cast_ofNat] using h
+  have no : ∀ x : ZMod b, -x∈B → 2*x∉B := (cleanThreeTail_signed hb pr).2
+  change s=d
+  cases hs : s <;> cases hd : d
+  · rfl
+  · simp only [hs,hd,Bool.false_eq_true,ite_false,ite_true] at h₁ h₂
+    exact False.elim ((no (-(t:ZMod b)) (by rw [neg_neg]; exact h₁)) (by rw [mul_neg]; exact h₂))
+  · simp only [hs,hd,Bool.false_eq_true,ite_false,ite_true] at h₁ h₂
+    exact False.elim ((no (t:ZMod b) h₁) h₂)
+  · rfl
 
-/- Source: lean/AstraMixedWordGeometry.lean -/
-/- The angular cells and parities of the actual one- and two-slope lifts in
-the complete occupancy states. An odd modulus misses every dyadic boundary. -/
+end MixedWords
 
 namespace MixedWords
 
@@ -36715,7 +37909,6 @@ theorem ray_pack_error {b m j p : ℕ} (hb : 0<b) (hm : 0 < m) (hj : j < m) (hp 
   · have hh := (le_div_iff₀ den).mpr (show ((n:ℝ)-2)*(4*m)≤b by nlinarith only [lower,mr.le])
     linarith only [hh]
 
-/-- The flat price-array index used when summing all signed pack intercepts. -/
 theorem flat_ray_pack_error {b m q : ℕ} (hb : 0<b) (hm : 0 < m) (hq : q<2*m) :
     |(((Icc 1 (b/2)).filter (fun t : ℕ => 2*rayIndex m b t+t%2=q)).card:ℝ)-(b:ℝ)/(4*m)|≤2 := by
   have eq : (Icc 1 (b/2)).filter (fun t : ℕ => 2*rayIndex m b t+t%2=q)=
@@ -36732,6 +37925,11 @@ theorem flat_ray_pack_error {b m q : ℕ} (hb : 0<b) (hm : 0 < m) (hq : q<2*m) :
   rw [eq]
   exact ray_pack_error hb hm (by omega) (by omega)
 
+theorem cell_lower_cut {b m y k : ℕ} (hb : 0<b) (hy : 0 < m*y) :
+    k ≤ cellOf m b y ↔ k*b < m*y := by
+  unfold cellOf
+  rw [Nat.le_div_iff_mul_le hb]; omega
+
 theorem cell_upper_cut {b m y k : ℕ} (hb : 0<b) :
     cellOf m b y≤k ↔ m*y≤(k+1)*b := by
   have pos : 0<(k+1)*b := by positivity
@@ -36741,9 +37939,6 @@ theorem cell_upper_cut {b m y k : ℕ} (hb : 0<b) :
   omega
 
 end MixedWords
-
-/- Source: lean/AstraMixedMiddleLowFit.lean -/
-/- Every nonexceptional pair of actual states is one of the certified local configurations. -/
 
 namespace MixedWords
 
@@ -36825,9 +38020,6 @@ theorem possible_pair {A : Finset ℕ} {b N t : ℕ} [NeZero b] (r : WordReceipt
     simp [zw,zv,e,ed,good]
 
 end MixedWords
-
-/- Source: lean/AstraMixedMiddleLowWord16E52.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
 
 namespace MixedWords
 
@@ -37462,9 +38654,6 @@ theorem word16E52Table : word16E52.tableOK := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowWord16E53.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
-
 namespace MixedWords
 
 namespace FastReceipt16E53
@@ -38098,9 +39287,6 @@ theorem word16E53Table : word16E53.tableOK := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowWord16E54.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
-
 namespace MixedWords
 
 namespace FastReceipt16E54
@@ -38733,9 +39919,6 @@ theorem word16E54Table : word16E54.tableOK := by
   · exact word16E54P15
 
 end MixedWords
-
-/- Source: lean/AstraMixedMiddleLowWord32E110.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
 
 namespace MixedWords
 
@@ -39978,9 +41161,6 @@ theorem word32E110Table : word32E110.tableOK := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowWord32E111.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
-
 namespace MixedWords
 
 namespace FastReceipt32E111
@@ -41222,9 +42402,6 @@ theorem word32E111Table : word32E111.tableOK := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowWord8E28.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
-
 namespace MixedWords
 
 namespace FastReceipt8E28
@@ -41553,9 +42730,6 @@ theorem word8E28Table : word8E28.tableOK := by
   · exact word8E28P7
 
 end MixedWords
-
-/- Source: lean/AstraMixedMiddleLowWord8E29.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
 
 namespace MixedWords
 
@@ -41886,9 +43060,6 @@ theorem word8E29Table : word8E29.tableOK := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowWord8E30.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
-
 namespace MixedWords
 
 namespace FastReceipt8E30
@@ -42217,9 +43388,6 @@ theorem word8E30Table : word8E30.tableOK := by
   · exact word8E30P7
 
 end MixedWords
-
-/- Source: lean/AstraMixedMiddleLowWord8E31.lean -/
-/- A complete two-lane occupancy certificate on one first-odd phase. -/
 
 namespace MixedWords
 
@@ -42550,10 +43718,15 @@ theorem word8E31Table : word8E31.tableOK := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowWordBank.lean -/
-/- The nine integer receipts cover every real height from 13/4 through 4. -/
-
 namespace MixedWords
+
+def WordReceipt.sizes (r : WordReceipt) : Bool :=
+  decide (r.grid=8 ∨ r.grid=16 ∨ r.grid=32) && decide (r.den≤68) &&
+  (r.cuts.all (fun k => decide (r.grid≤k.1 ∧ k.1 ≤ r.index))) &&
+  r.potential.all (fun x => decide (-512≤x ∧ x≤512)) &&
+  r.budgets.all (fun x => decide (-512≤x ∧ x≤512))
+
+def WordReceipt.good (r : WordReceipt) : Prop := r.tableOK ∧ r.numeric=true ∧ r.sizes=true
 
 private theorem word16E52Good : word16E52.good :=
   ⟨word16E52Table,word16E52Numeric,by decide +kernel⟩
@@ -42605,9 +43778,6 @@ theorem select_word_receipt {N b : ℕ} (lo : 13*b≤4*N) (hi : N≤4*b) :
 
 end MixedWords
 
-/- Source: lean/AstraLanePacks.lean -/
-/- Folded doubling on positive representatives and the exact mod-four pack capacities. -/
-
 section
 
 open Finset
@@ -42639,15 +43809,29 @@ theorem sum_fold_double {M : Type*} [AddCommMonoid M] (b : ℕ) (hb : Odd b) (f 
 
 end
 
-/- Source: lean/AstraMixedWordArithmetic.lean -/
-/- Summing signed state potentials and the weighted physical inequalities in arbitrary odd-ratio cells. -/
-
 namespace MixedWords
 
 open Finset
 
+def cutMass (cuts : List (ℕ×ℕ)) : ℕ := (cuts.map Prod.snd).sum
+
+def cutMoment (cuts : List (ℕ×ℕ)) : ℕ := (cuts.map (fun x => x.1*x.2)).sum
+
 noncomputable def weightedCuts (cuts : List (ℕ×ℕ)) (f : ℕ → ℝ) : ℝ :=
   (cuts.map (fun x => (x.2:ℝ)*f x.1)).sum
+
+theorem weightedCuts_lower (cuts : List (ℕ×ℕ)) (Q : ℕ → ℝ) (A B : ℝ)
+    (lo : ∀ x∈cuts, A-(x.1:ℝ)*B≤Q x.1) :
+    (cutMass cuts:ℝ)*A-(cutMoment cuts:ℝ)*B≤weightedCuts cuts Q := by
+  induction cuts with
+  | nil => simp [cutMass,cutMoment,weightedCuts]
+  | cons x xs ih =>
+    have hh := mul_le_mul_of_nonneg_left (lo x (List.mem_cons_self ..)) (Nat.cast_nonneg (α:=ℝ) x.2)
+    have ht := ih (fun y hy => lo y (List.mem_cons_of_mem _ hy))
+    change (↑(x.2+cutMass xs):ℝ)*A-(↑(x.1*x.2+cutMoment xs):ℝ)*B ≤
+      (x.2:ℝ)*Q x.1 + weightedCuts xs Q
+    push_cast
+    nlinarith only [hh,ht]
 
 theorem signed_pack_intercepts {α : Type*} [DecidableEq α] (T : Finset α) (n : ℕ)
     (pack : α → ℕ) (maps : ∀ x∈T, pack x<n) (price : ℕ → ℝ) (mean delta : ℝ)
@@ -42666,26 +43850,167 @@ theorem signed_pack_intercepts {α : Type*} [DecidableEq α] (T : Finset α) (n 
   · rw [abs_of_nonpos h]
     nlinarith only [mul_le_mul_of_nonpos_right low h]
 
-end MixedWords
+theorem folded_packet_bound (b : ℕ) (hb : Odd b) (obj pot toll extra : ℕ → ℝ)
+    (localBound : ∀ t∈Icc 1 (b/2), obj t ≤ toll t+extra t+
+      pot (if 4*t<b then 2*t else b-2*t)-pot t) :
+    ∑ t∈Icc 1 (b/2), obj t ≤ (∑ t∈Icc 1 (b/2), toll t)+(∑ t∈Icc 1 (b/2),extra t) := by
+  have h := Finset.sum_le_sum localBound
+  simpa only [Finset.sum_sub_distrib,Finset.sum_add_distrib,Bounty.sum_fold_double b hb pot,
+    add_sub_cancel_right] using h
 
-/- Source: lean/AstraMixedReceiptArithmetic.lean -/
-/- Reading a receipt's integer slack and the physical cut bounds in the same units. -/
+theorem scalar_contradiction (cuts : List (ℕ×ℕ)) (grid idx den ce co res : ℕ)
+    (gpos : 0<grid) (hmass : cutMass cuts=den) (balance : den=2*(ce+co))
+    (Q : ℕ → ℝ) (N b Le Lo K ec el err budget gap : ℝ) (bpos : 0≤b)
+    (cut : ∀ x∈cuts, N/4-(x.1:ℝ)*b/(8*grid)-ec≤Q x.1)
+    (clipE : Le≤(N-(idx:ℝ)*b/grid)/2+el) (clipO : Lo≤(N-(idx:ℝ)*b/grid)/2+el)
+    (cap : K≤3601*b/10800)
+    (upper : weightedCuts cuts Q-(ce:ℝ)*Le-(co:ℝ)*Lo-(res:ℝ)*K≤b*(budget/(4*grid))+err)
+    (margin : budget/(4*grid)+gap*den ≤
+      ((ce:ℝ)+co)*idx/(2*grid)-(cutMoment cuts:ℝ)/(8*grid)-(res:ℝ)*3601/10800)
+    (room : err+(den:ℝ)*ec+((ce:ℝ)+co)*el<gap*den*b) : False := by
+  have gd : (grid:ℝ)≠0 := (Nat.cast_pos.mpr gpos).ne'
+  have low := weightedCuts_lower cuts Q (N/4-ec) (b/(8*grid)) (by
+    intro x hx
+    convert cut x hx using 1 <;> ring)
+  rw [hmass] at low
+  have bal : (den:ℝ)=2*((ce:ℝ)+co) := by exact_mod_cast balance
+  have e := mul_le_mul_of_nonneg_left clipE (Nat.cast_nonneg (α:=ℝ) ce)
+  have o := mul_le_mul_of_nonneg_left clipO (Nat.cast_nonneg (α:=ℝ) co)
+  have k := mul_le_mul_of_nonneg_left cap (Nat.cast_nonneg (α:=ℝ) res)
+  have m := mul_le_mul_of_nonneg_right margin bpos
+  have raw : b*(((ce:ℝ)+co)*idx/(2*grid)-(cutMoment cuts:ℝ)/(8*grid)-
+      (res:ℝ)*3601/10800)-(den:ℝ)*ec-((ce:ℝ)+co)*el ≤
+      weightedCuts cuts Q-(ce:ℝ)*Le-(co:ℝ)*Lo-(res:ℝ)*K := by
+    calc
+      _ = (den:ℝ)*(N/4-ec)-(cutMoment cuts:ℝ)*(b/(8*grid))-
+          (ce:ℝ)*((N-(idx:ℝ)*b/grid)/2+el)-(co:ℝ)*((N-(idx:ℝ)*b/grid)/2+el)-
+          (res:ℝ)*(3601*b/10800) := by rw [bal]; field_simp [gd]; ring
+      _ ≤ _ := by linarith only [low,e,o,k]
+  nlinarith only [raw,upper,m,room]
+
+end MixedWords
 
 namespace MixedWords
 
-end MixedWords
+theorem cutMoment_int (cuts : List (ℕ×ℕ)) :
+    ((cutMoment cuts:ℕ):ℤ)=(cuts.map (fun x => (x.1:ℤ)*x.2)).sum := by
+  induction cuts with
+  | nil => rfl
+  | cons t ts ih =>
+    change (↑(t.1*t.2+cutMoment ts):ℤ) = (t.1:ℤ)*t.2+_
+    rw [Nat.cast_add,Nat.cast_mul,ih]
+    rfl
 
-/- Source: lean/AstraMixedMiddleLowBounds.lean -/
-/- Uniform bounds on the signed local prices and the discarded parameter cost. -/
+theorem weighted_margin_of_integer (g i d e o r : ℕ) (load : ℕ) (packs : ℤ) (hpos : 0<g)
+    (integer : 8*(g:ℤ)*10800*d ≤ 4*10800*1000*((e:ℤ)+o)*i - 10800*1000*load -
+      8*(g:ℤ)*1000*3601*r-2*10800*1000*packs) :
+    (packs:ℝ)/(4*g)+(1/1000:ℝ)*d≤
+      ((e:ℝ)+o)*i/(2*g)-(load:ℝ)/(8*g)-(r:ℝ)*3601/10800 := by
+  have hreal : 8*(g:ℝ)*10800*d ≤ 4*10800*1000*((e:ℝ)+o)*i - 10800*1000*load -
+      8*(g:ℝ)*1000*3601*r-2*10800*1000*packs := by exact_mod_cast integer
+  have gd : (0:ℝ)<g := by exact_mod_cast hpos
+  field_simp [gd.ne']
+  nlinarith only [hreal]
+
+theorem WordReceipt.numeric_margin (r : WordReceipt) (hg : 0 < r.grid) (ok : r.numeric=true) :
+    0 < r.den ∧ cutMass r.cuts=r.den ∧ r.den=2*(r.clipEven+r.clipOdd) ∧
+    r.budgets.size=2*r.grid ∧
+    (r.budgets.toList.sum:ℝ)/(4*r.grid)+(1/1000:ℝ)*r.den≤
+      ((r.clipEven:ℝ)+r.clipOdd)*r.index/(2*r.grid)-(cutMoment r.cuts:ℝ)/(8*r.grid)-
+        (r.residue:ℝ)*3601/10800 := by
+  obtain ⟨hd,mass,bal,len,mar⟩ := of_decide_eq_true ok
+  refine ⟨hd,mass,bal.symm,len,?_⟩
+  apply weighted_margin_of_integer r.grid r.index r.den r.clipEven r.clipOdd r.residue _ _ hg
+  rwa [cutMoment_int]
+
+theorem WordReceipt.contradiction (r : WordReceipt) (hg : 0 < r.grid) (ok : r.numeric=true)
+    (Q : ℕ → ℝ) (N b Le Lo K ec el err : ℝ) (bpos : 0≤b)
+    (cut : ∀ x∈r.cuts, N/4-(x.1:ℝ)*b/(8*r.grid)-ec≤Q x.1)
+    (clipE : Le≤(N-(r.index:ℝ)*b/r.grid)/2+el) (clipO : Lo≤(N-(r.index:ℝ)*b/r.grid)/2+el)
+    (cap : K≤3601*b/10800)
+    (upper : weightedCuts r.cuts Q-(r.clipEven:ℝ)*Le-(r.clipOdd:ℝ)*Lo-(r.residue:ℝ)*K≤
+      b*((r.budgets.toList.sum:ℝ)/(4*r.grid))+err)
+    (room : err+(r.den:ℝ)*ec+((r.clipEven:ℝ)+r.clipOdd)*el<1/1000*(r.den:ℝ)*b) : False := by
+  obtain ⟨_,mass,bal,_,mar⟩ := r.numeric_margin hg ok
+  exact scalar_contradiction r.cuts r.grid r.index r.den r.clipEven r.clipOdd r.residue hg mass bal
+    Q N b Le Lo K ec el err _ (1/1000) bpos cut clipE clipO cap upper mar room
+
+end MixedWords
 
 namespace MixedWords
 
 open Finset
 
-end MixedWords
+theorem WordReceipt.size_facts (r : WordReceipt) (sz : r.sizes=true) :
+    (r.grid=8 ∨ r.grid=16 ∨ r.grid=32) ∧ r.den≤68 ∧
+    (∀ x∈r.cuts,r.grid≤x.1 ∧ x.1 ≤ r.index) ∧
+    r.potential.all (fun x => decide (-512≤x ∧ x≤512))=true ∧
+    r.budgets.all (fun x => decide (-512≤x ∧ x≤512))=true := by
+  simpa only [WordReceipt.sizes,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true,and_assoc] using sz
 
-/- Source: lean/AstraMixedMiddleLowBudget.lean -/
-/- The full-state potential cancels even on the sparse exceptional parameters. -/
+theorem lookup_small (xs : Array ℤ) (h : xs.all (fun x => decide (-512≤x ∧ x≤512))=true) (q : ℕ) :
+    -512≤xs[q]?.getD 0 ∧ xs[q]?.getD 0≤512 := by
+  by_cases hq : q<xs.size
+  · rw [getElem?_pos xs q hq,Option.getD_some]
+    exact of_decide_eq_true (Array.all_eq_true.mp h q hq)
+  · simp [getElem?_neg xs q hq]
+
+private theorem partial_weight (cuts : List (ℕ×ℕ)) (cell p : ℕ) :
+    (cuts.map (fun x => if x.1 ≤ cell ∨ p=1 then (x.2:ℤ) else 0)).sum≤(cutMass cuts:ℤ) := by
+  induction cuts with
+  | nil => simp [cutMass]
+  | cons x xs ih =>
+    simp only [cutMass,List.map_cons,List.sum_cons,Nat.cast_add] at ih ⊢
+    split <;> omega
+
+theorem WordReceipt.score_loss (r : WordReceipt) (num : r.numeric=true) (sz : r.sizes=true)
+    (j p w v : ℕ) : r.score j p w v-r.budget j p≤2000 := by
+  obtain ⟨mesh,hd,_,prices,budgets⟩ := r.size_facts sz
+  have grid : 0 < r.grid := by rcases mesh with h|h|h <;> omega
+  obtain ⟨_,mass,_,_,_⟩ := r.numeric_margin grid num
+  have slotBound (c p : ℕ) : r.slotWeight c p≤(r.den:ℤ) := by
+    have h := partial_weight r.cuts c p
+    rw [mass] at h
+    unfold WordReceipt.slotWeight
+    split
+    · split <;> omega
+    · omega
+  have each (i : ℕ) :
+      (if atBit w i then r.slotWeight (liftCell r.grid j (negCode w) false i) (liftParity p i (negCode w)) else 0)
+        ≤(r.den:ℤ) := by split <;> first | exact slotBound _ _ | omega
+  let f := fun i => if atBit w i then r.slotWeight (liftCell r.grid j (negCode w) false i)
+    (liftParity p i (negCode w)) else 0
+  have hs : r.siteScore j p w≤3*(r.den:ℤ) := by
+    have a : f 0≤(r.den:ℤ) := each 0
+    have b : f 1≤(r.den:ℤ) := each 1
+    have c : f 2≤(r.den:ℤ) := each 2
+    have nonneg : (0:ℤ)≤(if w=0 then 0 else (r.residue:ℤ)) := by split <;> positivity
+    change f 0+(f 1+(f 2+0))-(if w=0 then 0 else (r.residue:ℤ))≤_
+    linarith only [a,b,c,nonneg]
+  have src := lookup_small _ prices (16*(2*(j/2)+p)+w)
+  have dst := lookup_small _ prices (16*(2*(foldedCell r.grid j)+foldedParity r.grid j)+v)
+  have toll := lookup_small _ budgets (2*j+p)
+  unfold WordReceipt.score WordReceipt.price WordReceipt.budget
+  omega
+
+theorem array_sum_range (xs : Array ℤ) :
+    ∑ i∈range xs.size,xs[i]?.getD 0=xs.toList.sum := by
+  have list : List.ofFn (fun i : Fin xs.size => xs[i.val]?.getD 0)=xs.toList := by
+    apply List.ext_getElem
+    · simp
+    · intro i h h'
+      have hi : i<xs.size := by simpa using h
+      simp
+  have sum := congrArg List.sum list
+  rw [List.sum_ofFn,Finset.sum_fin_eq_sum_range] at sum
+  calc
+    _=∑ i∈range xs.size,if _h : i<xs.size then xs[i]?.getD 0 else 0 := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      simp only [Finset.mem_range.mp hi,dif_pos]
+    _= _ := sum
+
+end MixedWords
 
 namespace MixedWords
 
@@ -42697,6 +44022,43 @@ theorem receipt_grid {r : WordReceipt} (sz : r.sizes=true) :
   · exact ⟨⟨2,a⟩,by omega,by omega⟩
   · exact ⟨⟨3,a⟩,by omega,by omega⟩
   · exact ⟨⟨4,a⟩,by omega,by omega⟩
+
+theorem sum_receipt_budgets (r : WordReceipt) (good : r.good) (b : ℕ) (ho : Odd b) :
+    (∑ t∈rays b, (r.budget (rayIndex r.grid b t) (t%2):ℝ)) ≤
+      b*((r.budgets.toList.sum:ℝ)/(4*r.grid))+65536 := by
+  obtain ⟨tab,num,sz⟩ := good
+  obtain ⟨dyad,gp,gu⟩ := receipt_grid sz
+  obtain ⟨_,_,_,len,_⟩ := r.numeric_margin gp num
+  let pack := fun t => 2*rayIndex r.grid b t+t%2
+  let price := fun q : ℕ => ((r.budgets[q]?.getD 0 : ℤ):ℝ)
+  have maps (t : ℕ) (ht : t∈rays b) : pack t<2*r.grid := by
+    have idx := (dyadic_chart ho dyad ht).index_lt
+    dsimp only [pack]
+    omega
+  have counts (q : ℕ) (hq : q<2*r.grid) :
+      |(((rays b).filter (fun t => pack t=q)).card:ℝ)-(b:ℝ)/(4*r.grid)|≤2 := by
+    exact flat_ray_pack_error ho.pos gp hq
+  have upper := signed_pack_intercepts (rays b) (2*r.grid) pack maps price ((b:ℝ)/(4*r.grid)) 2 counts
+  have sum : ∑ q∈range (2*r.grid),price q=(r.budgets.toList.sum:ℝ) := by
+    have h := array_sum_range r.budgets
+    rw [len] at h
+    dsimp [price]
+    exact_mod_cast h
+  have bound (q : ℕ) : |price q|≤512 := by
+    have h := lookup_small _ (r.size_facts sz).2.2.2.2 q
+    apply abs_le.mpr
+    dsimp only [price]
+    constructor
+    · exact_mod_cast h.1
+    · exact_mod_cast h.2
+  have abs := Finset.sum_le_sum (s:=range (2*r.grid)) (fun q _ => bound q)
+  simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul,Nat.cast_mul,Nat.cast_ofNat] at abs
+  rw [sum] at upper
+  change (∑ t∈rays b,price (pack t))≤_
+  have gr : (r.grid:ℝ)≤32 := by exact_mod_cast gu
+  have reorder : (b:ℝ)/(4*r.grid)*(r.budgets.toList.sum:ℝ)=b*((r.budgets.toList.sum:ℝ)/(4*r.grid)) := by ring
+  rw [reorder] at upper
+  linarith only [upper,abs,gr]
 
 theorem total_site_budget {A : Finset ℕ} {b N : ℕ} [NeZero b] (r : WordReceipt) (good : r.good)
     (odd : Odd b) (hb : b∈A) (pr : PR 3 A) (hAN : A⊆Icc 1 N)
@@ -42741,9 +44103,6 @@ theorem total_site_budget {A : Finset ℕ} {b N : ℕ} [NeZero b] (r : WordRecei
   linarith only [real,family]
 
 end MixedWords
-
-/- Source: lean/AstraMixedMiddleLowWeights.lean -/
-/- The integer score of the actual first column is the weighted global count. -/
 
 namespace MixedWords
 
@@ -42799,10 +44158,43 @@ theorem sum_slotWeight (r : WordReceipt) (U : Finset ℕ) (cell : ℕ→ℕ) :
   rw [Finset.sum_sub_distrib,sum_cut_terms,sum_terminal_terms]
   ring
 
-end MixedWords
+private theorem list_range_sum (n : ℕ) (f : ℕ→ℤ) : ((List.range n).map f).sum=∑i∈range n,f i := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.range_succ,List.map_append,List.sum_append,Finset.sum_range_succ,ih]
+    simp
 
-/- Source: lean/AstraMixedMiddleLowGridRows.lean -/
-/- Clean sites have no ambiguity at the rational endpoints of a dyadic grid. -/
+theorem sum_siteScore {U : Finset ℕ} {b : ℕ} (r : WordReceipt) (odd : Odd b) (agree : coherent U b)
+    (window : ∀ y∈U, b<y ∧ y≤(3+1)*b ∧ y%b≠0) (j cell : ℕ→ℕ)
+    (grid : ∀ t∈rays b, ∀ i<3, ∀ s : Bool, cell (liftSite b t s i)=liftCell r.grid (j t) s false i)
+    (par : ∀ t∈rays b, ∀ i<3, ∀ s : Bool, liftSite b t s i%2=liftParity (t%2) i s) :
+    (∑ t∈rays b, r.siteScore (j t) (t%2) (word U b t 3))=
+      integerCuts r.cuts (fun i => (U.filter (fun y => i ≤ cell y ∨ y%2=1)).card)
+      -r.clipEven*(((U.filter (fun y => cell y=r.index ∧ y%2=0)).card:ℕ):ℤ)
+      -r.clipOdd*(((U.filter (fun y => cell y=r.index ∧ y%2=1)).card:ℕ):ℤ)
+      -r.residue*(((rays b).filter (fun t => word U b t 3≠0)).card:ℤ) := by
+  unfold WordReceipt.siteScore
+  rw [Finset.sum_sub_distrib]
+  have reg : (∑t∈rays b, if word U b t 3=0 then (0:ℤ) else r.residue)=
+      r.residue*(((rays b).filter (fun t => word U b t 3≠0)).card:ℤ) := by
+    rw [← weighted_indicator]
+    apply Finset.sum_congr rfl
+    intro t _
+    by_cases h : word U b t 3=0 <;> simp [h]
+  rw [reg,← sum_slotWeight]
+  congr 1
+  rw [← sum_lift_sites odd agree window (fun y => r.slotWeight (cell y) (y%2))]
+  apply Finset.sum_congr rfl
+  intro t ht
+  rw [list_range_sum]
+  apply Finset.sum_congr rfl
+  intro i hi
+  have ii := Finset.mem_range.mp hi
+  rw [grid t ht i ii,par t ht i ii]
+  rfl
+
+end MixedWords
 
 namespace MixedWords
 
@@ -42853,9 +44245,6 @@ theorem row_subjects (U : Finset ℕ) {b m : ℕ} (odd : Odd b) (hm : ∃ e : �
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowRows.lean -/
-/- The global counts in the normalized receipt are counts of original integer sites. -/
-
 namespace MixedWords
 
 open Finset
@@ -42893,7 +44282,6 @@ theorem actual_score_identity {A : Finset ℕ} {N b : ℕ} [NeZero b]
 
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowAllowance.lean -/
 namespace MixedWords
 
 def threeWordLoss (E : ℕ) : ℝ := 65536+68*((E:ℝ)+2)
@@ -42913,9 +44301,6 @@ theorem three_word_allowance {E marks bad b d e o : ℕ} (hd : 0<d) (dcap : d≤
 
 end MixedWords
 
-/- Source: lean/AstraValuationCuts.lean -/
-/- The induction constant cancels at every intermediate cut along multiples of two or four. -/
-
 section
 
 open Finset
@@ -42931,19 +44316,13 @@ theorem first_odd_before_two {S : Finset ℕ} {b : ℕ} (first : ∀ x∈S, x<b 
 
 end
 
-/- Source: lean/AstraMixedWordCuts.lean -/
-/- The induction and terminal clipping rows on the actual cleaned first-odd tail. -/
-
 namespace MixedWord
 
 open Finset
 
-/-- A grid cell beginning at `i/m` belongs to the upper side of the cut. -/
 def cutSites (U : Finset ℕ) (b m i d : ℕ) : Finset ℕ :=
   U.filter (fun x => i*b ≤ m*x ∨ ¬d ∣ x)
 
-/-- Count the earlier multiples by induction. Count every surviving later site once,
-and pay the actual pair marks and the odd reference once each. -/
 theorem actual_cut {A S : Finset ℕ} {N a b M E C m i d : ℕ}
     (h : ThreeReference A S N a b M E C) (hm : 0 < m) (hd : 0 < d)
     (lo : b ≤ i*b/m) (small : i*b/m/d < N) :
@@ -43051,9 +44430,6 @@ theorem terminal_clip {U : Finset ℕ} {b m i N p : ℕ} (hm : 0 < m) (high : �
 
 end MixedWord
 
-/- Source: lean/AstraMixedFourSixRows.lean -/
-/- Real-valued induction and terminal rows shared by the two-parity word certificates. -/
-
 namespace MixedWord
 
 open Finset
@@ -43100,9 +44476,6 @@ theorem terminal_clip_real {U : Finset ℕ} {b m i N p : ℕ} (hm : 0 < m)
 
 end MixedWord
 
-/- Source: lean/AstraWordErrorRoom.lean -/
-/- Choosing the fixed trim and the finite-size cutoff for a positive certificate margin. -/
-
 section
 
 theorem choose_word_error_room (K η : ℝ) (hη : 0<η) :
@@ -43140,9 +44513,6 @@ theorem choose_word_exception_rate (K η : ℝ) (hK : 0≤K) (hη : 0<η) :
   linarith only [h₁,h₂]
 
 end
-
-/- Source: lean/AstraMixedMiddleLow.lean -/
-/- The natural mixed first-odd conclusion throughout the third-to-fourth-period interval. -/
 
 namespace MixedWords
 
@@ -43227,9 +44597,24 @@ theorem middle_low_large :
   · linarith only [paid]
   · simpa only [E,show (1/1000:ℝ)/4=1/4000 by norm_num] using fits
 
+theorem first_odd_mixed_three_to_four :
+    ∃ M₀ : ℕ, ∀ M≥M₀, ∃ D : ℕ, ∀ C≥D, ∀ A S : Finset ℕ, ∀ N a b : ℕ,
+    ThreeReference A S N a b M (threeTrimLoss M) C → 3*b≤N → N≤4*b →
+      4*A.card≤N+C := by
+  obtain ⟨M₀,close⟩ := middle_low_large
+  refine ⟨M₀,?_⟩
+  intro M hm
+  obtain ⟨T,done⟩ := close M hm
+  refine ⟨16*T,?_⟩
+  intro C hC A S N a b h lo hi
+  by_cases enough : T≤b
+  · exact done C A S N a b h enough lo hi
+  · have count := Finset.card_le_card h.ambient
+    rw [Nat.card_Icc] at count
+    omega
+
 end MixedWords
 
-/- Source: lean/AstraMixedMiddleLowUniform.lean -/
 namespace MixedWords
 
 theorem uniform_three_to_four : UniformMixedRange (fun N b => 3*b≤N ∧ N≤4*b) := by
@@ -43243,9 +44628,6 @@ theorem uniform_three_to_four : UniformMixedRange (fun N b => 3*b≤N ∧ N≤4*
 
 end MixedWords
 
-/- Source: lean/AstraRemainingFourNine.lean -/
-/- The only remaining interval after the lower occupancy calculation. -/
-
 section
 
 theorem target_of_mid_four_nine
@@ -43254,9 +44636,6 @@ theorem target_of_mid_four_nine
   target_of_four_nine MixedWords.uniform_three_to_four mid
 
 end
-
-/- Source: lean/AstraMixedFourSixCell.lean -/
-/- Uniform original-set estimates from a weighted physical-word upper bound. -/
 
 namespace MixedWords.Long
 
@@ -43287,8 +44666,6 @@ noncomputable def physicalScore (K : ℕ) (r : WordReceipt) (A : Finset ℕ) (b 
     (r.clipOdd:ℝ)*(MixedWord.terminalSites U b r.grid r.index 1).card-
     (r.residue:ℝ)*((rays b).filter (fun t => word U b t K≠0)).card
 
-/-- At the upper edge of the phase the cutoff may pass N. Its halved
-endpoint still lies strictly below N, so the very same induction applies. -/
 theorem phase_cut {A S : Finset ℕ} {N a b M E C m i j : ℕ}
     (h : ThreeReference A S N a b M E C) (g2 : 2 ≤ m) (first : m ≤ i) (last : i ≤ j+1)
     (phase : j*b ≤ m*N) (fail : N+C < 4*A.card) :
@@ -43315,8 +44692,6 @@ theorem phase_cut {A S : Finset ℕ} {N a b M E C m i j : ℕ}
     nlinarith only [row]
   linarith only [bound]
 
-/-- A receipt can have its own finite price and exception costs. Increasing the
-original induction constant absorbs the resulting finite small-reference range. -/
 theorem uniform_of_score {K : ℕ} (r : WordReceipt) (g2 : 2 ≤ r.grid)
     (numeric : r.numeric=true) (cuts : ∀ x∈r.cuts, r.grid ≤ x.1 ∧ x.1 ≤ r.index+1)
     (height : r.index+1 ≤ (K+1)*r.grid) (F X : ℝ) (xpos : 0 ≤ X)
@@ -43386,15 +44761,9 @@ theorem uniform_of_score {K : ℕ} (r : WordReceipt) (g2 : 2 ≤ r.grid)
 
 end MixedWords.Long
 
-/- Source: lean/AstraMixedFourSixUniform.lean -/
-/- Passing the stronger natural first-odd estimate into the final target assembly. -/
-
 namespace MixedWords.Long
 
 end MixedWords.Long
-
-/- Source: lean/AstraMixedSixChecker.lean -/
-/- A packed lookup of joint occupation patterns for any number of physical lifts. -/
 
 namespace MixedWords.Long
 
@@ -43433,7 +44802,6 @@ def targetPrice (K : ℕ) (r : WordReceipt) (j v : ℕ) : ℤ :=
 def score (K : ℕ) (r : WordReceipt) (j p w v : ℕ) : ℤ :=
   sourceScore K r j p w+targetPrice K r j v
 
-/-- An unsigned row records all incompatible masks at the doubled residue. -/
 structure Blocked where
   positive : Array ℕ
   negative : Array ℕ
@@ -43446,7 +44814,6 @@ def possible (K : ℕ) (o : Blocked) (r : WordReceipt) (j w v : ℕ) : Bool :=
   sourceOK K r j w && targetOK K r j v &&
     !((side K o (reflected r.grid j) w (negative K v)).testBit (bits K v))
 
-/-- Each pair contains a target price and a bit set of unsigned target masks. -/
 structure Coloring where
   positive : List (ℤ × ℕ)
   negative : List (ℤ × ℕ)
@@ -43507,9 +44874,6 @@ theorem localBound (K : ℕ) (o : Blocked) (r : WordReceipt) (table : TableOK K 
     simp_all
 
 end MixedWords.Long
-
-/- Source: lean/AstraLongWordWeights.lean -/
-/- Summation of the actual scored sites over complete words of arbitrary length. -/
 
 namespace MixedWords.Long
 
@@ -43589,9 +44953,6 @@ theorem actual_score_identity {A : Finset ℕ} {N b : ℕ} [NeZero b]
 
 end MixedWords.Long
 
-/- Source: lean/AstraWordPackTotals.lean -/
-/- Exact finite summation of the signed pack budgets stored in a receipt. -/
-
 namespace MixedWords
 
 open Finset
@@ -43622,9 +44983,6 @@ theorem packet_totals {α : Type*} [DecidableEq α] (T : Finset α) (prices : Ar
     (fun q => ((prices[q]?.getD 0:ℤ):ℝ)) mean δ capacity
 
 end MixedWords
-
-/- Source: lean/AstraLongWordBudget.lean -/
-/- Physical budget of a checked long-word receipt, with unrestricted finite prices. -/
 
 namespace MixedWords.Long
 
@@ -43701,10 +45059,6 @@ theorem total_site_budget {U : Finset ℕ} {b : ℕ} (K : ℕ) (o : Blocked) (r 
   exact real.trans (add_le_add cap le_rfl)
 
 end MixedWords.Long
-
-/- Source: lean/AstraLongWordLegalityFrame.lean -/
-/- Realization of the complete source and folded words on the original clean
-tail. A forbidden-mask justification supplies the final two-column condition. -/
 
 namespace MixedWords.Long
 
@@ -43819,18 +45173,11 @@ theorem possible_of_clear {A : Finset ℕ} {b N t K : ℕ} [NeZero b] (o : Block
 
 end MixedWords.Long
 
-/- Source: lean/AstraLongWordLegalityAffine.lean -/
-/- Soundness of signed, repeated physical operands at any height in either
-of the two adjacent residue columns. -/
-
 namespace MixedWords.Long
 
 open Finset OccupancyExceptions AstraOddCertificates.Short
 
 end MixedWords.Long
-
-/- Source: lean/AstraMixedSixObstructions.lean -/
-/- Each blocked bit is justified by a strictly ordered affine pair or triple. -/
 
 namespace MixedWords.Long
 
@@ -43848,7 +45195,6 @@ def Blocked.Sound (K : ℕ) (o : Blocked) : Prop :=
   ∀ neg f v, f<2^K → v<2^K → (o.row neg f).testBit v=true →
     ∃ c : Conflict, c.valid K neg=true ∧ c.present f v=true
 
-/-- The occurrence masks for both slopes and the packed list of second words covered. -/
 structure Reason where
   conflict : Conflict
   first : ℕ
@@ -43909,10 +45255,6 @@ theorem blocked_sound (K : ℕ) (o : Blocked) (pos neg : List Reason)
 
 end MixedWords.Long
 
-/- Source: lean/AstraLongWordLegality.lean -/
-/- A blocked unsigned mask supplies an affine witness on its two physical
-columns. Every actual nonexceptional word pair therefore passes the checker. -/
-
 namespace MixedWords.Long
 
 open Finset OccupancyExceptions
@@ -43928,12 +45270,7 @@ theorem possible_pair {A : Finset ℕ} {b N t K L : ℕ} [NeZero b] (o : Blocked
   exact possible_of_clear o r odd hb pr hAN ht hm upper
     (sound.physicallyClear pr free hKL ray.1 (by omega))
 
-/-- Fixing the height scale and the form-level bound gives one exceptional set
-for every word length, obstruction table, and dyadic receipt in those bounds. -/
 end MixedWords.Long
-
-/- Source: lean/AstraMixedFourSixTable.lean -/
-/- An integral long-word table at an odd reference implies the original induction bound. -/
 
 namespace MixedWords.Long
 
@@ -43961,15 +45298,10 @@ theorem uniform_of_table (K : ℕ) (o : Blocked) (r : WordReceipt)
 
 end MixedWords.Long
 
-/- Source: lean/AstraMixedUpperPeriods.lean -/
-/- First-odd exclusion around every even integral value of the ratio `N/b`. -/
-
 namespace MixedUpper
 
 open Finset
 
-/-- At an even integral horizon `H=(2+2k)b`, the first `b` sites cost one
-primary residue cap. Each further pair of periods costs at most `b/2` sites. -/
 theorem even_horizon {A : Finset ℕ} {N b : ℕ} [NeZero b] (hAN : A⊆Icc 1 N)
     (hPR : PR 3 A) (hb : b∈A) (hodd : Odd b) (k : ℕ) :
     let H := 2*b+2*k*b
@@ -44031,8 +45363,6 @@ theorem even_horizon {A : Finset ℕ} {N b : ℕ} [NeZero b] (hAN : A⊆Icc 1 N)
   change 2*U.card≤_+k*b+2*(N-H)
   omega
 
-/-- Every ratio in `[2+2k−33/200,2+2k+11/200]` is excluded. The only
-error left in the statement is the actual marked-site and retained-set loss. -/
 theorem even_center_band {A S : Finset ℕ} {N b E C k : ℕ} (hAN : A⊆Icc 1 N)
     (hPR : PR 3 A) (hSA : S⊆A) (hdel : A.card≤S.card+E) (hb : b∈S) (hodd : Odd b)
     (hfirst : ∀ x∈S, x<b → x%2=0) (hcap : anchorCapacity A b)
@@ -44053,10 +45383,18 @@ theorem even_center_band {A S : Finset ℕ} {N b E C k : ℕ} (hAN : A⊆Icc 1 N
 
 end MixedUpper
 
-/- Source: lean/AstraMixedFourSixEdge.lean -/
-/- Direct original-frame conclusions at the two even ends of the four-to-six strip. -/
-
 namespace MixedWords
+
+theorem four_right_edge {A S : Finset ℕ} {N a b M E C : ℕ}
+    (h : ThreeReference A S N a b M E C) (hM : 10000000≤M)
+    (low : 4*b≤N) (high : 200*N≤811*b) : 4*A.card≤N+C := by
+  have marks := (Nat.mul_le_mul_right (threePairSites A b).card hM).trans (h.good b h.firstOdd).2.1
+  have large := h.scale
+  apply MixedUpper.even_center_band (k:=1) h.ambient h.avoids h.support h.loss h.firstOdd
+    (Nat.odd_iff.mpr h.odd) h.evenBelow (h.good b h.firstOdd).1 h.induction_bound
+  · omega
+  · omega
+  · omega
 
 theorem six_left_edge {A S : Finset ℕ} {N a b M E C : ℕ}
     (h : ThreeReference A S N a b M E C) (hM : 10000000≤M)
@@ -44071,7 +45409,6 @@ theorem six_left_edge {A S : Finset ℕ} {N a b M E C : ℕ}
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixMaskFour.lean -/
 namespace MixedWords.Long
 
 private def positiveFour0 : Reason := ⟨⟨0,⟨true,1⟩,⟨true,1⟩,(some ⟨true,1⟩)⟩,1,2,52428⟩
@@ -44139,12 +45476,8 @@ theorem blockedFour_sound : Blocked.Sound 4 blockedFour :=
 
 end MixedWords.Long
 
-/- Source: lean/AstraMixedFourSixData.lean -/
-/- Exact integral physical-word duals for the full first-odd range from four to six. -/
-
 namespace MixedWords
 
-/-- The excess margin on [32/8,33/8] is 4273/86400 times the odd reference. -/
 def fourSixM8I32 : WordReceipt :=
   ⟨8,32,4,[(8,1),(9,1),(12,1),(25,1)],
     2,0,1,
@@ -44156,7 +45489,6 @@ def fourSixM8I32 : WordReceipt :=
 
 theorem fourSixM8I32_numeric : fourSixM8I32.numeric=true := by decide +kernel
 
-/-- The excess margin on [33/8,34/8] is 17767/518400 times the odd reference. -/
 def fourSixM8I33 : WordReceipt :=
   ⟨8,33,12,[(8,4),(10,3),(11,3),(22,1),(26,1)],
     5,1,2,
@@ -44168,7 +45500,6 @@ def fourSixM8I33 : WordReceipt :=
 
 theorem fourSixM8I33_numeric : fourSixM8I33.numeric=true := by decide +kernel
 
-/-- The excess margin on [34/8,35/8] is 7/384 times the odd reference. -/
 def fourSixM8I34 : WordReceipt :=
   ⟨8,34,6,[(8,3),(11,3)],
     2,1,0,
@@ -44180,7 +45511,6 @@ def fourSixM8I34 : WordReceipt :=
 
 theorem fourSixM8I34_numeric : fourSixM8I34.numeric=true := by decide +kernel
 
-/-- The excess margin on [35/8,36/8] is 1/128 times the odd reference. -/
 def fourSixM8I35 : WordReceipt :=
   ⟨8,35,4,[(8,2),(12,2)],
     2,0,0,
@@ -44192,7 +45522,6 @@ def fourSixM8I35 : WordReceipt :=
 
 theorem fourSixM8I35_numeric : fourSixM8I35.numeric=true := by decide +kernel
 
-/-- The excess margin on [36/8,37/8] is 1/128 times the odd reference. -/
 def fourSixM8I36 : WordReceipt :=
   ⟨8,36,4,[(8,2),(12,2)],
     2,0,0,
@@ -44204,7 +45533,6 @@ def fourSixM8I36 : WordReceipt :=
 
 theorem fourSixM8I36_numeric : fourSixM8I36.numeric=true := by decide +kernel
 
-/-- The excess margin on [37/8,38/8] is 3011/224640 times the odd reference. -/
 def fourSixM8I37 : WordReceipt :=
   ⟨8,37,26,[(8,9),(9,6),(11,6),(21,5)],
     12,1,5,
@@ -44216,7 +45544,6 @@ def fourSixM8I37 : WordReceipt :=
 
 theorem fourSixM8I37_numeric : fourSixM8I37.numeric=true := by decide +kernel
 
-/-- The excess margin on [38/8,39/8] is 1/32 times the odd reference. -/
 def fourSixM8I38 : WordReceipt :=
   ⟨8,38,2,[(8,1),(12,1)],
     1,0,0,
@@ -44228,7 +45555,6 @@ def fourSixM8I38 : WordReceipt :=
 
 theorem fourSixM8I38_numeric : fourSixM8I38.numeric=true := by decide +kernel
 
-/-- The excess margin on [39/8,40/8] is 13717/280800 times the odd reference. -/
 def fourSixM8I39 : WordReceipt :=
   ⟨8,39,26,[(8,14),(9,4),(18,4),(39,4)],
     13,0,8,
@@ -44240,7 +45566,6 @@ def fourSixM8I39 : WordReceipt :=
 
 theorem fourSixM8I39_numeric : fourSixM8I39.numeric=true := by decide +kernel
 
-/-- The excess margin on [40/8,41/8] is 21359/604800 times the odd reference. -/
 def fourSixM8I40 : WordReceipt :=
   ⟨8,40,28,[(8,8),(9,12),(19,8)],
     0,14,8,
@@ -44256,7 +45581,6 @@ def fourSixM8I40 : WordReceipt :=
 
 theorem fourSixM8I40_numeric : fourSixM8I40.numeric=true := by decide +kernel
 
-/-- The excess margin on [41/8,42/8] is 11639/656640 times the odd reference. -/
 def fourSixM8I41 : WordReceipt :=
   ⟨8,41,76,[(8,23),(10,30),(13,7),(18,12),(19,4)],
     4,34,20,
@@ -44272,7 +45596,6 @@ def fourSixM8I41 : WordReceipt :=
 
 theorem fourSixM8I41_numeric : fourSixM8I41.numeric=true := by decide +kernel
 
-/-- The excess margin on [84/16,85/16] is 6943/864000 times the odd reference. -/
 def fourSixM16I84 : WordReceipt :=
   ⟨16,84,10,[(16,1),(19,1),(20,4),(37,4)],
     4,1,4,
@@ -44296,7 +45619,6 @@ def fourSixM16I84 : WordReceipt :=
 
 theorem fourSixM16I84_numeric : fourSixM16I84.numeric=true := by decide +kernel
 
-/-- The excess margin on [85/16,86/16] is 221/86400 times the odd reference. -/
 def fourSixM16I85 : WordReceipt :=
   ⟨16,85,6,[(20,3),(38,3)],
     2,1,3,
@@ -44320,7 +45642,6 @@ def fourSixM16I85 : WordReceipt :=
 
 theorem fourSixM16I85_numeric : fourSixM16I85.numeric=true := by decide +kernel
 
-/-- The excess margin on [86/16,87/16] is 2387/2073600 times the odd reference. -/
 def fourSixM16I86 : WordReceipt :=
   ⟨16,86,24,[(16,1),(18,1),(20,1),(23,10),(39,11)],
     1,11,11,
@@ -44344,7 +45665,6 @@ def fourSixM16I86 : WordReceipt :=
 
 theorem fourSixM16I86_numeric : fourSixM16I86.numeric=true := by decide +kernel
 
-/-- The excess margin on [87/16,88/16] is 2917/1555200 times the odd reference. -/
 def fourSixM16I87 : WordReceipt :=
   ⟨16,87,36,[(16,18),(18,10),(24,2),(40,2),(72,4)],
     8,10,2,
@@ -44368,7 +45688,6 @@ def fourSixM16I87 : WordReceipt :=
 
 theorem fourSixM16I87_numeric : fourSixM16I87.numeric=true := by decide +kernel
 
-/-- The excess margin on [44/8,45/8] is 1121/172800 times the odd reference. -/
 def fourSixM8I44 : WordReceipt :=
   ⟨8,44,4,[(8,2),(20,1),(37,1)],
     1,1,1,
@@ -44384,7 +45703,6 @@ def fourSixM8I44 : WordReceipt :=
 
 theorem fourSixM8I44_numeric : fourSixM8I44.numeric=true := by decide +kernel
 
-/-- The excess margin on [45/8,46/8] is 3821/172800 times the odd reference. -/
 def fourSixM8I45 : WordReceipt :=
   ⟨8,45,4,[(8,2),(20,1),(37,1)],
     0,2,1,
@@ -44400,7 +45718,6 @@ def fourSixM8I45 : WordReceipt :=
 
 theorem fourSixM8I45_numeric : fourSixM8I45.numeric=true := by decide +kernel
 
-/-- The excess margin on [46/8,47/8] is 16411/388800 times the odd reference. -/
 def fourSixM8I46 : WordReceipt :=
   ⟨8,46,18,[(8,11),(22,3),(38,4)],
     1,8,7,
@@ -44416,10 +45733,23 @@ def fourSixM8I46 : WordReceipt :=
 
 theorem fourSixM8I46_numeric : fourSixM8I46.numeric=true := by decide +kernel
 
-/-- The excess margin on [47/8,48/8] is 5171/86400 times the odd reference. -/
+def fourSixM8I47 : WordReceipt :=
+  ⟨8,47,2,[(8,1),(23,1)],
+    0,1,1,
+    #[2743103890201832045823213204472132675179231793720522678947630548717844379698536506039859863672427779210133443429018062132890848134065056378192105831664409312498704930508612956940696875116085534195858764291736376859008549502794405066902726219697016022369218198473163528777281360099179428200362645510881277,
+      179763827278449909780785787030756341604533575024265527965588502983511184042568794494315226042383407487496962467074433368447011019150865390197390830475778170001082756686603962158299141397826199817931295788463582170448003499261515719989929023351627809201664880816398589490007119368347830511110137873265860411385,
+      638668898902404110901414977318013339080956371543797742030689218342533060350972155328884285204558671297075403356212801194964712473808304130799625618447974760583462682206032351921821918928301139049849335835409487420529488701493807674063544142845414203163686732994842174321474257088959143693123580,
+      179763827278449909780785787030756341604533575024265527965588502983511184042568794494315226042383407487496962467074433368447011019150865390197390830475778170001082753564855411842306910016228970024764990039865439505476852640104556094618190203586007688895561817324427429663075997961724935063134458584980554121209,
+      13715519452925108454831451866126884848454195145533499730987318392491623517714637078966418653180068163933186130224589077977835535148353632875830255987129750182826316328901666564276768409437516884548704816407961689179293802717278283976190000008871647408928411293091974857100862715594448648624970396405399553,
+      2743062034396844341627968125628227473716173399404166716904379692196125965589721556994641345086136037019762566956832616639516102422947700957181340655550800888593293694027943492260704828272018990955403209501793688564375671899656173672109275607565743434617994598641842589006879687977726520577783713264173053,
+      179761084174559069299331392019245224256618669985131828115668812311817896082283897976848090939235129839456722115858793863605291177772789540070029484970163776312941803610605100035166182743959373325161168038794290046128901621034644062382594162200332057013875085692441365768393553417114780326987921612265699737592,
+      2743062034396844341627968125628226945437764410366461308972193458609792834508784541129160601330669774368147255202572424193217702654764512296720699386781181966297879197843636005711335180950200374208694492297492593539804542914296385045451967025888879825320691906155201516280036984037620982588824273983242237],
+    #[4,8,3,7,9,12,0,3,0,4,0,4,5,0,5,0]⟩
+
+theorem fourSixM8I47_numeric : fourSixM8I47.numeric=true := by decide +kernel
+
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I32.lean -/
 namespace MixedWords
 
 def fourSixM8I32Color0 : Long.Coloring := ⟨[(-4,1),(-3,2),(-1,16),(0,24524),(1,32),(2,40960)],[(-3,2),(0,60),(1,128),(2,64)]⟩
@@ -44533,7 +45863,6 @@ theorem fourSixM8I32_table : Long.TableOK 4 Long.blockedFour fourSixM8I32 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I33.lean -/
 namespace MixedWords
 
 def fourSixM8I33Color0 : Long.Coloring := ⟨[(-7,1),(-2,2),(0,1092),(1,8),(3,2448),(8,16384),(9,4640),(15,40960)],[(-2,2),(0,60),(3,64),(8,128)]⟩
@@ -44647,7 +45976,6 @@ theorem fourSixM8I33_table : Long.TableOK 4 Long.blockedFour fourSixM8I33 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I34.lean -/
 namespace MixedWords
 
 def fourSixM8I34Color0 : Long.Coloring := ⟨[(-9,1),(-6,2),(-3,144),(0,24428),(3,40960)],[(-6,2),(0,252)]⟩
@@ -44761,7 +46089,6 @@ theorem fourSixM8I34_table : Long.TableOK 4 Long.blockedFour fourSixM8I34 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I35.lean -/
 namespace MixedWords
 
 def fourSixM8I35Color0 : Long.Coloring := ⟨[(-4,1),(-2,2),(0,3548),(2,21024),(4,40960)],[(-2,2),(0,60),(2,192)]⟩
@@ -44875,7 +46202,6 @@ theorem fourSixM8I35_table : Long.TableOK 4 Long.blockedFour fourSixM8I35 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I36.lean -/
 namespace MixedWords
 
 def fourSixM8I36Color0 : Long.Coloring := ⟨[(-4,1),(-2,2),(0,3548),(2,21024),(4,40960)],[(-4,2),(0,252)]⟩
@@ -44989,7 +46315,6 @@ theorem fourSixM8I36_table : Long.TableOK 4 Long.blockedFour fourSixM8I36 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I37.lean -/
 namespace MixedWords
 
 def fourSixM8I37Color0 : Long.Coloring := ⟨[(-18,1),(-6,2),(0,1100),(3,2448),(15,16384),(17,4640),(29,40960)],[(-15,2),(0,60),(5,64),(6,128)]⟩
@@ -45103,7 +46428,6 @@ theorem fourSixM8I37_table : Long.TableOK 4 Long.blockedFour fourSixM8I37 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I38.lean -/
 namespace MixedWords
 
 def fourSixM8I38Color0 : Long.Coloring := ⟨[(-2,1),(-1,2),(0,3420),(1,21152),(2,40960)],[(-2,2),(0,252)]⟩
@@ -45217,7 +46541,6 @@ theorem fourSixM8I38_table : Long.TableOK 4 Long.blockedFour fourSixM8I38 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I39.lean -/
 namespace MixedWords
 
 def fourSixM8I39Color0 : Long.Coloring := ⟨[(-32,1),(-18,2),(-14,16),(-12,128),(0,24396),(2,32),(10,40960)],[(-32,2),(-14,12),(-12,3072),(-10,768),(0,240),(6,8192),(8,4096),(10,49152)]⟩
@@ -45331,7 +46654,6 @@ theorem fourSixM8I39_table : Long.TableOK 4 Long.blockedFour fourSixM8I39 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixMaskFive.lean -/
 namespace MixedWords.Long
 
 private def positiveFive0 : Reason := ⟨⟨0,⟨true,1⟩,⟨true,1⟩,(some ⟨true,1⟩)⟩,1,2,3435973836⟩
@@ -45425,7 +46747,6 @@ theorem blockedFive_sound : Blocked.Sound 5 blockedFive :=
 
 end MixedWords.Long
 
-/- Source: lean/AstraMixedFourSixBankM8I40.lean -/
 namespace MixedWords
 
 def fourSixM8I40Color0 : Long.Coloring := ⟨[(-45,1),(-34,2),(-20,131072),(-18,9961472),(-17,65552),(-11,16777216),(-10,538968064),(-7,1073741824),(-6,524),(-4,36992),(0,71585088),(1,268435456),(3,32),(4,8192),(8,33554432),(10,2281701376)],[(-37,2),(-24,2048),(-18,1024),(-11,12),(-6,768),(0,240),(3,4096),(4,32768),(7,8192),(10,16384)]⟩
@@ -45539,7 +46860,6 @@ theorem fourSixM8I40_table : Long.TableOK 5 Long.blockedFive fourSixM8I40 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I41.lean -/
 namespace MixedWords
 
 def fourSixM8I41Color0 : Long.Coloring := ⟨[(-109,1),(-79,2),(-59,4194304),(-53,65552),(-33,524416),(-17,2105344),(-13,8421920),(-9,12),(-3,131072),(0,286016),(3,536870912),(17,1140850688),(27,286261248),(43,134217728),(63,2181038080)],[(-109,2),(-89,2048),(-43,1024),(-13,32768),(-3,780),(0,4336),(17,8192),(40,16384)]⟩
@@ -45653,7 +46973,6 @@ theorem fourSixM8I41_table : Long.TableOK 5 Long.blockedFive fourSixM8I41 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I84Part0.lean -/
 namespace MixedWords
 
 def fourSixM16I84Color0 : Long.Coloring := ⟨[(-16,1),(-15,2),(-10,1114128),(-5,10617068),(0,1431109376),(1,134217728),(5,2717908992)],[(-15,782),(-4,32768),(0,31984)]⟩
@@ -45726,7 +47045,6 @@ theorem fourSixM16I84Pack3L1 : Long.PackOK 5 Long.blockedFive fourSixM16I84 3 1 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I84Part1.lean -/
 namespace MixedWords
 
 def fourSixM16I84Color4 : Long.Coloring := ⟨[(38,2),(40,1100),(42,1),(44,2176),(47,196608),(48,816),(49,72089600),(50,16384),(53,414187520),(54,45056),(57,587202560),(59,1073741824),(63,2147483648)],[(32,2),(38,1088),(42,552),(44,2452),(48,16384),(52,8192),(54,36864)]⟩
@@ -45799,7 +47117,6 @@ theorem fourSixM16I84Pack7L1 : Long.PackOK 5 Long.blockedFive fourSixM16I84 7 1 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I84Part2.lean -/
 namespace MixedWords
 
 def fourSixM16I84Color8 : Long.Coloring := ⟨[(18,4),(19,10),(22,1089),(28,6544),(29,8736),(32,16384),(38,32768)],[(18,4),(22,1088),(28,4378),(32,18560),(38,8736),(42,32768)]⟩
@@ -45872,7 +47189,6 @@ theorem fourSixM16I84Pack11L1 : Long.PackOK 5 Long.blockedFive fourSixM16I84 11 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I84Part3.lean -/
 namespace MixedWords
 
 def fourSixM16I84Color12 : Long.Coloring := ⟨[(-16,3),(-10,67109632),(-8,12),(-6,64752),(0,4227792896)],[(-16,2),(-12,16),(-6,236),(-4,4352),(0,60928)]⟩
@@ -45945,7 +47261,6 @@ theorem fourSixM16I84Pack15L1 : Long.PackOK 5 Long.blockedFive fourSixM16I84 15 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I84.lean -/
 namespace MixedWords
 
 theorem fourSixM16I84_table : Long.TableOK 5 Long.blockedFive fourSixM16I84 := by
@@ -45987,7 +47302,6 @@ theorem fourSixM16I84_table : Long.TableOK 5 Long.blockedFive fourSixM16I84 := b
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I85Part0.lean -/
 namespace MixedWords
 
 def fourSixM16I85Color0 : Long.Coloring := ⟨[(-9,15),(-6,65552),(-3,1084391648),(0,1029472000),(3,2181038080)],[(-9,782),(0,64752)]⟩
@@ -46060,7 +47374,6 @@ theorem fourSixM16I85Pack3L1 : Long.PackOK 5 Long.blockedFive fourSixM16I85 3 1 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I85Part1.lean -/
 namespace MixedWords
 
 def fourSixM16I85Color4 : Long.Coloring := ⟨[(21,1100),(24,2179),(27,72171792),(30,414364192),(33,1627389952),(36,2181038080)],[(15,2),(21,1640),(24,2452),(27,24576),(30,36864)]⟩
@@ -46133,7 +47446,6 @@ theorem fourSixM16I85Pack7L1 : Long.PackOK 5 Long.blockedFive fourSixM16I85 7 1 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I85Part2.lean -/
 namespace MixedWords
 
 def fourSixM16I85Color8 : Long.Coloring := ⟨[(9,14),(12,1089),(15,15280),(18,16384),(21,32768)],[(9,4),(12,1088),(15,4378),(18,18560),(21,8736),(24,32768)]⟩
@@ -46206,7 +47518,6 @@ theorem fourSixM16I85Pack11L1 : Long.PackOK 5 Long.blockedFive fourSixM16I85 11 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I85Part3.lean -/
 namespace MixedWords
 
 def fourSixM16I85Color12 : Long.Coloring := ⟨[(-9,3),(-6,201327372),(0,4093639920)],[(-9,2),(-6,16),(-3,4588),(0,60928)]⟩
@@ -46279,7 +47590,6 @@ theorem fourSixM16I85Pack15L1 : Long.PackOK 5 Long.blockedFive fourSixM16I85 15 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I85.lean -/
 namespace MixedWords
 
 theorem fourSixM16I85_table : Long.TableOK 5 Long.blockedFive fourSixM16I85 := by
@@ -46321,7 +47631,6 @@ theorem fourSixM16I85_table : Long.TableOK 5 Long.blockedFive fourSixM16I85 := b
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I86Part0.lean -/
 namespace MixedWords
 
 def fourSixM16I86Color0 : Long.Coloring := ⟨[(-37,1),(-36,2),(-24,65552),(-12,10617068),(-1,536870912),(0,1432157952),(1,134217728),(12,2181038080)],[(-37,2),(-35,780),(-23,16384),(0,48368)]⟩
@@ -46394,7 +47703,6 @@ theorem fourSixM16I86Pack3L1 : Long.PackOK 5 Long.blockedFive fourSixM16I86 3 1 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I86Part1.lean -/
 namespace MixedWords
 
 def fourSixM16I86Color4 : Long.Coloring := ⟨[(-86,1),(-84,2),(-62,65536),(-61,12),(-60,131072),(-50,16),(-49,286265600),(-37,4008505056)],[(-84,2),(-60,780),(-47,64752)]⟩
@@ -46467,7 +47775,6 @@ theorem fourSixM16I86Pack7L1 : Long.PackOK 5 Long.blockedFive fourSixM16I86 7 1 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I86Part2.lean -/
 namespace MixedWords
 
 def fourSixM16I86Color8 : Long.Coloring := ⟨[(37,4),(40,8),(49,1091),(61,4368),(62,2176),(64,8736),(73,16384),(86,32768)],[(38,4),(49,1088),(62,4378),(73,18560),(86,8736),(97,32768)]⟩
@@ -46540,7 +47847,6 @@ theorem fourSixM16I86Pack11L1 : Long.PackOK 5 Long.blockedFive fourSixM16I86 11 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I86Part3.lean -/
 namespace MixedWords
 
 def fourSixM16I86Color12 : Long.Coloring := ⟨[(-173,3),(-157,12),(-147,768),(-135,4294966512)],[(-172,2),(-170,16),(-148,12),(-146,4352),(-135,61152)]⟩
@@ -46613,7 +47919,6 @@ theorem fourSixM16I86Pack15L1 : Long.PackOK 5 Long.blockedFive fourSixM16I86 15 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I86.lean -/
 namespace MixedWords
 
 theorem fourSixM16I86_table : Long.TableOK 5 Long.blockedFive fourSixM16I86 := by
@@ -46655,7 +47960,6 @@ theorem fourSixM16I86_table : Long.TableOK 5 Long.blockedFive fourSixM16I86 := b
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I87Part0.lean -/
 namespace MixedWords
 
 def fourSixM16I87Color0 : Long.Coloring := ⟨[(-66,1),(-48,2),(-32,65552),(-18,12),(-14,8519712),(-10,2097152),(0,1432158144),(16,134217728),(18,2717908992)],[(-48,2),(-14,768),(-10,12),(0,48368),(11,16384)]⟩
@@ -46728,7 +48032,6 @@ theorem fourSixM16I87Pack3L1 : Long.PackOK 5 Long.blockedFive fourSixM16I87 3 1 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I87Part1.lean -/
 namespace MixedWords
 
 def fourSixM16I87Color4 : Long.Coloring := ⟨[(14,1),(20,1024),(24,68),(26,2048),(27,2),(28,8),(30,128),(38,256),(42,16),(46,65536),(56,67125248),(59,512),(60,4456448),(62,134254592),(63,32),(64,524288),(66,9445376),(68,536870912),(70,2097152),(74,285343744),(92,1073741824),(95,33554432),(98,2147483648)],[(20,68),(24,1024),(37,2),(41,128),(44,16),(45,2048),(48,256),(50,8),(52,4096),(56,16384),(69,32),(73,512),(77,32768),(82,8192)]⟩
@@ -46801,7 +48104,6 @@ theorem fourSixM16I87Pack7L1 : Long.PackOK 5 Long.blockedFive fourSixM16I87 7 1 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I87Part2.lean -/
 namespace MixedWords
 
 def fourSixM16I87Color8 : Long.Coloring := ⟨[(-62,1),(-47,2),(-38,3084),(-10,134217728),(-6,62448),(0,570228736),(4,268435456),(17,33685504),(22,3288334336)],[(-32,2),(-28,16),(-20,140),(0,3072),(1,4352),(4,608),(14,16384),(16,40960)]⟩
@@ -46874,7 +48176,6 @@ theorem fourSixM16I87Pack11L1 : Long.PackOK 5 Long.blockedFive fourSixM16I87 11 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I87Part3.lean -/
 namespace MixedWords
 
 def fourSixM16I87Color12 : Long.Coloring := ⟨[(-152,1),(-146,2),(-98,768),(-94,12),(-77,64752),(-74,50528256),(-70,4244373504)],[(-142,2),(-126,16),(-106,12),(-90,4096),(-89,256),(-80,224),(-70,60928)]⟩
@@ -46947,7 +48248,6 @@ theorem fourSixM16I87Pack15L1 : Long.PackOK 5 Long.blockedFive fourSixM16I87 15 
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM16I87.lean -/
 namespace MixedWords
 
 theorem fourSixM16I87_table : Long.TableOK 5 Long.blockedFive fourSixM16I87 := by
@@ -46989,7 +48289,6 @@ theorem fourSixM16I87_table : Long.TableOK 5 Long.blockedFive fourSixM16I87 := b
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I44.lean -/
 namespace MixedWords
 
 def fourSixM8I44Color0 : Long.Coloring := ⟨[(-6,1),(-4,2),(-3,65536),(-2,12),(-1,8519728),(0,1969020864),(1,134225920),(2,2183135232)],[(-5,2),(-2,768),(-1,12),(0,48368),(1,16384)]⟩
@@ -47103,7 +48402,6 @@ theorem fourSixM8I44_table : Long.TableOK 5 Long.blockedFive fourSixM8I44 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I45.lean -/
 namespace MixedWords
 
 def fourSixM8I45Color0 : Long.Coloring := ⟨[(-6,1),(-4,2),(-3,65536),(-2,12),(-1,8519728),(0,1969020864),(1,134225920),(2,2183135232)],[(-4,2),(-1,780),(0,48368),(1,16384)]⟩
@@ -47217,7 +48515,6 @@ theorem fourSixM8I45_table : Long.TableOK 5 Long.blockedFive fourSixM8I45 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedFourSixBankM8I46.lean -/
 namespace MixedWords
 
 def fourSixM8I46Color0 : Long.Coloring := ⟨[(-25,1),(-14,2),(-11,65536),(-7,131116),(-4,16),(-3,8388608),(0,895279040),(3,8192),(4,1073741824),(7,169869312),(11,2147483648)],[(-14,2),(0,16380),(4,32768),(7,16384)]⟩
@@ -47330,9 +48627,6 @@ theorem fourSixM8I46_table : Long.TableOK 5 Long.blockedFive fourSixM8I46 := by
   · exact ⟨fourSixM8I46Color7,fourSixM8I46T7,fourSixM8I46S17⟩
 
 end MixedWords
-
-/- Source: lean/AstraMixedFourSix.lean -/
-/- Original mixed three-summand induction for four through six first-odd periods. -/
 
 namespace MixedWords.Long
 
@@ -47472,7 +48766,6 @@ theorem four_six_natural : NaturalRange (fun N b => 4*b≤N ∧ N≤6*b) := by
 
 end MixedWords.Long
 
-/- Source: lean/AstraMixedSixMaskSix.lean -/
 namespace MixedWords.Long
 
 private def positiveSix0 : Reason := ⟨⟨0,⟨true,1⟩,⟨true,1⟩,(some ⟨true,1⟩)⟩,1,2,14757395258967641292⟩
@@ -47604,7 +48897,6 @@ theorem blockedSix_sound : Blocked.Sound 6 blockedSix :=
 
 end MixedWords.Long
 
-/- Source: lean/AstraMixedSixData24.lean -/
 namespace MixedWords
 
 def sixWord24 : WordReceipt :=
@@ -47622,7 +48914,6 @@ theorem sixWord24_numeric : sixWord24.numeric=true := by decide +kernel
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank24P0.lean -/
 namespace MixedWords
 
 def sixWord24Color0 : Long.Coloring := ⟨[(-11,3),(-5,4096),(-4,9007199255789568),(-2,512),(-1,72057595111702572),(0,312284800134630736),(1,805830784),(2,2199023263744),(3,5188850595613638656),(4,36037593111986176),(5,2308095358799970304),(6,1297036692682702848),(8,33554432),(10,134217728),(13,9223372039002259456)],[(-11,2),(-1,134250508),(0,552284144),(1,68173824),(2,268701696),(3,16777216),(8,2181038080),(10,1073741824)]⟩
@@ -47644,7 +48935,6 @@ theorem sixWord24Pack0P1 : Long.PackOK 6 Long.blockedSix sixWord24 0 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank24P1.lean -/
 namespace MixedWords
 
 def sixWord24Color1 : Long.Coloring := ⟨[(-35,3),(-25,12),(-24,196624),(-21,8388832),(-20,536870912),(-18,286265600),(-12,7077888),(-11,3456167424)],[(-35,2),(-25,12),(-24,768),(-23,240),(-16,50528256),(-14,64512),(-13,4244373504)]⟩
@@ -47666,7 +48956,6 @@ theorem sixWord24Pack1P1 : Long.PackOK 6 Long.blockedSix sixWord24 1 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank24P2.lean -/
 namespace MixedWords
 
 def sixWord24Color2 : Long.Coloring := ⟨[(-16,3),(-7,1036),(-5,240),(-4,18432),(0,838840320),(1,33555200),(5,3422552064)],[(-8,2),(-7,65536),(-4,4194464),(-3,12),(-2,537002000),(-1,286265600),(0,314944),(2,67108864),(4,524288),(5,8192),(6,3399483392)]⟩
@@ -47688,7 +48977,6 @@ theorem sixWord24Pack2P1 : Long.PackOK 6 Long.blockedSix sixWord24 2 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank24P3.lean -/
 namespace MixedWords
 
 def sixWord24Color3 : Long.Coloring := ⟨[(-38,3),(-30,12),(-29,12884901888),(-27,240),(-26,288230376151711744),(-22,217020557168935680),(-18,64512),(-17,17941493127503937536)],[(-30,2),(-29,65536),(-26,8388620),(-24,286396688),(-17,4000116448)]⟩
@@ -47710,7 +48998,6 @@ theorem sixWord24Pack3P1 : Long.PackOK 6 Long.blockedSix sixWord24 3 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank24.lean -/
 namespace MixedWords
 
 theorem sixWord24_table : Long.TableOK 6 Long.blockedSix sixWord24 := by
@@ -47728,7 +49015,6 @@ theorem sixWord24_table : Long.TableOK 6 Long.blockedSix sixWord24 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixData50.lean -/
 namespace MixedWords
 
 def sixWord50 : WordReceipt :=
@@ -47754,7 +49040,6 @@ theorem sixWord50_numeric : sixWord50.numeric=true := by decide +kernel
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50P0.lean -/
 namespace MixedWords
 
 def sixWord50Color0 : Long.Coloring := ⟨[(-26,1),(-24,2),(-12,65536),(-10,9007199800000512),(-8,12),(-5,16),(-2,224),(-1,2097152),(0,960955567761587968),(1,131072),(2,2341871808380141568),(3,4611686018460942336),(4,1153484454560268288),(7,144115188075855872),(12,2251799813685248),(14,9223372036854775808)],[(-23,2),(-7,252),(0,1073740800),(1,768),(3,2147483648),(5,1073741824)]⟩
@@ -47776,7 +49061,6 @@ theorem sixWord50Pack0P1 : Long.PackOK 6 Long.blockedSix sixWord50 0 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50P1.lean -/
 namespace MixedWords
 
 def sixWord50Color1 : Long.Coloring := ⟨[(-28,1),(-23,2),(-14,35184373235712),(-11,1073741824),(-10,9007200068435980),(-7,16),(-5,8192),(-2,576883037799711200),(0,384599744343461376),(1,4611686018427523072),(2,3494793312986988544),(4,549890031616),(7,146366987889541120),(10,2097152),(14,9223372036854775808)],[(-23,2),(-11,134250496),(-9,12),(-7,16777456),(0,889158656),(1,2181038848),(5,1073741824)]⟩
@@ -47798,7 +49082,6 @@ theorem sixWord50Pack1P1 : Long.PackOK 6 Long.blockedSix sixWord50 1 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50P2.lean -/
 namespace MixedWords
 
 def sixWord50Color2 : Long.Coloring := ⟨[(10,4),(11,1),(14,10),(16,4294967296),(17,17179869184),(19,16384),(21,17635135717632),(22,1024),(23,35184376283136),(25,4503668346847248),(26,288300744896158272),(27,9007199254740992),(28,1099511660544),(29,4398046576640),(30,18014398779498624),(32,281475521970176),(33,73194763938955264),(35,576601490865520672),(37,1299852129661485056),(38,67108864),(39,2341871806232657920),(42,4611686018595160064),(44,2147483648),(47,2097152),(51,9223372036854775808)],[(14,14),(16,64),(20,1024),(21,65552),(22,7340032),(23,128),(24,131104),(25,256),(26,815104),(27,268437504),(28,545260032),(32,67141632),(38,1073741824),(39,134217728),(40,33554432),(42,16777216),(44,2147483648)]⟩
@@ -47820,7 +49103,6 @@ theorem sixWord50Pack2P1 : Long.PackOK 6 Long.blockedSix sixWord50 2 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50P3.lean -/
 namespace MixedWords
 
 def sixWord50Color3 : Long.Coloring := ⟨[(-68,1),(-65,2),(-52,12),(-50,65536),(-47,16),(-44,224),(-43,536870912),(-42,286396672),(-32,15466496),(-28,3456167424)],[(-65,2),(-49,252),(-41,768),(-37,50592768),(-33,4244373504)]⟩
@@ -47842,7 +49124,6 @@ theorem sixWord50Pack3P1 : Long.PackOK 6 Long.blockedSix sixWord50 3 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50P4.lean -/
 namespace MixedWords
 
 def sixWord50Color4 : Long.Coloring := ⟨[(-26,1),(-22,2),(-16,12),(-12,768),(-11,240),(-8,3072),(-5,32768),(0,872378368),(4,201326592),(7,2147483648),(11,1073741824)],[(-19,2),(-12,65564),(-5,32768),(-3,128),(-1,536870912),(0,290873184),(4,532480),(5,67108864),(9,1241513984),(11,2157969408)]⟩
@@ -47864,7 +49145,6 @@ theorem sixWord50Pack4P1 : Long.PackOK 6 Long.blockedSix sixWord50 4 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50P5.lean -/
 namespace MixedWords
 
 def sixWord50Color5 : Long.Coloring := ⟨[(-26,1),(-22,2),(-16,12),(-15,12884901888),(-14,32768),(-12,768),(-11,240),(-10,17643725651968),(-5,2359886204742139904),(-3,146651211645321216),(-2,3221225472),(-1,864902234687668224),(0,14109140372651008),(1,8796093022208),(2,1226106372941152256),(5,67108864),(11,13835062453328674816)],[(-21,2),(-12,65564),(-10,128),(-7,532480),(-6,268435456),(-5,32768),(-3,2097152),(-1,545259520),(0,89546592),(1,1073741824),(2,134217728),(7,33554432),(11,2147483648)]⟩
@@ -47886,7 +49166,6 @@ theorem sixWord50Pack5P1 : Long.PackOK 6 Long.blockedSix sixWord50 5 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50P6.lean -/
 namespace MixedWords
 
 def sixWord50Color6 : Long.Coloring := ⟨[(-59,3),(-45,12884901900),(-42,240),(-38,864691128455136000),(-33,217020557168934912),(-30,64512),(-26,17365032375200514048)],[(-50,65536),(-43,2),(-42,28),(-38,286396672),(-30,224),(-26,4008504832)]⟩
@@ -47908,7 +49187,6 @@ theorem sixWord50Pack6P1 : Long.PackOK 6 Long.blockedSix sixWord50 6 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50P7.lean -/
 namespace MixedWords
 
 def sixWord50Color7 : Long.Coloring := ⟨[(-59,3),(-45,12884901900),(-42,240),(-38,140737488356096),(-33,217020557168934912),(-30,64512),(-26,18229582766167293952)],[(-50,65536),(-43,2),(-42,28),(-38,286396672),(-30,224),(-26,4008504832)]⟩
@@ -47930,7 +49208,6 @@ theorem sixWord50Pack7P1 : Long.PackOK 6 Long.blockedSix sixWord50 7 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank50.lean -/
 namespace MixedWords
 
 theorem sixWord50_table : Long.TableOK 6 Long.blockedSix sixWord50 := by
@@ -47956,7 +49233,6 @@ theorem sixWord50_table : Long.TableOK 6 Long.blockedSix sixWord50 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixData51.lean -/
 namespace MixedWords
 
 def sixWord51 : WordReceipt :=
@@ -47982,7 +49258,6 @@ theorem sixWord51_numeric : sixWord51.numeric=true := by decide +kernel
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51P0.lean -/
 namespace MixedWords
 
 def sixWord51Color0 : Long.Coloring := ⟨[(-58,1),(-46,2),(-21,1048576),(-15,9007199800066064),(-6,4503599895805996),(0,306373861048645376),(1,72057594037927936),(6,131072),(7,576610320244541632),(10,281543712964608),(16,7098801663704039424),(25,1153484454593822720),(38,2097152),(47,9225623836668461056)],[(-48,2),(-8,780),(-5,67125248),(-3,240),(0,956087296),(14,2147483648),(23,50528256),(26,1073741824)]⟩
@@ -48004,7 +49279,6 @@ theorem sixWord51Pack0P1 : Long.PackOK 6 Long.blockedSix sixWord51 0 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51P1.lean -/
 namespace MixedWords
 
 def sixWord51Color1 : Long.Coloring := ⟨[(-166,1),(-157,2),(-126,65552),(-123,9007199254740992),(-117,12),(-111,256),(-102,131072),(-101,224),(-95,281479271677952),(-86,1230064417518915584),(-70,15466496),(-61,17207390977648553472)],[(-159,2),(-116,780),(-111,240),(-85,50528256),(-80,64512),(-71,4244373504)]⟩
@@ -48026,7 +49300,6 @@ theorem sixWord51Pack1P1 : Long.PackOK 6 Long.blockedSix sixWord51 1 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51P2.lean -/
 namespace MixedWords
 
 def sixWord51Color2 : Long.Coloring := ⟨[(30,1),(42,14),(49,17609365931264),(58,4503599900332112),(62,1099511627776),(67,35227322845696),(71,68719476736),(76,9007337239617696),(80,288305142942400512),(85,2097152),(89,1244403351391567872),(98,576610285884801024),(107,2488802293999206400),(120,4611686018427387904),(123,2147483648),(138,9223372036854775808)],[(34,4194304),(39,64),(43,16386),(46,4),(48,1024),(52,8),(56,2097152),(58,545259520),(61,65680),(62,32),(65,532480),(67,32768),(68,1048576),(70,2304),(74,1073741824),(77,266240),(79,67108864),(83,512),(86,268435456),(98,2147483648),(101,150994944),(114,33685504)]⟩
@@ -48048,7 +49321,6 @@ theorem sixWord51Pack2P1 : Long.PackOK 6 Long.blockedSix sixWord51 2 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51P3.lean -/
 namespace MixedWords
 
 def sixWord51Color3 : Long.Coloring := ⟨[(26,4),(28,1),(40,10),(41,17613660880896),(50,4504699138998272),(55,111669149696),(57,17664),(64,137438953472),(65,35184372088832),(66,272961616),(71,2560),(72,288305142942400512),(74,9007199254740992),(75,1048576),(80,663712),(81,1244401146915749888),(86,10995116277760),(89,2097152),(90,545259520),(95,146930487598776320),(96,576601489791778816),(97,1157627904),(105,2341871806232657920),(111,167772160),(112,4611686018427387904),(121,2147483648),(136,9223372036854775808)],[(37,4),(41,2),(50,8),(59,5308432),(68,282944),(72,815923232),(77,1024),(81,565888),(90,2048),(99,1090519040),(108,67108864),(112,2181038080),(121,134217728)]⟩
@@ -48070,7 +49342,6 @@ theorem sixWord51Pack3P1 : Long.PackOK 6 Long.blockedSix sixWord51 3 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51P4.lean -/
 namespace MixedWords
 
 def sixWord51Color4 : Long.Coloring := ⟨[(25,8),(28,3),(35,4),(47,2228256),(52,146028888064),(53,13510798882111488),(56,533120),(57,819003408),(61,34359738368),(62,52780853100544),(65,2048),(66,315712),(67,68719476736),(71,17179869184),(75,1024),(80,1099511627776),(83,562949953421312),(87,33554432),(92,146369736668610560),(93,3513089184325697536),(96,134217728),(97,3238002688),(101,8796093022208),(102,938086003510345728),(106,67108864),(111,4398046511104),(133,13835058055282163712)],[(28,4),(50,10),(59,17664),(68,4526160),(81,268470784),(90,546971808),(99,1159725056),(121,2315255808)]⟩
@@ -48092,7 +49363,6 @@ theorem sixWord51Pack4P1 : Long.PackOK 6 Long.blockedSix sixWord51 4 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51P5.lean -/
 namespace MixedWords
 
 def sixWord51Color5 : Long.Coloring := ⟨[(-75,3),(-68,12),(-47,256),(-41,12884901888),(-37,512),(-32,51539607552),(-16,240),(-7,70368811286528),(0,4301979915594432512),(2,4398046511104),(6,64512),(24,14144689326832746496)],[(-59,2),(-53,12),(-35,65808),(-23,545259520),(-19,131072),(-13,1048800),(-4,285216768),(0,1147973120),(2,134217728),(8,2147483648),(12,33570816)]⟩
@@ -48114,7 +49384,6 @@ theorem sixWord51Pack5P1 : Long.PackOK 6 Long.blockedSix sixWord51 5 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51P6.lean -/
 namespace MixedWords
 
 def sixWord51Color6 : Long.Coloring := ⟨[(138,3),(144,4503599901048840),(145,2097184),(147,9007199800000516),(153,17660905672768),(154,137438961808),(156,35184372121600),(162,8589935104),(169,65536),(172,1099511627776),(175,524288),(177,2199023255552),(178,4295229696),(184,1170935938549811200),(185,33554432),(187,2341871825560011776),(193,360921563832254464),(194,144115737982664704),(196,576601489791778816),(202,4398046511104),(203,8796093022208),(209,281474976710656),(215,2251799813685248),(218,1125899906842624),(224,4611686018427387904),(227,9223372036854775808)],[(114,1024),(123,68),(145,2048),(154,67125642),(163,4460560),(168,65536),(172,1048576),(185,134251008),(194,1904877600),(203,2097152),(225,2181038080)]⟩
@@ -48136,7 +49405,6 @@ theorem sixWord51Pack6P1 : Long.PackOK 6 Long.blockedSix sixWord51 6 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51P7.lean -/
 namespace MixedWords
 
 def sixWord51Color7 : Long.Coloring := ⟨[(-61,3),(-43,12),(-30,240),(-21,12884902656),(-3,864761548738984960),(0,2518128609617444864),(6,2199023255552),(9,274945015808),(10,72340237262520320),(28,14991511191237427200)],[(-45,14),(-31,65808),(-5,537002208),(0,492633600),(4,10485760),(26,3254779904)]⟩
@@ -48158,7 +49426,6 @@ theorem sixWord51Pack7P1 : Long.PackOK 6 Long.blockedSix sixWord51 7 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank51.lean -/
 namespace MixedWords
 
 theorem sixWord51_table : Long.TableOK 6 Long.blockedSix sixWord51 := by
@@ -48184,7 +49451,6 @@ theorem sixWord51_table : Long.TableOK 6 Long.blockedSix sixWord51 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixData26.lean -/
 namespace MixedWords
 
 def sixWord26 : WordReceipt :=
@@ -48202,7 +49468,6 @@ theorem sixWord26_numeric : sixWord26.numeric=true := by decide +kernel
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank26P0.lean -/
 namespace MixedWords
 
 def sixWord26Color0 : Long.Coloring := ⟨[(-10,1),(-8,2),(-4,9007199791677456),(-2,131308),(0,5392480002499215104),(2,1225559649384660992),(4,11819697222033866752)],[(-8,2),(-4,780),(-2,240),(0,4294901760),(2,64512)]⟩
@@ -48224,7 +49489,6 @@ theorem sixWord26Pack0P1 : Long.PackOK 6 Long.blockedSix sixWord26 0 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank26P1.lean -/
 namespace MixedWords
 
 def sixWord26Color1 : Long.Coloring := ⟨[(4,5),(6,16386),(8,18713176708424),(10,292843935801639440),(12,99079502726047904),(14,1730941433137332224),(16,7098236652199346176),(18,2251799813685248),(20,9223372036854775808)],[(6,14),(8,9007199807537200),(10,4538797153644992),(12,17643725655552),(14,2360730839102259200),(16,2237378344498757632),(18,13194139533312),(20,13835058055282163712)]⟩
@@ -48246,7 +49510,6 @@ theorem sixWord26Pack1P1 : Long.PackOK 6 Long.blockedSix sixWord26 1 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank26P2.lean -/
 namespace MixedWords
 
 def sixWord26Color2 : Long.Coloring := ⟨[(-10,3),(-6,12),(-4,12884902896),(-2,1099511627776),(0,4608294012170796032),(2,3386495813550080),(4,13835062453328674816)],[(-8,2),(-6,12),(-4,13510798882177040),(-2,281479817068768),(0,4561864940393922304),(2,4611686020742643712),(4,9259400833873739776)]⟩
@@ -48268,7 +49531,6 @@ theorem sixWord26Pack2P1 : Long.PackOK 6 Long.blockedSix sixWord26 2 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank26P3.lean -/
 namespace MixedWords
 
 def sixWord26Color3 : Long.Coloring := ⟨[(-24,3),(-20,12),(-18,12884902896),(-14,217231663401532416),(-10,18229512397423116288)],[(-22,2),(-20,12),(-18,65552),(-16,131296),(-14,301732096),(-10,3993038336)]⟩
@@ -48290,7 +49552,6 @@ theorem sixWord26Pack3P1 : Long.PackOK 6 Long.blockedSix sixWord26 3 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank26.lean -/
 namespace MixedWords
 
 theorem sixWord26_table : Long.TableOK 6 Long.blockedSix sixWord26 := by
@@ -48308,7 +49569,6 @@ theorem sixWord26_table : Long.TableOK 6 Long.blockedSix sixWord26 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixData27.lean -/
 namespace MixedWords
 
 def sixWord27 : WordReceipt :=
@@ -48326,7 +49586,6 @@ theorem sixWord27_numeric : sixWord27.numeric=true := by decide +kernel
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank27P0.lean -/
 namespace MixedWords
 
 def sixWord27Color0 : Long.Coloring := ⟨[(-4,1),(-2,9007199802163230),(0,4564398221792575456),(2,13873338652114812928)],[(-4,14),(-2,288305207366910720),(-1,240),(0,7782145324881017856),(1,1152921504606846976),(2,9223372036854775808)]⟩
@@ -48348,7 +49607,6 @@ theorem sixWord27Pack0P1 : Long.PackOK 6 Long.blockedSix sixWord27 0 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank27P1.lean -/
 namespace MixedWords
 
 def sixWord27Color1 : Long.Coloring := ⟨[(2,4210757),(4,319885622816257978),(6,8901234614220621824),(8,9225623836668461056)],[(2,14),(4,13563640686837744),(6,4598122377740550144),(8,13835058055282163712)]⟩
@@ -48370,7 +49628,6 @@ theorem sixWord27Pack1P1 : Long.PackOK 6 Long.blockedSix sixWord27 1 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank27P2.lean -/
 namespace MixedWords
 
 def sixWord27Color2 : Long.Coloring := ⟨[(-4,3),(-2,288303231681954812),(0,4321126588885236736),(2,13837314253142360064)],[(-4,2),(-2,9007199803342908),(0,4602678818624044992),(2,13835058055282163712)]⟩
@@ -48392,7 +49649,6 @@ theorem sixWord27Pack2P1 : Long.PackOK 6 Long.blockedSix sixWord27 2 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank27P3.lean -/
 namespace MixedWords
 
 def sixWord27Color3 : Long.Coloring := ⟨[(-10,3),(-8,12884902908),(-6,217020557168999424),(-4,18229723503655649280)],[(-10,2),(-8,1245212),(-7,36591746972385280),(-6,1229782948983607776),(-4,17180369377752313344)]⟩
@@ -48414,7 +49670,6 @@ theorem sixWord27Pack3P1 : Long.PackOK 6 Long.blockedSix sixWord27 3 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank27.lean -/
 namespace MixedWords
 
 theorem sixWord27_table : Long.TableOK 6 Long.blockedSix sixWord27 := by
@@ -48432,7 +49687,6 @@ theorem sixWord27_table : Long.TableOK 6 Long.blockedSix sixWord27 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixMaskSeven.lean -/
 namespace MixedWords.Long
 
 private def positiveSeven0 : Reason := ⟨⟨0,⟨true,1⟩,⟨true,1⟩,(some ⟨true,1⟩)⟩,1,2,272225893536750770770699685945414569164⟩
@@ -48610,7 +49864,6 @@ theorem blockedSeven_sound : Blocked.Sound 7 blockedSeven :=
 
 end MixedWords.Long
 
-/- Source: lean/AstraMixedSixData28.lean -/
 namespace MixedWords
 
 def sixWord28 : WordReceipt :=
@@ -48636,7 +49889,6 @@ theorem sixWord28_numeric : sixWord28.numeric=true := by decide +kernel
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank28P0.lean -/
 namespace MixedWords
 
 def sixWord28Color0 : Long.Coloring := ⟨[(-6,1),(-5,1048578),(-4,18446744073709551616),(-3,19342850007322283470749728),(-2,77371252455336267200135168),(-1,166803816612864272549840294388957916),(0,7063450979631000951735004509092902144),(1,20776951959086446862291204364044288),(2,5192296858534833538660582322864128),(3,53846715244874849071890845777417732096),(4,108996695654363101578112178942988255232),(5,41548516073080456089079780927864832),(7,170141183460469231731687303715884105728)],[(-6,2),(-3,17179874304),(-2,17596481011968),(-1,252),(0,13546027025951232),(1,2919606276251975680),(2,1460082173578051584),(3,218425131817500672),(5,9223372036854775808),(6,4611686018427387904),(7,8796093022208)]⟩
@@ -48658,7 +49910,6 @@ theorem sixWord28Pack0P1 : Long.PackOK 7 Long.blockedSeven sixWord28 0 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank28P1.lean -/
 namespace MixedWords
 
 def sixWord28Color1 : Long.Coloring := ⟨[(-19,3),(-15,252),(-13,196608),(-12,256),(-11,863202526952960),(-9,1229482698272145408),(-7,17216398172910256128)],[(-19,2),(-15,252),(-13,12884902656),(-11,793481309472422912),(-7,17653262751352225792)]⟩
@@ -48680,7 +49931,6 @@ theorem sixWord28Pack1P1 : Long.PackOK 7 Long.blockedSeven sixWord28 1 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank28P2.lean -/
 namespace MixedWords
 
 def sixWord28Color2 : Long.Coloring := ⟨[(-8,3),(-4,306315157364017148),(-2,17592186044416),(0,7760726888837806080),(2,1152921504606846976),(4,9226762930714836992)],[(-8,2),(-4,13545984071246000),(-2,12),(0,2290045225328762688),(4,16143152864309542912)]⟩
@@ -48702,7 +49952,6 @@ theorem sixWord28Pack2P1 : Long.PackOK 7 Long.blockedSeven sixWord28 2 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank28P3.lean -/
 namespace MixedWords
 
 def sixWord28Color3 : Long.Coloring := ⟨[(-20,3),(-16,12884902908),(-12,19954058863932687496359542503552318464),(-8,320328308057005775967015064915330990080)],[(-20,2),(-16,65552),(-14,12),(-12,1230345898938208736),(-8,17216398174771277312)]⟩
@@ -48724,7 +49973,6 @@ theorem sixWord28Pack3P1 : Long.PackOK 7 Long.blockedSeven sixWord28 3 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank28.lean -/
 namespace MixedWords
 
 theorem sixWord28_table : Long.TableOK 7 Long.blockedSeven sixWord28 := by
@@ -48742,7 +49990,6 @@ theorem sixWord28_table : Long.TableOK 7 Long.blockedSeven sixWord28 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixData29.lean -/
 namespace MixedWords
 
 def sixWord29 : WordReceipt :=
@@ -48768,7 +50015,6 @@ theorem sixWord29_numeric : sixWord29.numeric=true := by decide +kernel
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank29P0.lean -/
 namespace MixedWords
 
 def sixWord29Color0 : Long.Coloring := ⟨[(-8,1),(-7,34),(-5,309485600117155427969400844),(-4,313594649253062443216),(-3,2475882476647490134221127680),(-2,415708287048321117580639872013046016),(-1,1516808604012036216199059083496521728),(0,5318514690879627587960476495235051008),(1,11358159722428497387879958996364296192),(2,106338240296628241352978434403990503424),(3,45193751856687139678729440049531715584),(5,170141183460469231731687303715884105728)],[(-8,2),(-6,2048),(-5,17179869184),(-4,17592186044428),(-3,576604904290779376),(-2,290820976541696),(-1,379503311415410688),(0,3508902384489199360),(1,9369739024744316928),(3,4611686018427387904)]⟩
@@ -48790,7 +50036,6 @@ theorem sixWord29Pack0P1 : Long.PackOK 7 Long.blockedSeven sixWord29 0 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank29P1.lean -/
 namespace MixedWords
 
 def sixWord29Color1 : Long.Coloring := ⟨[(-21,3),(-18,12),(-17,154742818505321787424833776),(-15,166153499473114521006464030240542976),(-13,680191126156177551246935372327611904),(-12,5280671802081789931736268800),(-11,22680298746693989389277299264280592384),(-9,316755723543179767381256797045758361600)],[(-21,2),(-17,12884902140),(-13,217020557169000192),(-11,18229723503655649280)]⟩
@@ -48812,7 +50057,6 @@ theorem sixWord29Pack1P1 : Long.PackOK 7 Long.blockedSeven sixWord29 1 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank29P2.lean -/
 namespace MixedWords
 
 def sixWord29Color2 : Long.Coloring := ⟨[(-8,3),(-6,12),(-4,263829781181945266183160062805232),(-2,10384593717069655257065665649967872),(0,21236225250946471998855286163970717696),(2,20774258036540225161110229039972352),(4,319014718988457199638834962213044748288)],[(-8,2),(-4,13528400473166588),(-2,306245943985045760),(0,3569083933776210944),(4,14557885795475128320)]⟩
@@ -48834,7 +50078,6 @@ theorem sixWord29Pack2P1 : Long.PackOK 7 Long.blockedSeven sixWord29 2 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank29P3.lean -/
 namespace MixedWords
 
 def sixWord29Color3 : Long.Coloring := ⟨[(-20,3),(-18,12),(-16,12884902128),(-14,768),(-12,4003322914513697021513857780188183552),(-10,18229723503655649280),(-8,336279044006424766423631026135039475712)],[(-20,2),(-16,65788),(-14,286396672),(-12,1230345900512833024),(-8,17216398172910256128)]⟩
@@ -48856,7 +50099,6 @@ theorem sixWord29Pack3P1 : Long.PackOK 7 Long.blockedSeven sixWord29 3 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank29.lean -/
 namespace MixedWords
 
 theorem sixWord29_table : Long.TableOK 7 Long.blockedSeven sixWord29 := by
@@ -48874,7 +50116,6 @@ theorem sixWord29_table : Long.TableOK 7 Long.blockedSeven sixWord29 := by
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixData15.lean -/
 namespace MixedWords
 
 def sixWord15 : WordReceipt :=
@@ -48892,7 +50133,6 @@ theorem sixWord15_numeric : sixWord15.numeric=true := by decide +kernel
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank15P0.lean -/
 namespace MixedWords
 
 def sixWord15Color0 : Long.Coloring := ⟨[(-7,1),(-5,2),(-3,18446744073709617180),(-1,36893488147419103232),(0,5906221632599193076602913003845648352),(1,10657194372861191508382826144458604544),(2,2035391341656474304432142118824181760),(3,109007080248080322349096691764293533696),(4,154742504910672534362390528),(5,212676479325586539664609129644855132160)],[(-7,2),(-5,12),(-3,768),(-2,12884902128),(-1,243388915243820045087367015432192),(0,249943956304603055118292141043874816),(1,43537733974473797534281318907603058688),(2,18623470757349830775566998365712416768),(3,1391551720632486714371042099196854272),(4,21267647932558653966460912964485513216),(5,255211775190703847597530955573826158592)]⟩
@@ -48914,7 +50154,6 @@ theorem sixWord15Pack0P1 : Long.PackOK 7 Long.blockedSeven sixWord15 0 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank15P1.lean -/
 namespace MixedWords
 
 def sixWord15Color1 : Long.Coloring := ⟨[(-8,3),(-6,12),(-4,768),(-3,12884902128),(-2,81129638414606681695789005144064),(-1,276701165555229457408),(0,43798224783771392486954187092205174784),(1,18654634679706710482606241332032700416),(2,22617651137118098012900362076584673280),(4,255211775190703847597530955573826158592)],[(-6,2),(-4,18446744073709617180),(-3,154742504910672534362390528),(-2,166153499511800147234132163544743936),(-1,83079290322053255095720914650796512),(0,17643411409492318133051595255718931968),(1,45858366488404897729297170227930333184),(2,106390172772583419943649016746153607168),(3,2251799813685248),(4,170141183460469231731687303715884105728)]⟩
@@ -48936,7 +50175,6 @@ theorem sixWord15Pack1P1 : Long.PackOK 7 Long.blockedSeven sixWord15 1 1 :=
 
 end MixedWords
 
-/- Source: lean/AstraMixedSixBank15.lean -/
 namespace MixedWords
 
 theorem sixWord15_table : Long.TableOK 7 Long.blockedSeven sixWord15 := by
@@ -48949,9 +50187,6 @@ theorem sixWord15_table : Long.TableOK 7 Long.blockedSeven sixWord15 := by
   · exact sixWord15Pack1P1
 
 end MixedWords
-
-/- Source: lean/AstraMixedSix.lean -/
-/- The original mixed first-odd frame from six through eight periods. -/
 
 namespace MixedWords.Long
 
@@ -49018,7 +50253,6 @@ theorem six_eight_natural : NaturalRange (fun N b => 6*b≤N ∧ N≤8*b) := by
 
 end MixedWords.Long
 
-/- Source: lean/AstraMixedSixMaskEight.lean -/
 namespace MixedWords.Long
 
 private def positiveEight0 : Reason := ⟨⟨0,⟨true,1⟩,⟨true,1⟩,(some ⟨true,1⟩)⟩,1,2,92633671389852956338856788006950326282615987732512451231566067206330503711948⟩
@@ -49256,7 +50490,6 @@ theorem blockedEight_sound : Blocked.Sound 8 blockedEight :=
 
 end MixedWords.Long
 
-/- Source: lean/AstraEightFullData32.lean -/
 namespace MixedWords
 
 def eightFullWord32 : WordReceipt :=
@@ -49298,7 +50531,6 @@ theorem eightFullWord32_numeric : eightFullWord32.numeric=true := by decide +ker
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank32P0.lean -/
 namespace MixedWords
 
 def eightFullWord32Color0 : Long.Coloring := ⟨[(-12,1),(-10,2),(-9,536870912),(-8,340282366920938463463374607431768211456),(-5,26328072920204287938898989303997166909484996602058038763008819212),(-4,590295810358705651712),(-3,2854495385411919764592453198061371542126723072),(-2,22300745281931896383511582243850210433433616),(-1,6993494802242915250790661545116503058587213002700451501697927168),(0,34509260765507318817464312302565826408546408030323428659563853174896608),(1,55214865935633388575664483875693789280710346375872181757013371169832960),(2,28379982662999477937465190551880788698342756572099303222247082552381669376),(3,1979531721673503243193449977837141726525767382984449833670427015964553904128),(4,50216813883093446110686315385740559642448835345134466891776),(5,7081299815396065867336746684561788190230180430144328507692799137039777792),(6,26959946667150639794667015087040903514025017945807924128440756731904),(7,454080558366363832532089030879821514716938648676374651422986284303040643072),(8,3533694129608190676582882690303179818609885630859666377798191780015898624),(9,3845544375406816371727697209460410329959201701663792804421908327980513361920),(10,7237005631252155548274466152377024414868635388876824097547243962701791100928),(11,43436168456191373695680904115600029489259909509887371846786146701406646566912),(13,904629148039911860098207188513574789934358833028395065466431457522735906816),(17,57896044618658097711785492504343953926634992332820282019728792003956564819968)],[(-10,2),(-7,17592186044416),(-3,12),(-2,36893488156009038576),(-1,811298860630758789954010993920000),(0,166234640489033188640148719024993536),(1,83464656773208032770928189600956416),(4,79228167236631101938165874688),(6,158456334473262203876331749376),(7,53846715244874849081079868521130754048),(8,5655710957529370802308422792783069184),(9,25317654694023022255467518061715652608),(15,170141183460469231731687303715884105728),(16,85070591730234615865843651857942052864)]⟩
@@ -49320,7 +50552,6 @@ theorem eightFullWord32Pack0P1 : Long.PackOK 8 Long.blockedEight eightFullWord32
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank32P1.lean -/
 namespace MixedWords
 
 def eightFullWord32Color1 : Long.Coloring := ⟨[(-41,1),(-39,2),(-34,12),(-31,16),(-29,18446744073709617376),(-28,166153509376635093543923261080867072),(-25,258254417032220901376),(-24,38685626227668133590597632),(-23,5192376087906267712764198319554560),(-22,664614037506539193584072326912147456),(-21,10384752175816667496200907578732032),(-20,42535295865117307932921825928971026432),(-18,22680298752129400154494899582152998912),(-14,274220427628506172250692091987231768576)],[(-39,2),(-32,12),(-31,240),(-29,12884902656),(-23,237684487598350265558929505280),(-22,2596148429267413814265248164610048),(-16,4003322676829209441393315724914327552),(-12,336276447857995499009816760886874865664)]⟩
@@ -49342,7 +50573,6 @@ theorem eightFullWord32Pack1P1 : Long.PackOK 8 Long.blockedEight eightFullWord32
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank32P2.lean -/
 namespace MixedWords
 
 def eightFullWord32Color2 : Long.Coloring := ⟨[(-16,3),(-8,252),(-7,81129638414606969996533901033472),(-6,3298551661568),(-5,162259276829213939993067802066944),(-4,4672991543296),(-3,20282409622541208413037050200064),(-2,768),(-1,365083372865731220561913998477312),(0,249882078842563474785147508155985920),(1,5650517076107566799926083047087144960),(2,15576890575604482885591488987660288),(3,53836330017342301833990223842351513600),(4,5070680074396845860309797175296),(5,1349998767806559542966328913827987456),(7,23967653074182213241105444223439601664),(9,85070591730234615865843651857942052864),(11,170141183460469231731687303715884105728)],[(-12,2),(-11,536870944),(-6,12),(-5,2475880078570760551947829248),(-4,608742554441021981200),(-3,250203820035412786202391558744965120),(-1,36893488147687674112),(0,263751792164928767225768119133376),(1,77673631502206947029452800),(2,316912671307707658533469159424),(3,16972366051840939275852764182963290112),(4,5194832159895844547751057672896512),(5,65142557813306708906923539419235352576),(9,633825942355994651616933314560),(10,41548516073080446863455944259403776),(11,257870231182438093254806159262146887680)]⟩
@@ -49364,7 +50594,6 @@ theorem eightFullWord32Pack2P1 : Long.PackOK 8 Long.blockedEight eightFullWord32
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank32P3.lean -/
 namespace MixedWords
 
 def eightFullWord32Color3 : Long.Coloring := ⟨[(-43,3),(-35,252),(-29,5104235503814076951950619111476523172608),(-28,5846006810660469468095479270736830586234601472000),(-27,217020557168999424),(-24,1325135298583788247187473125557188886870612922656714218591204650969464832),(-22,1809251394333065553493296640760748560207343510400633813116524750123642650624),(-21,80879840020283224594545592464558969045383171501675766080672492421120),(-20,1362260116019710595244626542598864660910903920951127415634063319911815184384),(-19,20988616391683484426420945786391463282606080),(-16,112619252510784995466302649751811117174324800920588991951179185542822633668608)],[(-39,2),(-33,12),(-32,154742504910672534362390528),(-31,18446744073709617168),(-28,36893488147705499904),(-27,1209220967519821412434144),(-24,39614081257132168796771975168),(-23,5192376086697341893149564849881088),(-22,22690683504150470185009755435840630272),(-19,4353431601395454181376),(-16,317586491000931258544689507661661601792)]⟩
@@ -49386,7 +50615,6 @@ theorem eightFullWord32Pack3P1 : Long.PackOK 8 Long.blockedEight eightFullWord32
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank32.lean -/
 namespace MixedWords
 
 theorem eightFullWord32_table : Long.TableOK 8 Long.blockedEight eightFullWord32 := by
@@ -49404,7 +50632,6 @@ theorem eightFullWord32_table : Long.TableOK 8 Long.blockedEight eightFullWord32
 
 end MixedWords
 
-/- Source: lean/AstraEightFullData33.lean -/
 namespace MixedWords
 
 def eightFullWord33 : WordReceipt :=
@@ -49446,7 +50673,6 @@ theorem eightFullWord33_numeric : eightFullWord33.numeric=true := by decide +ker
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank33P0.lean -/
 namespace MixedWords
 
 def eightFullWord33Color0 : Long.Coloring := ⟨[(-113,1),(-107,16),(-94,2),(-61,12),(-57,18446744073709617152),(-39,166153499473114484112975882535043072),(-38,36893488147419234528),(-33,13164036458569648337239753460458804039861886925068638906788872192),(-26,38685626227668133590597632),(-25,2417851639229258349412352),(-21,4352),(-20,6582018229284824168619876730229402019930943462534319453394436096),(-18,5784800237655953879172516231519412420608),(-13,14134776518227074636666380005943348126619871175004951664972849610340958208),(-9,220855883097298825835629110927960293952113388067754382559631333165891584),(-8,5192376087906267712764198319554560),(-7,286261248),(-6,52656145834278593348959013842541368571822969977832708036307714048),(-3,822752278660603021077484591278675252491367932816789931674304512),(0,1958324083950186129386668836134590350124311986675284424396202840140400094720),(4,56539972161194980760968923701633063054650171158401688708704179823814115328),(5,1767278423925071294023482946345838501497108664975536840520867974213533696),(7,154742504910672534362390528),(8,3541774862152242298880),(10,1356938545749799165119972480570561420155507632800475359837393562592731987968),(11,10384593717069655257060992658440192),(13,25711008708143844408671393477458601640355247900524685364822016),(16,50216813883093446110686315386295156628932958256460627705856),(18,200867255532373784442745261545180626515731833025842510823424),(19,53919893334301279589334030174039261347274288845081144962207220498432),(24,3619386212198520302289935797965208961590495474353538643763288025579948867584),(30,215679573337205118357336120696157045389097155380324579848828881993728),(33,2854495385411919762116571938898990272765493248),(37,226159888644985611113540845561801623196279169986260365086333613062290931712),(40,3533694129556768659166595001485837031654967793751237916243212402585239552),(43,36185027886661362491883349102903788546933825125215956972826296051843582656512),(51,803469022129495137771151187364182975294659019407085927399424),(80,72370055773322622139731865630429942408293740416025352524660990004945706024960)],[(-113,2),(-69,12),(-40,240),(-38,768),(-13,217020570053836800),(-8,5318210057354297198522360865203683328),(0,57093188041029529070361972468342389760),(5,1349997183219055183417929045597224960),(8,21267647932558653966460912964485513216),(24,170141183460469231731687303715884105728),(25,41548516073080446863455944259403776),(35,85070591730234615865843651857942052864)]⟩
@@ -49468,7 +50694,6 @@ theorem eightFullWord33Pack0P1 : Long.PackOK 8 Long.blockedEight eightFullWord33
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank33P1.lean -/
 namespace MixedWords
 
 def eightFullWord33Color1 : Long.Coloring := ⟨[(23,4),(30,64),(45,1),(46,348449143727040986586495598010130648530944),(51,16),(52,1361129467683753853853498429727072845824),(53,32),(56,2),(59,1427269470777442821119947625424370769548279808),(60,81129638414606970018524133589000),(64,35184372088832),(66,17179870208),(67,87112285931760246646623899502532662132864),(69,174224571863520493293247799005065324265472),(73,1237940039285380551186333696),(77,137975824384),(79,73786976294838468608),(80,5444517870735015415413993718908291383296),(81,1103806595328),(82,1070446658565211380824545305074559168869826560),(83,696898287514929201983946423467084187963392),(85,680564733841876926926749214863536422912),(86,1180591620717415497728),(88,8192),(89,27606985387162353260881770075161495356001579658907954871494544195584000),(90,2097152),(93,11972621413014756705924586149611790497021399392059392),(94,18446744142445871104),(95,5846006549323611672814739330865132078623730171904),(96,2854538941554885643168350575460681924658331648),(97,162259276829213940001863895089152),(99,8589935104),(101,590295810358705651712),(102,421255594434451478357985784202721333545728357134881742474711138304),(103,34359740416),(106,3065038032471876971972941347675869377829484691200147456),(108,25108406941546812258323951815323231807282512371302161973248),(110,375605920794042049978349477888163306812676499341312),(112,20705239041978702967097508264745458519380243314570932550340737794965504),(115,31264988323613979548513299959112744885322611997786463101832396800),(116,5318534575907955778587704133935431680),(117,2787593149816327892691964784081045188247552),(119,822752278660603021077484591278675252491367932816789931674304512),(120,649037107316855759409321254846464),(122,316912668946524407752663498752),(123,6277197539747742370699905881303195315844113800495959638016),(125,315940189315579406215223605996769223031413064648870314254490664960),(126,55213970774324706509790918737302789488207838152788705252248780707725312),(128,2923003274661805836407369665432566039311865085952),(129,436158031478429450894691232252952576),(130,200867255532373784442745261542645325315275374222849104412672),(132,11692013098647223345629478661730264157247460343808),(133,166156044677835254863828274389188608),(135,4835703278458516698824704),(136,411376139330301510538742295639337626245683966408394965837152256),(137,79228167236631101938165874688),(138,19746054687854472505859630190688206059792830387602958360183308288),(139,842511188865837965451552086026350793516700915217799681439558533120),(140,340282366920938463463374607431768211456),(141,12554203470773406129161975907661615903641256185651080986624),(142,77371252455336267181195264),(144,151115727451828646838272),(145,1809803534040808850774699596631692977590127424517266813637948571060881326080),(146,38685626227668133590597632),(149,220855883097298825835629110927960293952113388067754382559631333165891584),(150,5192296859743753448145125503926272),(151,107839786668602559178668060348078522694548577690162289924414440996864),(152,52656949303300722844096784822891771334465878457028508016231579648),(153,10636420114708594406268093767262142464),(155,158456334473262203876331749376),(158,162551663821284233482017739968390972980036051207990800444110623561459171328),(159,633825337893048815505326997504),(162,60073666290751749420135518703118900043769843087035618692025566297428328448),(166,26959946667150639794667015087020336836190724646643965845486388117504),(168,1356938977108971550538917339087211483863075869596426475734453784935860797440),(172,106338239662802941238861481855825215488),(173,51422017416287688817342786954917203280710495801049370729644032),(176,42535295865117307932921825928971026432),(179,1766847064778384329583297500742918515827483897030361463032278735655010304),(182,3619386212198520302289935797965208961590495474353538643763288025579948867584),(184,53919893334301279589334030174039261347274288845081144962207220498432),(188,215679573337205118357336120696157045389097155380324579848828881993728),(195,226159888644985611113540845561801623196279169986260365086333613062290931712),(201,36185027886661311069865932815214971204146870208012676262330495002472853012480),(205,14474011154664524427946373126085988481658748083205070504932198000989141204992),(209,170141183460469231731687303715884105728),(238,57896044618658097711785492504343953926634992332820282019728792003956564819968)],[(41,538968064),(43,16),(45,2),(54,35184372088960),(57,64),(64,4),(67,269484032),(71,32),(80,1237940039285397868158910464),(84,166153509415320461517174362737868800),(86,295147905179352825856),(88,18446744073709617152),(89,8),(90,618970019642690274922070016),(93,81129638414606969996533901033472),(94,68736253952),(97,651574884399751981221509282660864),(99,4096),(100,1180591620717415497728),(101,4294967552),(103,40564819207303484965281601683456),(107,73786977394350096384),(110,83239013984489426251836725351448576),(113,274945032192),(114,590295810358705651712),(119,2417851639229258349412352),(120,17179870208),(123,332631537616413034497598288528670720),(124,1208925819614629174706176),(126,4398046511104),(127,8192),(132,147573952589676937216),(133,10384593717069655257060992658440192),(136,5318230339763900854876528424920285184),(137,5193564509135055857931993032425472),(140,43199910061234924104678774666577313792),(142,4911261142184431022243840),(143,77371252455336267181195264),(144,79228167236631101938165874688),(145,34359740416),(146,2658455991569831745807614120560689152),(153,10677968630782279316077385823127863296),(156,5070602703144390524042615980032),(163,316912668946524407752663498752),(166,21267647932558653966460912964485513216),(170,9822522284368862044487680),(179,86420588913453671049261580903539277824),(188,633825337893048815505326997504),(196,170141183460469231731687303715884105728)]⟩
@@ -49490,7 +50715,6 @@ theorem eightFullWord33Pack1P1 : Long.PackOK 8 Long.blockedEight eightFullWord33
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank33P2.lean -/
 namespace MixedWords
 
 def eightFullWord33Color2 : Long.Coloring := ⟨[(-134,3),(-118,12),(-85,768),(-78,1020847100762815390390123822308189536256),(-75,240),(-42,4083388403051261561560712309738387472384),(-41,82820956161486961608646301181098175297832782905620141860557930186670080),(-28,2993155353253689176481146537402947624255349848014848),(-19,81667768061025231231209905783624370813952),(-5,4384505173329566549891794438038777290069439676416),(0,1348443028452243043539641608621065117781592530089248775880402758404287758336),(2,5888464731450229004153899349340773020991707866269382285521272318823550156800),(3,255211775190703847597530955573826158592),(8,14127012056851028154806589902792896983439077756154254182981330727337984),(22,7237005577332262213973186563042994240829374041602535252466099000494570602496),(38,98081235059529431208583581367546470359869102086963593216),(45,101318078952113242823816409802192603637340487003382845609089222872178781847552)],[(-115,18),(-82,12),(-78,18446744073709621504),(-67,295147905179352825856),(-59,36893488147705495776),(-46,166153509376634798396018081728036864),(-30,19342813113834066795298816),(-29,5192376087906267712764198319554560),(-16,4353431601395454967808),(-11,2417851639229258349412352),(-10,10384757434720130979374090579607552),(-5,664624178711341019419284304545508864),(-3,42535295865117307932921825928971026432),(0,126759448157838674212716963580589637632),(17,633825337893048815505326997504),(25,9671406556917033397649408),(38,170141267442515104432949842586942570496)]⟩
@@ -49512,7 +50736,6 @@ theorem eightFullWord33Pack2P1 : Long.PackOK 8 Long.blockedEight eightFullWord33
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank33P3.lean -/
 namespace MixedWords
 
 def eightFullWord33Color3 : Long.Coloring := ⟨[(-313,3),(-297,12),(-264,768),(-257,1020847100762815390390123822308189536256),(-254,240),(-221,4083388403051261561560712309738387472384),(-198,81667768061025231231209905783624370813952),(-187,26959946667150639794667015087019630673637144422540572481103610249216),(-184,4384505173329566549891794438038777290069439676416),(-179,53919893353206433064358040429857170577404226611483614388630658744320),(-177,2262447666448721137169963317394647541434987841553063283925894462987216879616),(-171,909947267436444206797454119390737012820762378355649452440445247310316699648),(-141,3064702594444867157165501269682538092909460805103996895232),(-134,112619694222551190056181792114048095364870361810276839554958077417036942671872)],[(-294,18),(-261,12),(-257,18446744073709621504),(-246,295147905179352825856),(-238,36893488147705495776),(-208,5192376087906267712764198319554560),(-195,10384593717074008688662388113408000),(-189,163739411140475376423065878528),(-184,4007718400),(-179,22680298746693989389277318024697741312),(-141,317586491040700082306732348992795967488)]⟩
@@ -49534,7 +50757,6 @@ theorem eightFullWord33Pack3P1 : Long.PackOK 8 Long.blockedEight eightFullWord33
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank33.lean -/
 namespace MixedWords
 
 theorem eightFullWord33_table : Long.TableOK 8 Long.blockedEight eightFullWord33 := by
@@ -49552,7 +50774,6 @@ theorem eightFullWord33_table : Long.TableOK 8 Long.blockedEight eightFullWord33
 
 end MixedWords
 
-/- Source: lean/AstraEightFullData34.lean -/
 namespace MixedWords
 
 def eightFullWord34 : WordReceipt :=
@@ -49594,7 +50815,6 @@ theorem eightFullWord34_numeric : eightFullWord34.numeric=true := by decide +ker
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank34P0.lean -/
 namespace MixedWords
 
 def eightFullWord34Color0 : Long.Coloring := ⟨[(-12,1),(-11,16),(-9,2),(-7,12),(-6,313594649253062443008),(-5,340282366920938463463374607431768211456),(-4,166153509395977611509852148523335712),(-3,13164036458569648337239753460458804039913870735312067961301242112),(-2,5444517870735092786703342543322891681984),(-1,14134776570886434347033491335453445893345922072032966270154052117121073152),(0,1845465399917391784812676806934275691321731444611466063323744337830441184768),(1,171385065071800830882818500864486525114011408991873231890792522879063818240),(2,103107673105461618226766677065612456133722889632945159754743808),(3,4524013688721533110978810566368578984989791689605387437999334153480046641152),(4,682006647037382105351149958089595296606956587937794668337975165540552933376),(5,7237005577332263017442208692538132011810420212183836513567595891890988253184),(6,43422033463993573283839119378257965444976244259756416316622429214941049257984),(9,57896044618658097711785492504343953926634992332820282019728792003956564819968)],[(-12,2),(-6,12),(-4,12884902128),(-1,51539608320),(0,54434741239926548974819475986361351168),(1,6668207240573352386551975929228296192),(2,21267648249471304023519389238568157184),(3,172841178460732642212640114355243843584),(6,85070591730234615865843651857942052864)]⟩
@@ -49616,7 +50836,6 @@ theorem eightFullWord34Pack0P1 : Long.PackOK 8 Long.blockedEight eightFullWord34
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank34P1.lean -/
 namespace MixedWords
 
 def eightFullWord34Color1 : Long.Coloring := ⟨[(6,4),(7,65),(8,348449143808170625001102568063839154209840),(9,1237940039285380276845306112),(10,4106),(11,872483988988110316356609918422285090291840),(12,109230639801906751225862139800681325038080),(13,27606985387162353272860237494739186968275818395875354344601835351900160),(14,421255594437516471084712519022884646795054609023822283366241140736),(15,31266193527147173791243653695316681382127747972341621932874137600),(16,69017463467905883125289413889349966155912112855934312390147293839884288),(17,6902799897278348905226963680697278985925333707669317958760061701455872),(18,171955634251774612517928886913175663761492358676150536970902175744),(19,1810024497770274987082820877859461088790194741305031469402876078822508199936),(20,219091662942477315965246216799396399580777144428510574336160586364100804608),(21,25761225522026937854782079792844896796984180858781145992527872),(22,4525779187788978941245426260013705323505131672367547992856163807870870093824),(23,682006700957275439652429547423625470646217935212083513419120127747773431808),(25,50659039041325835497812305941300959685805618291217746767262693003461994217472),(28,57896044618658097711785492504343953926634992332820282019728792003956564819968)],[(5,538968064),(6,590295845543077740770),(7,1070435769529469910793714477087121352287068176),(8,928455029464035206442778624),(9,174224571924367722104203026467281377951756),(10,3064991268701225461363591982351401084892934704202776576),(11,200867267504995197533725218309097813083870535019743515119616),(12,19746054687854472505863468916069684555514555671633582543614362112),(13,320873388679167673852428818902592136401449069050032025975635575040),(14,20705239043585641016594531825073209119745854047457858644347820626935808),(15,56539109522708703404202501877396819213454443847518827075147806195608194048),(16,221719865552348522496518701924829744933561775537073712858669415279886336),(17,82820956232198612150568186029091629007241401815308694632261384686010368),(18,28269554721450815970348019350119765881110727965339107142484666145524678656),(19,1378251138468688501813111063919796354196683650302602422818419087014625280000),(20,17538019647970835019394955999434969459129181011968),(21,14816779936810663373667457545747026052701571201222750015610279187210745937920),(22,5430851395592520797093104885982387299686862659443589668046452230469808291840),(23,26959946667150639794667015087019630673637144422540572481103610249216),(24,7237005577332262213973186563042994240829374041602535252466099000494570602496),(25,323519360005807677536004181044235568083645733070486869773243322990592),(27,86844066927987146567678238756515930889952488499230423029593188005934847229952)]⟩
@@ -49638,7 +50857,6 @@ theorem eightFullWord34Pack1P1 : Long.PackOK 8 Long.blockedEight eightFullWord34
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank34P2.lean -/
 namespace MixedWords
 
 def eightFullWord34Color2 : Long.Coloring := ⟨[(-14,3),(-12,4),(-11,776),(-8,1020847100762815390390123822308189601008),(-7,261336857795280739939871698508697498025984),(-6,1361129467683753853853498429744252715008),(-5,2722258935367507707706996861687528685568),(-4,23384026197294446691258957323460528314494920687616),(-3,82820956167914812320450050341041160808297233167998027195148350410391552),(-2,98785818670470390047223465212959002081600999488749568),(-1,904625697166532776746648320380374280103671755200316906558262375061821325312),(0,102830069158637662069747243180639605943953901193755225810584597957428641792),(1,14815013089745859278329166104401874463047478033914937889001788011897914654720),(2,1816765778508228985231749437546777649345793920468096086692320752359148879872),(3,452313064262839725578442897516733542243639999655370339837296146902253830144),(4,7237005577332262213973186563042994240829374041602535252466099000494570602496),(7,90463453140185666866829625183365476096469677502553397166779110436957702848512)],[(-11,26),(-10,340282366920938464053670417790473863168),(-9,5444517870735015415709141624087644209152),(-8,18446744073709617156),(-6,200867255532373784442745427696154701950073770240930832449536),(-5,38836778848608109942935840),(-4,6277101735386680763835789423207666416102355444464034513088),(-3,52656145834278593348959013852471636274175484919656483461212930048),(-2,84808662480178546046692328163475987581265123177968335332982388048508485632),(-1,127212995404081760535073656409239653685564967037860988002671585736758657024),(0,3174136872944728967729433545291718010416467661057173283469662751410359168512),(1,3621153194063443498945676136498458278872746435385054388434924460723079741440),(2,226159888644985611113540845561801623196279169986260365086333613062290931712),(3,7240539325381712316933632747378510252070431540131044567195174478820260446208),(4,28948022525008622193097864609508097659474541555507451132693886523341526794240),(7,72370055773335786176190435278767182161754199220065214411586058643852494897152)]⟩
@@ -49660,7 +50878,6 @@ theorem eightFullWord34Pack2P1 : Long.PackOK 8 Long.blockedEight eightFullWord34
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank34P3.lean -/
 namespace MixedWords
 
 def eightFullWord34Color3 : Long.Coloring := ⟨[(-35,3),(-32,780),(-29,1020847100762815390390123822308189601008),(-28,261336857795280739939871698507615166267392),(-26,4083388403051261561560495292514113159168),(-24,50528256),(-23,217017207043915776),(-21,80879840020283224594545614498522791909990557682108346503558512771072),(-20,4244373504),(-19,5429079426137567117329636574075863217587423838673135843748685101904957538304),(-18,1362260008179923926642067369776809816808561718094329296831881720225503117312),(-14,109000749722118864359316056470289620053910113899787724324946136042575348367360)],[(-32,18),(-29,313594649253062443020),(-26,36893488147705499936),(-25,192),(-23,5192376087906267712764198319554560),(-22,42535295865117312286353427324425207808),(-21,10384752175812535425528396639956480),(-20,22680298751974657649584227043782950912),(-19,4007657472),(-17,275051195175582774373810523063824941056)]⟩
@@ -49682,7 +50899,6 @@ theorem eightFullWord34Pack3P1 : Long.PackOK 8 Long.blockedEight eightFullWord34
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank34.lean -/
 namespace MixedWords
 
 theorem eightFullWord34_table : Long.TableOK 8 Long.blockedEight eightFullWord34 := by
@@ -49700,7 +50916,6 @@ theorem eightFullWord34_table : Long.TableOK 8 Long.blockedEight eightFullWord34
 
 end MixedWords
 
-/- Source: lean/AstraEightFullData35.lean -/
 namespace MixedWords
 
 def eightFullWord35 : WordReceipt :=
@@ -49742,7 +50957,6 @@ theorem eightFullWord35_numeric : eightFullWord35.numeric=true := by decide +ker
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank35P0.lean -/
 namespace MixedWords
 
 def eightFullWord35Color0 : Long.Coloring := ⟨[(-15,1),(-12,2),(-10,18446744073709617168),(-9,38685626227668133590597632),(-8,166153509454006050851354348909232140),(-7,295147905179352825856),(-6,154742541804160681781624832),(-5,52656145834278593348959013841835216199064046809045953682276876288),(-4,32),(-3,13164036458569648337239753460458804039861886925068638906788872384),(-2,169619053771976857461061806054239852330431283874328943106778855470620741888),(-1,28269553036454149273332760011886696253244934726097809597658463419287732224),(0,1831224104643561166503084090134876185496239435779313817122904991687517203968),(1,3621153558022337940782318973024637727954582404260382093686458830294098116608),(3,904625912846106113951766677716494976260717144297472286882842223890703319040),(4,43422033463993574087308141507755957711513508147558205510737521361627142684672),(5,7692962547986634020026276274328463650320104104739999669846356000815647293440),(7,58122201042949730905972154677975152285838697036656190540210470855701702901760)],[(-15,2),(-12,12),(-6,82820956161487059766182955782581028820552330497884531690500845985595632),(-4,751211841589104947057456819406559595925457516626688),(-1,6901746346815697101918574685910934086407901898025011930143879004945408),(0,20327480176863483288885049144312955362432010964769641294026172767370846404608),(1,26959946667150639794667015087296110096760406924104564349641921921024),(2,3533748049450115514649655108877538742495161483372915202099063537874763776),(3,1766847064829806346999585189560261302782401100156329453922655572559134720),(5,1378146210356568458126801789414924009728974768865678570000685069952578748416),(6,94081072505319408781651425319558925130781862540832958282059287006429417832448),(7,3138550867693340381917894714139134408507636525225423667200)]⟩
@@ -49764,7 +50978,6 @@ theorem eightFullWord35Pack0P1 : Long.PackOK 8 Long.blockedEight eightFullWord35
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank35P1.lean -/
 namespace MixedWords
 
 def eightFullWord35Color1 : Long.Coloring := ⟨[(8,17592454479973),(9,348449143808171862941141853426523545027584),(10,20282719088661563826610014003472),(11,696898287454081973172991196029057524338826),(12,174224572066347684179863437414104123310080),(13,4936513671963618126464907887954418435886671078722091099818625536),(14,1538481942916282598212835075082426759084478562025340928),(15,27607432970829706390144591463247796078511170406265062930075206002147328),(16,6901871405136944719024074998674115730406944690910763532924446055596032),(17,14462443167758956160171427533318329127114365729719619412426752),(18,69018569250182291321216249441645731627480249903660183544432093812490240),(19,21202164777751994371431621522689653049086362709271700434354945421782024192),(20,28380845382116194192664741479050026701164464840049359998577378866738757632),(21,1979533123587538556070628623899643879277401336606559732245888811434954981376),(22,452312875543264577975104187238905471945887155898856773278348820253297868800),(23,3450873405660600306495342453687268772747569103192744995743630350090240),(24,4750168347136659606798566095774184355400041688632976219963089538674914754560),(25,1767116664245055835981244170893788712134220268319844363846417237395111936),(26,7240539271461818982632353158044480077861029009396286490382342212897155842048),(27,43422033463993573283839119378257965444976244249615211514796594002967423614976),(28,431359146674410236714672241392314090778194310760649159697657763987456),(30,57896044618658097711785492504343953926634992332820282019728792003956564819968)],[(6,35184911057088),(7,32),(8,10),(9,713623846353020505967320307852400788219363344),(10,356811923176510252983660153926217986564161536),(11,4),(12,3076963890115350899716041476683341827728932131418718208),(13,186134454705753339515111546310106426843904),(14,2722258935367507707854570812078182369280),(15,13803719773210086941160636818838631878102944957532112478146048638063616),(16,6901859886605045009062261325620926948559364168200876788458362362658816),(18,56843650343205973900277271634140283817715212810030418593143494762100162560),(19,1237561992832522441485572545327030343452880475952050653859151872),(20,50216813894785637615295126976909777285594894632390508937216),(21,918760473684761583863489851461764055839223316659655117301350969335496048640),(22,487760219505379391074822911927197933475356177266584890008089820256807157760),(24,20242330305929783298051588091376504359094121824905472865804161414526327062528),(25,5300622074226576458085564192091359393329389805340834991883311285438251008),(26,215679573337205118357336120696157045389097155380324579848828881993728),(27,539198959054021504037184710411786090931344528806059350146757569806336),(28,7237005577332262213973186563042994240829374041602535252466099000494570602496),(30,86844066927987146567678238756515930889952488499230423029593188005934847229952)]⟩
@@ -49786,7 +50999,6 @@ theorem eightFullWord35Pack1P1 : Long.PackOK 8 Long.blockedEight eightFullWord35
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank35P2.lean -/
 namespace MixedWords
 
 def eightFullWord35Color2 : Long.Coloring := ⟨[(-14,3),(-11,780),(-8,1020847100762815390390123822308189536256),(-7,748288838313422294120286634350736906063837462068464),(-5,2993155353257772564884197798964508119544582606159872),(-4,82820956167914812321952474024217329008210621176030366139354649014042624),(-3,11692013098647223345629478661730264157247460343808),(-1,904625697166532776746648320380374541440529550481056846430177903165437050880),(0,558676611871433827564870891708665595673312985358933819076322365039382888448),(1,3537145002962843548187625864825335972132591051611130069960045851752529920),(2,20242326962896190883302588401911364197512098625086441628789969560195737583616),(3,1766847064778384329583297500742918515827483896875618958121606201292619776),(4,7237005793011835551178304920379114936986419430699690632790678849323452596224),(5,374144419156711147060143317175368453031918731001856),(6,431359146674410236714672241392314090778194310760649159697657763987456),(8,86844066927987146567678238756515930889952488499230423029593188005934847229952)],[(-13,16),(-11,2),(-9,18446744073709617164),(-7,166153509415320719771591394671460576),(-5,36893488147420282880),(-4,65820182292848241686198767302958634236815973818927266860856508416),(-3,411382416432036897219511916228998489865978946132165770216476928),(-2,9671406556917033397649408),(-1,56539972161194980760968923701633063735220097376366521903166158885670092800),(0,2424992430142038010668104438137635565477736480148560462127538476442977103360),(1,10384593717069655257060992658440192),(2,4750171905849825358752684142575445213139110277549182180114975075901181526016),(3,1766874024725051480223092167758005535458157534020041498694087304902868992),(4,215679573337205118357336120696157045389097155380324579848828881993728),(5,43422033895352745669258064236774615508683812486411317373198564897844914814976),(6,7240539325381763738951049035067327594687245273873856045959288224475105984512),(8,57896044618658097711785492504343953926634992332820282019728792003956564819968)]⟩
@@ -49808,7 +51020,6 @@ theorem eightFullWord35Pack2P1 : Long.PackOK 8 Long.blockedEight eightFullWord35
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank35P3.lean -/
 namespace MixedWords
 
 def eightFullWord35Color3 : Long.Coloring := ⟨[(-36,3),(-33,780),(-30,1020847100762815390390123822308189536256),(-29,64752),(-27,2993155353257772564884197798964508119544582606159872),(-23,261336857795280739939871915528103615725568),(-22,80879840020283224594545592464558969045383171501675766080672492421120),(-20,4244373504),(-18,323519360081132898378182391892199699046140072187153874468044609159168),(-17,1362259792500350514111728170262500306651208231110220980291107321949974429696),(-14,114429829040416644808043130872542069669729838562765745075566677242247397769216)],[(-35,16),(-33,2),(-31,18446744073709617164),(-29,295147905179352826080),(-27,36893488147420282880),(-25,6277101735386680769620589660863620294979723770804379324672),(-23,680569926217964833194461979061855977472),(-22,12554203470773361527671578846415332836558142490323523207168),(-21,10384752175812535425528396639109120),(-20,13479973333575415679766335599662244481086570131678402306808163134976),(-19,1766874025136528053181159865188969203728266482928383102789593695292227584),(-17,53919893409626691978839855532952457201180509823489613677094886965248),(-16,7721239435926322882379436386624177159609441899410304352016336314836826718208),(-14,108069082859964869251104954597432308293869363999231157571552200209491080249344)]⟩
@@ -49830,7 +51041,6 @@ theorem eightFullWord35Pack3P1 : Long.PackOK 8 Long.blockedEight eightFullWord35
 
 end MixedWords
 
-/- Source: lean/AstraEightFullBank35.lean -/
 namespace MixedWords
 
 theorem eightFullWord35_table : Long.TableOK 8 Long.blockedEight eightFullWord35 := by
@@ -49848,7 +51058,6 @@ theorem eightFullWord35_table : Long.TableOK 8 Long.blockedEight eightFullWord35
 
 end MixedWords
 
-/- Source: lean/AstraEightFull.lean -/
 namespace MixedWords.Long
 
 private theorem eightFullRange32 : NaturalRange (fun N b => 32*b≤4*N ∧ 4*N≤33*b) :=

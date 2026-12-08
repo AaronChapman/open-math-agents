@@ -24454,6 +24454,10 @@ structure Form where
 
 def Form.value (f : Form) (b t : ℤ) : ℤ := f.n*b+f.h*t
 
+def Form.before (f g : Form) : Bool :=
+  decide (f.n ≤ g.n ∧ 2*(f.n : ℤ)+f.h ≤ 2*(g.n : ℤ)+g.h ∧
+    (f.n < g.n ∨ 2*(f.n : ℤ)+f.h < 2*(g.n : ℤ)+g.h))
+
 theorem Form.value_lt {f g : Form} (h : f.before g = true) {b t : ℤ}
     (ht : 0 < t) (hb : 2*t < b) : f.value b t < g.value b t := by
   obtain ⟨hn,hs,strict⟩ := of_decide_eq_true h
@@ -24481,6 +24485,16 @@ structure Clash where
 def Clash.slots (e : Clash) : List ℕ := [e.base,e.first,e.second,e.third].eraseDups
 
 def formAt (fs : List Form) (j : ℕ) : Form := fs[j]?.getD ⟨0,0⟩
+
+def Clash.valid (e : Clash) (fs : List Form) : Bool :=
+  let a := formAt fs e.base
+  let x := formAt fs e.first
+  let y := formAt fs e.second
+  let z := formAt fs e.third
+  e.slots.all (fun j => decide (j < fs.length)) &&
+    x.n+y.n+z.n == e.multiplier*a.n &&
+    x.h+y.h+z.h == e.multiplier*a.h &&
+    a.before x && a.before y && a.before z
 
 def maxList : List ℕ → ℕ
   | [] => 0
@@ -27543,6 +27557,30 @@ end MixedUpper
 
 namespace AstraOddCertificates.Short
 
+theorem Clash.avoids {S : Finset ℕ} (hPR : PR 3 S) {fs : List Form}
+    {b t : ℤ} (ht : 0 < t) (hb : 2*t < b) (selected : ℕ → Bool)
+    (present : ∀ i, selected i = true →
+      ∃ n ∈ S, (n : ℤ) = (formAt fs i).value b t)
+    (e : Clash) (valid : e.valid fs = true) :
+    ∃ i ∈ e.slots, selected i = false := by
+  by_contra! allSelected
+  have hit (i : ℕ) (hi : i ∈ e.slots) :
+      ∃ n ∈ S, (n : ℤ) = (formAt fs i).value b t := by
+    apply present
+    simpa using allSelected i hi
+  obtain ⟨a,ha,ea⟩ := hit e.base (by simp [Clash.slots])
+  obtain ⟨x,hx,ex⟩ := hit e.first (by simp [Clash.slots])
+  obtain ⟨y,hy,ey⟩ := hit e.second (by simp [Clash.slots])
+  obtain ⟨z,hz,ez⟩ := hit e.third (by simp [Clash.slots])
+  obtain ⟨h₁,h₂,h₃,he⟩ := e.sound valid ht hb
+  rw [← ea,← ex] at h₁
+  rw [← ea,← ey] at h₂
+  rw [← ea,← ez] at h₃
+  rw [← ea,← ex,← ey,← ez] at he
+  apply pr3_ne_sum_mul hPR ha hx hy hz (by exact_mod_cast h₁) (by exact_mod_cast h₂)
+    (by exact_mod_cast h₃) (q := e.multiplier)
+  exact_mod_cast he
+
 theorem legal_word_pair {w : List ℤ} (hw : w ∈ words 3) :
     let a := w.headD 0
     let b := w[1]?.getD 0
@@ -29112,6 +29150,113 @@ section
 
 open Finset
 
+theorem consecutive_avoids_classes {m l w : ℕ} [NeZero m] (R : Finset (ZMod m)) (hR : R.Nonempty)
+    (havoid : ∀ z ∈ Ioc l (l+w), (z : ZMod m) ∉ R) : w+R.card ≤ m := by
+  let v := min w m
+  let X := Ioc l (l+v)
+  let Y := X.image (fun z : ℕ => (z : ZMod m))
+  have hin : X ⊆ Icc (l+1) (l+1*m) := by
+    intro z hz
+    have h := Finset.mem_Ioc.mp hz
+    have hvm : v ≤ m := min_le_right _ _
+    exact Finset.mem_Icc.mpr ⟨h.1,by omega⟩
+  have h := exact_mod_block_card (NeZero.pos m) hin
+  rw [one_mul,← card_image_natCast_zmod] at h
+  have hc : X.card = v := by simp [X,Nat.card_Ioc]
+  have hdis : Disjoint Y R := by
+    apply Finset.disjoint_left.mpr
+    intro z hz
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hz
+    have hh := Finset.mem_Ioc.mp hx
+    have hvw : v ≤ w := min_le_left _ _
+    apply havoid
+    exact Finset.mem_Ioc.mpr ⟨hh.1,by omega⟩
+  have hm := Finset.card_le_card (Finset.subset_univ (Y ∪ R))
+  rw [Finset.card_union_of_disjoint hdis,Finset.card_univ,ZMod.card] at hm
+  change X.card ≤ Y.card at h
+  have hr := hR.card_pos
+  have hv : v < m := by omega
+  have hv' : w ≤ m := by
+    by_contra! hh
+    have hmin : v=m := min_eq_right hh.le
+    omega
+  have hw : v=w := min_eq_left hv'
+  omega
+
+theorem missing_pair_classes_interval {m s M : ℕ} [NeZero m] (hs : s ≤ M)
+    (T : Finset ℕ) (R : Finset (ZMod m)) (hR : R.Nonempty) (hT : T ⊆ Icc s M)
+    (havoid : ∀ x ∈ T, ∀ y ∈ T, ((x+y : ℕ) : ZMod m) ∉ R) :
+    4*T.card+R.card ≤ 2*(M-s)+m+4 := by
+  let γ := M-s+1-T.card
+  have hsize := Finset.card_le_card hT
+  rw [Nat.card_Icc] at hsize
+  have hγ : M-s+1=T.card+γ := by dsimp [γ]; omega
+  let l := 2*s+2*γ
+  let w := 2*M-2*γ-l
+  have hRcard := Finset.card_le_univ R
+  rw [ZMod.card] at hRcard
+  by_cases hcross : 2*M < 2*γ+l
+  · dsimp [l] at hcross
+    omega
+  have hw := consecutive_avoids_classes (l := l) (w := w) R hR (by
+    intro z hz
+    have h := Finset.mem_Ioc.mp hz
+    have hz₁ : 2*s+2*γ ≤ z := h.1.le
+    have hz₂ : z+2*γ ≤ 2*M := by dsimp [w] at h; omega
+    obtain ⟨x,hx,y,hy,rfl⟩ := two_sum_interval T s M γ hT hγ.le z hz₁ hz₂
+    exact havoid _ hx _ hy)
+  dsimp [w,l] at hw hcross
+  omega
+
+theorem even_anchor_many_parity_window {A U : Finset ℕ} {m p l u : ℕ} [NeZero m]
+    (hlu : l ≤ u) (hPR : PR 3 A) (ha : 2*m ∈ A) (H : Finset ℕ) (hH : H.Nonempty)
+    (htail : ∀ h ∈ H, m<h ∧ 2*h ∈ A) (hU : U ⊆ A) (hwin : U ⊆ Icc l u)
+    (hpos : ∀ x ∈ U, 2*m < x) (hpar : ∀ x ∈ U, x%2=p) :
+    4*U.card + (H.image (fun h : ℕ => (h : ZMod m))).card ≤ u-l+m+5 := by
+  let E := H.image (fun h : ℕ => (h : ZMod m))
+  let R := E.image (fun h => -h-(p : ZMod m))
+  have hr : R.Nonempty := (hH.image _).image _
+  have hcR : R.card = E.card := by
+    apply Finset.card_image_of_injective
+    intro v w hv
+    apply neg_injective
+    exact sub_left_inj.mp hv
+  let T := U.image (fun x => x/2)
+  have heq : T.card = U.card := by
+    apply Finset.card_image_of_injOn
+    intro x hx y hy he
+    have hx' := hpar x hx
+    have hy' := hpar y hy
+    change x/2=y/2 at he
+    omega
+  have hT : T ⊆ Icc (l/2) (u/2) := by
+    intro z hz
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hz
+    have h := Finset.mem_Icc.mp (hwin hx)
+    exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
+  have hh := missing_pair_classes_interval (show l/2 ≤ u/2 by omega) T R hr hT (by
+    intro x hx y hy hxy
+    obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp hy
+    obtain ⟨z,hz,he⟩ := Finset.mem_image.mp hxy
+    obtain ⟨h,hH',rfl⟩ := Finset.mem_image.mp hz
+    have hd : m ∣ w/2+v/2+p+h := by
+      apply (ZMod.natCast_eq_zero_iff _ _).mp
+      change (-(h : ZMod m)-p) = ((w/2+v/2 : ℕ) : ZMod m) at he
+      rw [Nat.cast_add,Nat.cast_add,← he]
+      abel
+    obtain ⟨q,hq⟩ := hd
+    have hp₁ := hpar w hw
+    have hp₂ := hpar v hv
+    apply pr3_ne_sum_mul hPR ha (hU hw) (hU hv) (htail h hH').2 (hpos w hw) (hpos v hv)
+      (Nat.mul_lt_mul_of_pos_left (htail h hH').1 (by decide)) (q := q)
+    calc
+      w+v+2*h = 2*(w/2+v/2+p+h) := by omega
+      _ = q*(2*m) := by rw [hq]; ring)
+  rw [heq,hcR] at hh
+  change 4*U.card + E.card ≤ _
+  omega
+
 end
 
 section
@@ -29130,6 +29275,16 @@ def oddHalf (S : Finset ℕ) := (oddMembers S).image (· / 2)
 
 def oddClasses (S : Finset ℕ) (m : ℕ) := ((oddHalf S).image (· % m)).card
 
+theorem oddHalf_card (S : Finset ℕ) : (oddHalf S).card=(oddMembers S).card := by
+  apply Finset.card_image_of_injOn
+  intro x hx y hy he
+  have h₁ := (Finset.mem_filter.mp hx).2
+  have h₂ := (Finset.mem_filter.mp hy).2
+  change x%2≠0 at h₁
+  change y%2≠0 at h₂
+  change x/2=y/2 at he
+  omega
+
 theorem mem_evenHalf {S : Finset ℕ} {m x : ℕ} :
     x ∈ evenHalf S m ↔ m < x ∧ 2*x ∈ S := by
   constructor
@@ -29139,6 +29294,104 @@ theorem mem_evenHalf {S : Finset ℕ} {m x : ℕ} :
     exact ⟨by omega, by rwa [show 2*(y/2)=y by omega]⟩
   · rintro ⟨hx,hs⟩
     exact Finset.mem_image.mpr ⟨2*x,Finset.mem_filter.mpr ⟨hs,by omega,by omega⟩,by omega⟩
+
+theorem even_odd_count {S : Finset ℕ} {m : ℕ} (hmin : ∀ x ∈ S, 2*m ≤ x) :
+    S.card ≤ (evenHalf S m).card + (oddMembers S).card + 1 := by
+  let V := (evenHalf S m).image (fun y => 2*y)
+  have hV : V.card = (evenHalf S m).card := Finset.card_image_of_injective _ (by
+    intro x y h
+    change 2*x=2*y at h
+    omega)
+  have hcover : S ⊆ insert (2*m) (V ∪ oddMembers S) := by
+    intro x hx
+    by_cases heq : x=2*m
+    · exact Finset.mem_insert.mpr (Or.inl heq)
+    apply Finset.mem_insert_of_mem
+    by_cases hp : x%2=0
+    · apply Finset.mem_union_left
+      apply Finset.mem_image.mpr
+      have hm := hmin x hx
+      have he : 2*(x/2)=x := by omega
+      exact ⟨x/2,mem_evenHalf.mpr ⟨by omega,he.symm ▸ hx⟩,he⟩
+    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hx,hp⟩)
+  have h := Finset.card_le_card hcover
+  have hi := Finset.card_insert_le (2*m) (V ∪ oddMembers S)
+  have hu := Finset.card_union_le V (oddMembers S)
+  omega
+
+theorem even_block_row {S : Finset ℕ} {m N : ℕ} (hm : 0 < m) (hSN : S ⊆ Icc 1 N)
+    (k : ℕ) :
+    (evenHalf S m).card ≤ k*evenClasses S m + (N/2-(m+k*m)) := by
+  let H := evenHalf S m
+  let W := H.filter (fun x => x ≤ m+k*m)
+  let V := H.filter (fun x => ¬ x ≤ m+k*m)
+  have hW : W ⊆ Icc (m+1) (m+k*m) := by
+    intro x hx
+    obtain ⟨hxH,hu⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_Icc.mpr ⟨(mem_evenHalf.mp hxH).1,hu⟩
+  have hw := exact_mod_block_card hm hW
+  have hres : (W.image (·%m)).card ≤ evenClasses S m := by
+    unfold evenClasses
+    rw [card_image_natCast_zmod]
+    exact Finset.card_le_card (Finset.image_subset_image (Finset.filter_subset _ _))
+  have hV : V ⊆ Ioc (m+k*m) (N/2) := by
+    intro x hx
+    obtain ⟨hxH,hl⟩ := Finset.mem_filter.mp hx
+    have hu := (Finset.mem_Icc.mp (hSN (mem_evenHalf.mp hxH).2)).2
+    exact Finset.mem_Ioc.mpr ⟨by omega,by omega⟩
+  have hv := Finset.card_le_card hV
+  rw [Nat.card_Ioc] at hv
+  have hpart : W.card+V.card=H.card := Finset.card_filter_add_card_filter_not _
+  have hwb := hw.trans (Nat.mul_le_mul_left k hres)
+  change H.card ≤ _
+  omega
+
+private theorem block_count {D : Finset ℕ} {l u m : ℕ} (hm : 0 < m) (hD : D ⊆ Ioc l u)
+    (k : ℕ) : D.card ≤ k*(D.image (· % m)).card+(u-(l+k*m)) := by
+  let P := D.filter (fun x => x ≤ l+k*m)
+  let Q := D.filter (fun x => ¬x ≤ l+k*m)
+  have hP : P ⊆ Icc (l+1) (l+k*m) := by
+    intro x hx
+    obtain ⟨hxD,hu⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_Icc.mpr ⟨(Finset.mem_Ioc.mp (hD hxD)).1,hu⟩
+  have hQ : Q ⊆ Ioc (l+k*m) u := by
+    intro x hx
+    obtain ⟨hxD,hl⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_Ioc.mpr ⟨by omega,(Finset.mem_Ioc.mp (hD hxD)).2⟩
+  have hmod : (P.image (·%m)).card ≤ (D.image (·%m)).card :=
+    Finset.card_le_card (Finset.image_subset_image (Finset.filter_subset _ _))
+  have hp := (exact_mod_block_card hm hP).trans (Nat.mul_le_mul_left k hmod)
+  have hq := Finset.card_le_card hQ
+  rw [Nat.card_Ioc] at hq
+  have hpart : P.card+Q.card=D.card := Finset.card_filter_add_card_filter_not _
+  omega
+
+private theorem periodic_average {D : Finset ℕ} {l u m : ℕ} (hm : 0 < m)
+    (hlu : l ≤ u) (hD : D ⊆ Ioc l u) :
+    m*D.card ≤ (u-l+m)*(D.image (·%m)).card := by
+  let k := (u-l)/m+1
+  have rem := Nat.mod_lt (u-l) hm
+  have eqn := Nat.div_add_mod (u-l) m
+  have upper : u ≤ l+k*m := by dsimp [k]; rw [Nat.succ_mul,Nat.mul_comm ((u-l)/m)]; omega
+  have count := block_count hm hD k
+  rw [Nat.sub_eq_zero_of_le upper,Nat.add_zero] at count
+  have km : m*k ≤ u-l+m := by
+    dsimp [k]
+    rw [Nat.mul_succ]
+    omega
+  calc
+    _ ≤ m*(k*(D.image (·%m)).card) := Nat.mul_le_mul_left _ count
+    _ = (m*k)*(D.image (·%m)).card := by ring
+    _ ≤ _ := Nat.mul_le_mul_right _ km
+
+theorem parity_window {A S U : Finset ℕ} {m l u p : ℕ} [NeZero m]
+    (hSA : S ⊆ A) (hPR : PR 3 A) (ha : 2*m ∈ A)
+    (hc : (evenHalf S m).Nonempty) (hlu : l ≤ u) (hU : U ⊆ A) (hwindow : U ⊆ Icc l u)
+    (hpos : ∀ x ∈ U, 2*m < x) (hpar : ∀ x ∈ U, x%2=p) :
+    4*U.card + evenClasses S m ≤ u-l+m+5 := by
+  exact even_anchor_many_parity_window hlu hPR ha (evenHalf S m) hc
+    (fun y hy => ⟨(mem_evenHalf.mp hy).1,hSA (mem_evenHalf.mp hy).2⟩)
+    hU hwindow hpos hpar
 
 structure Frame (A S : Finset ℕ) (N b m E C : ℕ) : Prop where
   band : A ⊆ Icc 1 N
@@ -29154,9 +29407,408 @@ structure Frame (A S : Finset ℕ) (N b m E C : ℕ) : Prop where
   four : 8*m ≤ N
   induction_bound : ∀ n < N, ∀ A' ⊆ Icc 1 n, PR 3 A' → 4*A'.card ≤ n+C
 
+private theorem doubled_odd_mod (x m : ℕ) (hm : 0 < m) :
+    (2*x+1)%(2*m)=2*(x%m)+1 := by
+  have h := Nat.div_add_mod x m
+  have hl := Nat.mod_lt x hm
+  have he : 2*x+1 = 2*(x%m)+1+(2*m)*(x/m) := by nlinarith only [h]
+  rw [he,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt (by omega)]
+
+theorem Frame.class_cap {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hcap : anchorCapacity A (2*m)) :
+    10800*(evenClasses S m+oddClasses S m) ≤ 7202*m := by
+  let R := (evenHalf S m).image (·%m)
+  let T := (oddHalf S).image (·%m)
+  let F := R.image (fun z => 2*z)
+  let G := T.image (fun z => 2*z+1)
+  let K := (A.filter (fun x => 2*m<x)).image (·%(2*m))
+  have hm := (Finset.mem_Icc.mp (f.band (f.retained f.even_mem))).1
+  have hdis : Disjoint F G := by
+    apply Finset.disjoint_left.mpr
+    intro z hz hw
+    obtain ⟨x,_,rfl⟩ := Finset.mem_image.mp hz
+    obtain ⟨y,_,he⟩ := Finset.mem_image.mp hw
+    omega
+  have hF : F ⊆ K := by
+    intro z hz
+    obtain ⟨r,hr,rfl⟩ := Finset.mem_image.mp hz
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hr
+    obtain ⟨hmx,hxs⟩ := mem_evenHalf.mp hx
+    exact Finset.mem_image.mpr ⟨2*x,Finset.mem_filter.mpr ⟨f.retained hxs,by omega⟩,
+      Nat.mul_mod_mul_left 2 x m⟩
+  have hG : G ⊆ K := by
+    intro z hz
+    obtain ⟨r,hr,rfl⟩ := Finset.mem_image.mp hz
+    obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hr
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hy
+    obtain ⟨hxS,hp⟩ := Finset.mem_filter.mp hx
+    change x%2≠0 at hp
+    have hl := f.least x hxS
+    have he : 2*(x/2)+1=x := by omega
+    refine Finset.mem_image.mpr ⟨x,Finset.mem_filter.mpr ⟨f.retained hxS,by omega⟩,?_⟩
+    calc
+      x%(2*m) = (2*(x/2)+1)%(2*m) := congrArg (·%(2*m)) he.symm
+      _ = _ := doubled_odd_mod (x/2) m (by omega)
+  have hcard := Finset.card_le_card (Finset.union_subset hF hG)
+  rw [Finset.card_union_of_disjoint hdis] at hcard
+  have hFc : F.card=R.card := Finset.card_image_of_injective _ (by
+    intro a b h
+    change 2*a=2*b at h
+    omega)
+  have hGc : G.card=T.card := Finset.card_image_of_injective _ (by
+    intro a b h
+    change 2*a+1=2*b+1 at h
+    omega)
+  have hec : evenClasses S m=R.card := card_image_natCast_zmod m _
+  have hc : 10800*K.card ≤ 3601*(2*m) := hcap
+  change 10800*(evenClasses S m+T.card) ≤ _
+  omega
+
+private theorem Frame.odd_band {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C) :
+    oddHalf S ⊆ Ioc (b/2-1) (N/2) := by
+  intro z hz
+  obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hz
+  obtain ⟨hxS,hp⟩ := Finset.mem_filter.mp hx
+  change x%2≠0 at hp
+  have hl : b≤x := by
+    by_contra! h
+    exact hp (f.first x hxS h)
+  have ha := (Finset.mem_Icc.mp (f.band (f.retained f.even_mem))).1
+  have hb := f.before
+  have hxN := (Finset.mem_Icc.mp (f.band (f.retained hxS))).2
+  exact Finset.mem_Ioc.mpr ⟨by omega,by omega⟩
+
+theorem Frame.odd_block_row {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (k : ℕ) : (oddMembers S).card ≤ k*oddClasses S m+(N/2-(b/2-1+k*m)) := by
+  have ha := (Finset.mem_Icc.mp (f.band (f.retained f.even_mem))).1
+  simpa only [oddHalf_card,oddClasses] using block_count (by omega : 0 < m) f.odd_band k
+
+theorem Frame.averages {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C) :
+    2*m*(evenHalf S m).card ≤ N*evenClasses S m ∧
+    2*m*(oddMembers S).card ≤ (N-b+2*m+3)*oddClasses S m := by
+  have ha := Finset.mem_Icc.mp (f.band (f.retained f.even_mem))
+  have hb := Finset.mem_Icc.mp (f.band (f.retained f.odd_mem))
+  have hD : evenHalf S m ⊆ Ioc m (N/2) := by
+    intro x hx
+    obtain ⟨hl,hxS⟩ := mem_evenHalf.mp hx
+    have hu := (Finset.mem_Icc.mp (f.band (f.retained hxS))).2
+    exact Finset.mem_Ioc.mpr ⟨hl,by omega⟩
+  have he := periodic_average (by omega : 0 < m) (by omega) hD
+  have ho := periodic_average (by omega : 0 < m) (by omega) f.odd_band
+  rw [← card_image_natCast_zmod] at he
+  rw [oddHalf_card] at ho
+  change m*(evenHalf S m).card ≤ (N/2-m+m)*evenClasses S m at he
+  change m*(oddMembers S).card ≤ (N/2-(b/2-1)+m)*oddClasses S m at ho
+  have hE := Nat.mul_le_mul_right (evenClasses S m) (show 2*(N/2-m+m)≤N by omega)
+  have hO := Nat.mul_le_mul_right (oddClasses S m)
+    (show 2*(N/2-(b/2-1)+m) ≤ N-b+2*m+3 by omega)
+  constructor <;> nlinarith only [he,ho,hE,hO]
+
+theorem Frame.odd_window {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C) :
+    4*(oddMembers S).card+evenClasses S m+b ≤ N+m+5 := by
+  have hbN := (Finset.mem_Icc.mp (f.band (f.retained f.odd_mem))).2
+  have hm := (Finset.mem_Icc.mp (f.band (f.retained f.even_mem))).1
+  have : NeZero m := ⟨by omega⟩
+  have lower (x : ℕ) (hx : x ∈ oddMembers S) : b ≤ x := by
+    by_contra! h
+    exact (Finset.mem_filter.mp hx).2 (f.first x (Finset.mem_filter.mp hx).1 h)
+  have h := parity_window f.retained f.property (f.retained f.even_mem) f.later_even hbN
+    (U := oddMembers S) (p := 1) ((Finset.filter_subset _ _).trans f.retained)
+    (fun x hx => Finset.mem_Icc.mpr ⟨lower x hx,(Finset.mem_Icc.mp
+      (f.band (f.retained (Finset.mem_filter.mp hx).1))).2⟩)
+    (fun x hx => f.before.trans_le (lower x hx)) (fun x hx => by
+      have hp := (Finset.mem_filter.mp hx).2
+      change x%2≠0 at hp
+      omega)
+  omega
+
+theorem Frame.odd_excess {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C) :
+    4*A.card+b+evenClasses S m ≤ N+N/2+C+m+4*E+5 := by
+  have ha := Finset.mem_Icc.mp (f.band (f.retained f.even_mem))
+  have h := first_odd_mass (by omega) f.band f.property f.retained f.loss f.induction_bound
+  have w := f.odd_window
+  omega
+
+theorem Frame.low {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hR : 10*N ≤ 17*b) (hsize : 10000*(E+1) ≤ b) : 4*A.card ≤ N+C := by
+  by_contra! hn
+  have he := f.odd_excess
+  have hw := f.odd_window
+  have hc := even_odd_count f.least
+  have hl := f.loss
+  have hm := (Finset.mem_Icc.mp (f.band (f.retained f.even_mem))).1
+  have h₃ := even_block_row (by omega : 0 < m) (f.retained.trans f.band) 3
+  have h₄ := even_block_row (by omega : 0 < m) (f.retained.trans f.band) 4
+  have h₅ := even_block_row (by omega : 0 < m) (f.retained.trans f.band) 5
+  have hf := f.four
+  by_cases h5 : N ≤ 10*m
+  · have z₄ : N/2-(m+4*m)=0 := by omega
+    rw [z₄, Nat.add_zero] at h₄
+    omega
+  · by_cases h6 : N ≤ 12*m
+    · have z₅ : N/2-(m+5*m)=0 := by omega
+      rw [z₅,Nat.add_zero] at h₅
+      omega
+    · omega
+
+private theorem Frame.density_obstructions {A S : Finset ℕ} {N b m E C : ℕ}
+    (f : Frame A S N b m E C) (hn : N+C < 4*A.card) :
+    N ≤ 4*((evenHalf S m).card+(oddMembers S).card+E+1) ∧
+    N ≤ 8*((oddMembers S).card+E)+1 := by
+  have hm := (Finset.mem_Icc.mp (f.band (f.retained f.even_mem))).1
+  have hf := f.four
+  have h := first_odd_mass (by omega) f.band f.property f.retained f.loss f.induction_bound
+  have hc := even_odd_count f.least
+  have hl := f.loss
+  omega
+
+theorem Frame.small_period {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hcap : anchorCapacity A (2*m)) (hshort : 200*(N-b+2*m+3)≤119*N)
+    (hsize : 10000*(E+1) ≤ N) : 4*A.card ≤ N+C := by
+  by_contra! hn
+  obtain ⟨h₁,h₂⟩ := f.density_obstructions hn
+  obtain ⟨he,ho⟩ := f.averages
+  have hc := f.class_cap hcap
+  have h₃ := Nat.mul_le_mul_right (oddClasses S m) hshort
+  have h₄ := Nat.mul_le_mul_left N hc
+  have hm := (Finset.mem_Icc.mp (f.band (f.retained f.even_mem))).1
+  have hn := Finset.mem_Icc.mp (f.band (f.retained f.odd_mem))
+  have hpos := Nat.mul_pos (by omega : 0 < m) (by omega : 0 < N)
+  nlinarith only [he,ho,h₃,h₄,hpos,Nat.mul_le_mul_left m h₁,Nat.mul_le_mul_left m h₂,
+    Nat.mul_le_mul_left m hsize]
+
+private theorem finite_period_counts {N b m E U V e o p q : ℕ}
+    (hsize : 10000*(E+1)≤b) (hlow : 17*b≤10*N) (hR : 25*N≤46*b)
+    (hsmall : b≤8*m) (hfour : 8*m≤N)
+    (hc : 10800*(e+o)≤7202*m) (hd₁ : N≤4*(U+V+E+1)) (hd₂ : N≤8*(V+E)+1)
+    (hp₁ : p*(2*m)≤N) (hp₂ : N<(p+1)*(2*m))
+    (hq₁ : b+q*(2*m)≤N) (hq₂ : N<b+(q+1)*(2*m)) (hp : 4≤p ∧ p≤7) (hq : q≤3)
+    (hU₁ : 2*U+p*(2*m)≤2*((p-1)*e)+N) (hU₂ : U≤p*e)
+    (hV₁ : 2*V+b+q*(2*m)≤2*(q*o)+N+3) (hV₂ : V≤(q+1)*o+2) :
+    False := by
+  obtain ⟨hpL,hpU⟩ := hp
+  interval_cases p <;> interval_cases q <;> norm_num at * <;> linarith
+
+theorem Frame.through_46_25 {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hcap : anchorCapacity A (2*m)) (hR : 25*N≤46*b) (hsize : 10000*(E+1)≤b) :
+    4*A.card ≤ N+C := by
+  have hm := (Finset.mem_Icc.mp (f.band (f.retained f.even_mem))).1
+  have hb := (Finset.mem_Icc.mp (f.band (f.retained f.odd_mem))).2
+  have hf := f.four
+  by_cases hlow : 10*N≤17*b
+  · exact f.low hlow hsize
+  by_cases hsmall : 8*m≤b
+  · exact f.small_period hcap (by omega) (by omega)
+  by_contra! hn
+  obtain ⟨h₁,h₂⟩ := f.density_obstructions hn
+  let p := N/(2*m)
+  let q := (N-b)/(2*m)
+  have hm' : 0 < 2*m := by omega
+  have hp₁ : p*(2*m)≤N := Nat.div_mul_le_self _ _
+  have hp₂ : N<(p+1)*(2*m) := (Nat.div_lt_iff_lt_mul hm').mp (Nat.lt_succ_self _)
+  have hq₁ : q*(2*m)≤N-b := Nat.div_mul_le_self _ _
+  have hq₂ : N-b<(q+1)*(2*m) := (Nat.div_lt_iff_lt_mul hm').mp (Nat.lt_succ_self _)
+  have hpU : p<8 := (Nat.div_lt_iff_lt_mul hm').mpr (by omega)
+  have hp : 4≤p ∧ p≤7 := ⟨(Nat.le_div_iff_mul_le hm').mpr (by omega),by omega⟩
+  have hqU : q<4 := (Nat.div_lt_iff_lt_mul hm').mpr (by omega)
+  have hq : q≤3 := by omega
+  have ev := even_block_row (by omega : 0 < m) (f.retained.trans f.band)
+  have eqp : m+(p-1)*m=p*m := by
+    rw [Nat.sub_mul,Nat.one_mul]
+    have hmp := Nat.mul_le_mul_right m (show 1≤p by omega)
+    omega
+  have V₁ := f.odd_block_row q
+  have V₂ := f.odd_block_row (q+1)
+  have U₁ := ev (p-1)
+  have U₂ := ev p
+  rw [eqp] at U₁
+  simp only [Nat.add_mul,Nat.one_mul] at hp₂ hq₂ V₂
+  have eq₁ : p*(2*m)=2*(p*m) := by ring
+  have eq₂ : q*(2*m)=2*(q*m) := by ring
+  apply finite_period_counts hsize (by omega) hR (by omega) hf (f.class_cap hcap) h₁ h₂ hp₁
+    (by rw [Nat.add_mul,Nat.one_mul]; omega) (by omega) (by rw [Nat.add_mul,Nat.one_mul]; omega)
+    hp hq
+  · omega
+  · omega
+  · omega
+  · rw [Nat.add_mul,Nat.one_mul]
+    omega
+
+theorem two_period_tail {A : Finset ℕ} {b N : ℕ} (hAN : A ⊆ Icc 1 N)
+    (hPR : PR 3 A) (hb : b ∈ A) (hN : N < 3*b) :
+    1000*(A.filter (fun x => b<x)).card ≤
+      1000*((A.filter (fun x => b<x)).image (·%b)).card+441*(N-2*b)+1000000000 := by
+  let T := A.filter (fun x => b≤x)
+  have hTA : T ⊆ A := Finset.filter_subset _ _
+  have hbT : b ∈ T := Finset.mem_filter.mpr ⟨hb,le_rfl⟩
+  have hmin : ∀ x ∈ T, b≤x := fun _ hx => (Finset.mem_filter.mp hx).2
+  have htail : T.filter (fun x => b<x) = A.filter (fun x => b<x) := by
+    ext x
+    simp [T]
+    omega
+  have hb0 := (Finset.mem_Icc.mp (hAN hb)).1
+  have hs : N-2*b < b := by omega
+  have core := two_core_441_cap (a := b) (hPR.mono hTA) hs (N-2*b)
+  rw [Finset.filter_eq_self.mpr (fun x hx => (Finset.mem_Icc.mp (levelCore_sub hx)).2)] at core
+  have card := two_block_card_core (hTA.trans hAN) (hPR.mono hTA) hbT hmin hN
+  have split := above_min_card hbT hmin
+  rw [htail] at split card
+  omega
+
+theorem two_period_exclusion {A S : Finset ℕ} {N b E C : ℕ}
+    (hAN : A ⊆ Icc 1 N) (hPR : PR 3 A) (hSA : S ⊆ A) (hdel : A.card ≤ S.card+E)
+    (hb : b ∈ S) (hfirst : ∀ x ∈ S, x<b → x%2=0) (hcap : anchorCapacity A b)
+    (hIH : ∀ n < N, ∀ A' ⊆ Icc 1 n, PR 3 A' → 4*A'.card ≤ n+C)
+    (hl : 46*b ≤ 25*N) (hu : 5*N ≤ 11*b) (hsize : 1000*(E+1000001) ≤ b) :
+    4*A.card ≤ N+C := by
+  have hbN := Finset.mem_Icc.mp (hAN (hSA hb))
+  have cut := first_odd_tail_cancel (by omega) hAN hPR hSA hdel hb hfirst hIH
+  have tail := two_period_tail hAN hPR (hSA hb) (by omega)
+  have sub : S.filter (fun x => b<x) ⊆ A.filter (fun x => b<x) := by
+    intro x hx
+    obtain ⟨hxS,hxlo⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_filter.mpr ⟨hSA hxS,hxlo⟩
+  have hc := Finset.card_le_card sub
+  unfold anchorCapacity at hcap
+  by_cases hs : N ≤ 2*b
+  · have hzero : N-2*b=0 := by omega
+    rw [hzero] at tail
+    omega
+  · omega
+
+theorem mixed_pair_interval {X Y : Finset ℕ} {s t w γ z : ℕ}
+    (hX : X ⊆ Icc s (s+w)) (hY : Y ⊆ Icc t (t+w))
+    (hholes : 2*(w+1) ≤ X.card+Y.card+γ) (hl : s+t+γ ≤ z) (hu : z+γ ≤ s+t+2*w) :
+    ∃ x ∈ X, ∃ y ∈ Y, x+y=z := by
+  let D := Icc s (s+w) \ X
+  let F := Icc t (t+w) \ Y
+  have hx := Finset.card_sdiff_add_card_eq_card hX
+  have hy := Finset.card_sdiff_add_card_eq_card hY
+  rw [Nat.card_Icc] at hx hy
+  change D.card+X.card=_ at hx
+  change F.card+Y.card=_ at hy
+  by_contra! hn
+  have hcover : Icc (max s (z-(t+w))) (min (s+w) (z-t)) ⊆ D ∪ F.image (fun y => z-y) := by
+    intro x hx'
+    obtain ⟨hlo,hhi⟩ := Finset.mem_Icc.mp hx'
+    have h₁ := (max_le_iff.mp hlo).1
+    have h₂ := (max_le_iff.mp hlo).2
+    have h₃ := (le_min_iff.mp hhi).1
+    have h₄ := (le_min_iff.mp hhi).2
+    by_cases hx' : x∈X
+    · apply Finset.mem_union_right
+      apply Finset.mem_image.mpr
+      refine ⟨z-x,Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨by omega,by omega⟩,?_⟩,by omega⟩
+      intro hy'
+      exact hn x hx' _ hy' (by omega)
+    · exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨h₁,h₃⟩,hx'⟩)
+  have hc := (Finset.card_le_card hcover).trans (Finset.card_union_le _ _)
+  have him := Finset.card_image_le (s := F) (f := fun y => z-y)
+  rw [Nat.card_Icc] at hc
+  omega
+
+theorem mixed_missing_classes {m s t w : ℕ} [NeZero m] {X Y : Finset ℕ}
+    (hX : X ⊆ Icc s (s+w)) (hY : Y ⊆ Icc t (t+w))
+    (R : Finset (ZMod m)) (hR : R.Nonempty)
+    (havoid : ∀ x ∈ X, ∀ y ∈ Y, ((x+y : ℕ) : ZMod m) ∉ R) :
+    2*(X.card+Y.card)+R.card ≤ 2*w+m+4 := by
+  let γ := 2*(w+1)-(X.card+Y.card)
+  have hx := Finset.card_le_card hX
+  have hy := Finset.card_le_card hY
+  rw [Nat.card_Icc] at hx hy
+  have heq : X.card+Y.card+γ=2*(w+1) := by dsimp [γ]; omega
+  have hm := Finset.card_le_univ R
+  rw [ZMod.card] at hm
+  by_cases gap : w < γ
+  · omega
+  have h := consecutive_avoids_classes (l := s+t+γ) (w := 2*w-2*γ) R hR (by
+    intro z hz
+    have hwin := Finset.mem_Ioc.mp hz
+    obtain ⟨x,hx',y,hy',rfl⟩ := mixed_pair_interval hX hY heq.ge (by omega : s+t+γ≤z)
+      (by omega)
+    exact havoid x hx' y hy')
+  omega
+
+theorem opposite_parity_window {A U V H : Finset ℕ} {m u v w : ℕ} [NeZero m]
+    (hPR : PR 3 A) (ha : 2*m ∈ A) (hH : H.Nonempty)
+    (hthird : ∀ h ∈ H, 2*m < 2*h+1 ∧ 2*h+1 ∈ A)
+    (hU : U ⊆ A) (hV : V ⊆ A) (hUW : U ⊆ Icc u (u+w)) (hVW : V ⊆ Icc v (v+w))
+    (hUE : ∀ x ∈ U, 2*m < x ∧ x%2=0) (hVO : ∀ y ∈ V, 2*m < y ∧ y%2=1) :
+    2*(U.card+V.card)+(H.image (fun h : ℕ => (h : ZMod m))).card ≤ w+m+5 := by
+  let X := U.image (· / 2)
+  let Y := V.image (· / 2)
+  let Z := H.image (fun h : ℕ => (h : ZMod m))
+  let R := Z.image (fun z => -z-1)
+  have hr : R.Nonempty := (hH.image _).image _
+  have hR : R.card = Z.card := Finset.card_image_of_injective _ (by
+    intro x y h
+    exact neg_injective (sub_left_inj.mp h))
+  have hX : X.card = U.card := by
+    apply Finset.card_image_of_injOn
+    intro x hx y hy h
+    have h₁ := (hUE x hx).2
+    have h₂ := (hUE y hy).2
+    change x/2=y/2 at h
+    omega
+  have hY : Y.card = V.card := by
+    apply Finset.card_image_of_injOn
+    intro x hx y hy h
+    have h₁ := (hVO x hx).2
+    have h₂ := (hVO y hy).2
+    change x/2=y/2 at h
+    omega
+  have window {T : Finset ℕ} {p : ℕ} (hw : T ⊆ Icc p (p+w)) :
+      T.image (·/2) ⊆ Icc (p/2) (p/2+(w+1)/2) := by
+    intro t ht
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp ht
+    have h := Finset.mem_Icc.mp (hw hx)
+    exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
+  have hh := mixed_missing_classes (window hUW) (window hVW) R hr (by
+    intro x hx y hy hxy
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hy
+    obtain ⟨z,hz,he⟩ := Finset.mem_image.mp hxy
+    obtain ⟨h,hh,rfl⟩ := Finset.mem_image.mp hz
+    have hd : m ∣ i/2+j/2+h+1 := by
+      apply (ZMod.natCast_eq_zero_iff _ _).mp
+      change -(h : ZMod m)-1 = ((i/2+j/2 : ℕ) : ZMod m) at he
+      rw [Nat.cast_add,Nat.cast_one,Nat.cast_add,← he]
+      abel
+    obtain ⟨q,hq⟩ := hd
+    obtain ⟨hxlo,hp⟩ := hUE i hi
+    obtain ⟨hylo,hp'⟩ := hVO j hj
+    apply pr3_ne_sum_mul hPR ha (hU hi) (hV hj) (hthird h hh).2 hxlo hylo (hthird h hh).1
+      (q := q)
+    calc
+      i+j+(2*h+1)=2*(i/2+j/2+h+1) := by omega
+      _ = q*(2*m) := by rw [hq]; ring)
+  change 2*(X.card+Y.card)+R.card≤_ at hh
+  rw [hX,hY,hR] at hh
+  change 2*(U.card+V.card)+Z.card≤_
+  omega
+
 section Occupancy
 
 variable {ι α : Type*} [DecidableEq α]
+
+theorem forbidden_pattern_row (I : Finset ι) (D : Finset α) (U V : ι → Finset α)
+    [DecidablePred (fun t => ∀ i ∈ I, t ∈ U i)]
+    (hsub : ∀ i ∈ I, V i ⊆ U i) (hmiss : ∀ t ∈ D, ∃ i ∈ I, t ∉ V i) :
+    (∑ i ∈ I, (V i).card) + (D.filter (fun t => ∀ i ∈ I, t ∈ U i)).card
+      ≤ ∑ i ∈ I, (U i).card := by
+  classical
+  have hcover : D.filter (fun t => ∀ i ∈ I, t ∈ U i) ⊆ I.biUnion (fun i => U i \ V i) := by
+    intro t ht
+    obtain ⟨htD,hU⟩ := Finset.mem_filter.mp ht
+    obtain ⟨i,hi,hm⟩ := hmiss t htD
+    exact Finset.mem_biUnion.mpr ⟨i,hi,Finset.mem_sdiff.mpr ⟨hU i hi,hm⟩⟩
+  have hc := (Finset.card_le_card hcover).trans Finset.card_biUnion_le
+  have hs : (∑ i ∈ I, (V i).card)+(∑ i ∈ I, (U i \ V i).card) = ∑ i ∈ I, (U i).card := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [Nat.add_comm, Finset.card_sdiff_add_card_eq_card (hsub i hi)]
+  omega
 
 end Occupancy
 
@@ -29172,11 +29824,232 @@ namespace MixedColumns
 
 open Finset
 
+private def inflatedRows (T : Finset ℕ) (L : ℕ) :=
+  (T.image (fun c => L+c)) ∪ (T.image (fun c => 2*L+c))
+
+private theorem mem_inflated {T : Finset ℕ} {L z : ℕ} :
+    z ∈ inflatedRows T L ↔ ∃ i, 1 ≤ i ∧ i ≤ 2 ∧ ∃ c ∈ T, z=i*L+c := by
+  constructor
+  · intro h
+    rcases Finset.mem_union.mp h with h | h
+    · obtain ⟨c,hc,rfl⟩ := Finset.mem_image.mp h
+      exact ⟨1,by decide,by decide,c,hc,by simp⟩
+    · obtain ⟨c,hc,rfl⟩ := Finset.mem_image.mp h
+      exact ⟨2,by decide,by decide,c,hc,rfl⟩
+  · rintro ⟨i,hi,hii,c,hc,rfl⟩
+    rcases (show i=1 ∨ i=2 by omega) with rfl | rfl
+    · exact Finset.mem_union_left _ (by simpa using Finset.mem_image_of_mem (fun c => L+c) hc)
+    · exact Finset.mem_union_right _ (Finset.mem_image_of_mem (fun c => 2*L+c) hc)
+
+theorem inflated_pr {A T : Finset ℕ} {b s d L : ℕ} (hPR : PR 3 A) (hs : s < b)
+    (hd : 0 < d) (hL : 9*s < L) (hT : ∀ c ∈ T, d*c ∈ levelCore A b 2 s) :
+    PR 3 (inflatedRows T L) := by
+  have mem (c : ℕ) (hc : c ∈ T) (i : ℕ) (hi : 1 ≤ i) (hii : i ≤ 2) :
+      i*b+d*c ∈ A := levelCore_mem_level (hT c hc) hi hii
+  have bound (c : ℕ) (hc : c ∈ T) : c ≤ s ∧ d*c < b := by
+    have h := (Finset.mem_Icc.mp (levelCore_sub (hT c hc))).2
+    have le := Nat.mul_le_mul_right c (show 1 ≤ d by omega)
+    omega
+  have upper {i L c : ℕ} (hi : i ≤ 2) : i*L+c ≤ 2*L+c := Nat.add_le_add_right (Nat.mul_le_mul_right L hi) c
+  have lower {i L c : ℕ} (hi : 1 ≤ i) : L ≤ i*L+c := by
+    have h := Nat.mul_le_mul_right L hi
+    omega
+  have liftOrder {i j c x : ℕ} (hc : c∈T) (hx : x∈T)
+      (he : i*L+c < j*L+x) : i*b+d*c < j*b+d*x := by
+    have hC := bound c hc
+    have hX := bound x hx
+    rcases lt_trichotomy i j with h | rfl | h
+    · have step := Nat.mul_le_mul_right b (show i+1 ≤ j by omega)
+      rw [Nat.succ_mul] at step
+      omega
+    · exact Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_left (by omega) hd) _
+    · have step := Nat.mul_le_mul_right L (show j+1 ≤ i by omega)
+      rw [Nat.succ_mul] at step
+      omega
+  intro z hz ops hop hlt hdiv
+  obtain ⟨i,hi,hii,c,hc,rfl⟩ := mem_inflated.mp hz
+  obtain ⟨j,hj,hjj,x,hx,ex⟩ := mem_inflated.mp (hop 0)
+  obtain ⟨k,hk,hkk,y,hy,ey⟩ := mem_inflated.mp (hop 1)
+  obtain ⟨l,hl,hll,w,hw,ew⟩ := mem_inflated.mp (hop 2)
+  obtain ⟨q,hq⟩ := hdiv
+  have equality : (j*L+x)+(k*L+y)+(l*L+w)=(i*L+c)*q := by
+    simpa [Fin.sum_univ_three,ex,ey,ew,add_assoc] using hq
+  have Lpos : 0 < L := by omega
+  have hq8 : q ≤ 8 := by
+    by_contra! h
+    have hiL := lower (L := L) (c := c) hi
+    have big := Nat.mul_le_mul hiL (show 9 ≤ q by omega)
+    have hx' := bound x hx
+    have hy' := bound y hy
+    have hw' := bound w hw
+    have h₁ := upper (L := L) (c := x) hjj
+    have h₂ := upper (L := L) (c := y) hkk
+    have h₃ := upper (L := L) (c := w) hll
+    omega
+  have sumlt : x+y+w < L := by
+    have h₁ := bound x hx
+    have h₂ := bound y hy
+    have h₃ := bound w hw
+    omega
+  have offsetlt : q*c < L := by
+    have h := Nat.mul_le_mul hq8 (bound c hc).1
+    omega
+  have separation : (j+k+l)*L+(x+y+w)=(q*i)*L+q*c := by
+    calc
+      _=(j*L+x)+(k*L+y)+(l*L+w) := by ring
+      _=(i*L+c)*q := equality
+      _=_ := by ring
+  have hmods := congrArg (· % L) separation
+  change ((j+k+l)*L+(x+y+w))%L=((q*i)*L+q*c)%L at hmods
+  rw [Nat.mul_add_mod_self_right,Nat.mul_add_mod_self_right,Nat.mod_eq_of_lt sumlt,
+    Nat.mod_eq_of_lt offsetlt] at hmods
+  have level : j+k+l=q*i := Nat.eq_of_mul_eq_mul_right Lpos (by omega)
+  have hxlt := (ex ▸ hlt 0 : i*L+c < j*L+x)
+  have hylt := (ey ▸ hlt 1 : i*L+c < k*L+y)
+  have hwlt := (ew ▸ hlt 2 : i*L+c < l*L+w)
+  apply pr3_ne_sum_mul hPR (mem c hc i hi hii) (mem x hx j hj hjj)
+    (mem y hy k hk hkk) (mem w hw l hl hll) (liftOrder hc hx hxlt) (liftOrder hc hy hylt)
+    (liftOrder hc hw hwlt) (q := q)
+  calc
+    _=(j+k+l)*b+d*(x+y+w) := by ring
+    _=_ := by rw [level,hmods]; ring
+
+theorem scaled_core_441 {A T : Finset ℕ} {b s d t : ℕ} (hPR : PR 3 A) (hs : s < b)
+    (hd : 0 < d) (hT : ∀ c ∈ T, d*c ∈ levelCore A b 2 s) (ht : T ⊆ Icc 1 t) :
+    1000*T.card ≤ 441*t+1000000000 := by
+  let L := 10*(s+t)+1
+  have pr := inflated_pr (L := L) hPR hs hd (by dsimp [L]; omega) hT
+  have hsub : T ⊆ levelCore (inflatedRows T L) L 2 t := by
+    intro c hc
+    refine Finset.mem_filter.mpr ⟨ht hc,?_⟩
+    intro j
+    apply mem_inflated.mpr
+    exact ⟨j.val+1,by omega,by have := j.isLt; omega,c,hc,rfl⟩
+  have h := two_core_441_cap (a := L) pr (show t < L by dsimp [L]; omega) t
+  rw [Finset.filter_eq_self.mpr (fun x hx => (Finset.mem_Icc.mp (levelCore_sub hx)).2)] at h
+  have hc := Finset.card_le_card hsub
+  omega
+
+theorem even_core_exclusion {A S : Finset ℕ} {N b E C : ℕ}
+    (hAN : A ⊆ Icc 1 N) (hPR : PR 3 A) (hSA : S ⊆ A) (hdel : A.card ≤ S.card+E)
+    (hb : b ∈ S) (hbo : b%2=1) (hfirst : ∀ x ∈ S, x < b → x%2=0) (hcap : anchorCapacity A b)
+    (hIH : ∀ n < N, ∀ A' ⊆ Icc 1 n, PR 3 A' → 4*A'.card ≤ n+C)
+    (hl : 2*b ≤ N) (hu : 5*N ≤ 12*b) (hsize : 1000*(E+1000001) ≤ b) :
+    4*A.card ≤ N+C := by
+  let P := S.filter (fun x => x ≤ N-b ∧ x%2=0)
+  let Q := S.filter (fun x => b ≤ x ∧ (x%2=1 ∨ N-b < x))
+  have hPS : P ⊆ S := Finset.filter_subset _ _
+  have hQS : Q ⊆ S := Finset.filter_subset _ _
+  have hP : P ⊆ Icc 1 (N-b) := by
+    intro x hx
+    exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp (hAN (hSA (hPS hx)))).1,
+      (Finset.mem_filter.mp hx).2.1⟩
+  have bound := scaled_family_induction_bound (r := 3) (d := 2) (by decide)
+    (show (N-b)/2 < N by omega) hP (hPR.mono (hPS.trans hSA))
+    (fun x hx => Nat.dvd_of_mod_eq_zero (Finset.mem_filter.mp hx).2.2) hIH
+  have hcover : S ⊆ P ∪ Q := by
+    intro x hx
+    by_cases h : x ≤ N-b ∧ x%2=0
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hx,h⟩)
+    · have hmin : b ≤ x := by
+        by_contra! hx'
+        exact h ⟨by omega,hfirst x hx hx'⟩
+      exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hx,hmin,by omega⟩)
+  have hcard := (Finset.card_le_card hcover).trans (Finset.card_union_le _ _)
+  have bQ : b ∈ Q := Finset.mem_filter.mpr ⟨hb,le_rfl,Or.inl hbo⟩
+  have qpr := hPR.mono (hQS.trans hSA)
+  have qcard := two_block_card_core ((hQS.trans hSA).trans hAN) qpr bQ
+    (fun x hx => (Finset.mem_filter.mp hx).2.1) (by omega)
+  let D := levelCore Q b 2 (N-2*b)
+  have ev (x : ℕ) (hx : x ∈ D) : x%2=0 := by
+    have hx' := Finset.mem_Icc.mp (levelCore_sub hx)
+    have member : b+x ∈ Q := by simpa using levelCore_mem_level hx (j := 1) (by decide) (by decide)
+    have h := (Finset.mem_filter.mp member).2.2
+    omega
+  let T := D.image (· / 2)
+  have dT : ∀ y ∈ T, 2*y ∈ D := by
+    intro y hy
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hy
+    have h := ev x hx
+    rwa [show 2*(x/2)=x by omega]
+  have hT : T ⊆ Icc 1 ((N-2*b)/2) := by
+    intro y hy
+    have h := Finset.mem_Icc.mp (levelCore_sub (dT y hy))
+    exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
+  have hTc : T.card=D.card := by
+    apply Finset.card_image_of_injOn
+    intro x hx y hy he
+    have ex := ev x hx
+    have ey := ev y hy
+    change x/2=y/2 at he
+    omega
+  have core := scaled_core_441 qpr (by omega : N-2*b < b) (by decide : 0 < 2) dT hT
+  have hsub : Q.filter (fun x => b < x) ⊆ A.filter (fun x => b < x) := by
+    intro x hx
+    obtain ⟨hxQ,hh⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_filter.mpr ⟨hSA (hQS hxQ),hh⟩
+  have hres := Finset.card_le_card (Finset.image_subset_image (f := (·%b)) hsub)
+  change Q.card ≤ 1+((Q.filter (fun x => b < x)).image (·%b)).card+D.card at qcard
+  change 4*P.card ≤ (N-b)/2+C at bound
+  unfold anchorCapacity at hcap
+  omega
+
+theorem Frame.through_12_5 {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hA : anchorCapacity A (2*m)) (hB : anchorCapacity A b) (hbo : b%2=1)
+    (hR : 5*N ≤ 12*b) (hC : 10000000000+80000*E ≤ C) : 4*A.card ≤ N+C := by
+  have card := Finset.card_le_card f.band
+  rw [Nat.card_Icc] at card
+  by_cases hsize₁ : 10000*(E+1) ≤ b
+  · by_cases low : 25*N ≤ 46*b
+    · exact f.through_46_25 hA low hsize₁
+    by_cases hsize₂ : 1000*(E+1000001) ≤ b
+    · by_cases mid : 5*N ≤ 11*b
+      · exact two_period_exclusion f.band f.property f.retained f.loss f.odd_mem f.first hB
+          f.induction_bound (by omega) mid hsize₂
+      · exact even_core_exclusion f.band f.property f.retained f.loss f.odd_mem hbo f.first hB
+          f.induction_bound (by omega) hR hsize₂
+    · omega
+  · omega
+
 end MixedColumns
 
 namespace MixedColumns
 
 open Finset
+
+private theorem shifted_residue_card {T H : Finset ℕ} {m a : ℕ}
+    (hin : ∀ x ∈ T, a+x ∈ H) :
+    (T.image (·%m)).card ≤ (H.image (·%m)).card := by
+  rw [← card_image_natCast_zmod,← card_image_natCast_zmod]
+  let R := T.image (fun x : ℕ => (x : ZMod m))
+  let V := H.image (fun x : ℕ => (x : ZMod m))
+  have sub : R.image (fun r => (a : ZMod m)+r) ⊆ V := by
+    intro z hz
+    obtain ⟨r,hr,rfl⟩ := Finset.mem_image.mp hz
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hr
+    exact Finset.mem_image.mpr ⟨a+x,hin x hx,Nat.cast_add ..⟩
+  have hc := Finset.card_le_card sub
+  rw [Finset.card_image_of_injective _ (add_right_injective _)] at hc
+  exact hc
+
+theorem clipped_periods {D : Finset ℕ} {m u : ℕ} (hm : 0 < m) (hD : D ⊆ Icc 1 u) (k : ℕ) :
+    D.card ≤ (D.filter (fun x => x ≤ u-k*m)).card+k*(D.image (·%m)).card := by
+  let t := u-k*m
+  let F := D.filter (fun x => ¬ x ≤ t)
+  have hF : F ⊆ Icc (t+1) (t+k*m) := by
+    intro x hx
+    obtain ⟨hxD,hl⟩ := Finset.mem_filter.mp hx
+    have hu := (Finset.mem_Icc.mp (hD hxD)).2
+    apply Finset.mem_Icc.mpr
+    dsimp [t] at *
+    omega
+  have hmod : (F.image (·%m)).card ≤ (D.image (·%m)).card :=
+    Finset.card_le_card (Finset.image_subset_image (Finset.filter_subset _ _))
+  have high := (exact_mod_block_card hm hF).trans (Nat.mul_le_mul_left _ hmod)
+  have hpart : (D.filter (fun x => x≤t)).card+F.card=D.card :=
+    Finset.card_filter_add_card_filter_not _
+  change D.card ≤ (D.filter (fun x => x≤t)).card+_
+  omega
 
 structure DuplicatePhysical (S : Finset ℕ) (N b m E : ℕ) (kappa : ℕ) where
   points : Finset ℕ
@@ -29185,6 +30058,243 @@ structure DuplicatePhysical (S : Finset ℕ) (N b m E : ℕ) (kappa : ℕ) where
   prefixCap : ∀ t : ℕ, 1000*(points.filter (fun y => y≤t)).card ≤ 441*t+1000000000
   evenResidues : (points.image (·%m)).card ≤ evenClasses S m
   oddResidues : (points.image (·%m)).card ≤ oddClasses S m
+
+theorem Frame.duplicates {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hbo : b%2=1) (hl : 2*b≤N) (hu : N<3*b) (hn : N+C < 4*A.card) :
+    Nonempty (DuplicatePhysical S N b m E ((A.filter (fun x => b<x)).image (·%b)).card) := by
+  let P := S.filter (fun x => x≤N-b ∧ x%2=0)
+  let Q := S.filter (fun x => b≤x ∧ (x%2=1 ∨ N-b<x))
+  have hPS : P ⊆ S := Finset.filter_subset _ _
+  have hQS : Q ⊆ S := Finset.filter_subset _ _
+  have hP : P ⊆ Icc 1 (N-b) := by
+    intro x hx
+    exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp (f.band (f.retained (hPS hx)))).1,
+      (Finset.mem_filter.mp hx).2.1⟩
+  have bound := scaled_family_induction_bound (r := 3) (d := 2) (by decide)
+    (show (N-b)/2<N by omega) hP (f.property.mono (hPS.trans f.retained))
+    (fun x hx => Nat.dvd_of_mod_eq_zero (Finset.mem_filter.mp hx).2.2) f.induction_bound
+  have hcover : S ⊆ P ∪ Q := by
+    intro x hx
+    by_cases h : x≤N-b ∧ x%2=0
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hx,h⟩)
+    · have hmin : b≤x := by
+        by_contra! hx'
+        exact h ⟨by omega,f.first x hx hx'⟩
+      exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hx,hmin,by omega⟩)
+  have hcard := (Finset.card_le_card hcover).trans (Finset.card_union_le _ _)
+  have bQ : b ∈ Q := Finset.mem_filter.mpr ⟨f.odd_mem,le_rfl,Or.inl hbo⟩
+  have qpr := f.property.mono (hQS.trans f.retained)
+  have qcard := two_block_card_core ((hQS.trans f.retained).trans f.band) qpr bQ
+    (fun x hx => (Finset.mem_filter.mp hx).2.1) hu
+  let D := levelCore Q b 2 (N-2*b)
+  have ev (x : ℕ) (hx : x ∈ D) : x%2=0 := by
+    have hx' := Finset.mem_Icc.mp (levelCore_sub hx)
+    have member : b+x ∈ Q := by simpa using levelCore_mem_level hx (j := 1) (by decide) (by decide)
+    have h := (Finset.mem_filter.mp member).2.2
+    omega
+  let T := D.image (·/2)
+  have dT (y : ℕ) (hy : y ∈ T) : 2*y ∈ D := by
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hy
+    have h := ev x hx
+    rwa [show 2*(x/2)=x by omega]
+  have hT : T ⊆ Icc 1 ((N-2*b)/2) := by
+    intro y hy
+    have h := Finset.mem_Icc.mp (levelCore_sub (dT y hy))
+    exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
+  have hTc : T.card=D.card := by
+    apply Finset.card_image_of_injOn
+    intro x hx y hy he
+    have ex := ev x hx
+    have ey := ev y hy
+    change x/2=y/2 at he
+    omega
+  have hsub : Q.filter (fun x => b<x) ⊆ A.filter (fun x => b<x) := by
+    intro x hx
+    obtain ⟨hxQ,hh⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_filter.mpr ⟨f.retained (hQS hxQ),hh⟩
+  have hres := Finset.card_le_card (Finset.image_subset_image (f := (·%b)) hsub)
+  change Q.card ≤ 1+((Q.filter (fun x => b<x)).image (·%b)).card+D.card at qcard
+  change 4*P.card≤(N-b)/2+C at bound
+  have loss := f.loss
+  refine ⟨⟨T,hT,by omega,?_,?_,?_⟩⟩
+  · intro t
+    apply scaled_core_441 qpr (by omega : N-2*b < b) (by decide : 0 < 2)
+      (fun x hx => dT x (Finset.mem_filter.mp hx).1)
+    intro x hx
+    exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp (hT (Finset.mem_filter.mp hx).1)).1,
+      (Finset.mem_filter.mp hx).2⟩
+  · unfold evenClasses
+    rw [card_image_natCast_zmod]
+    apply shifted_residue_card (a := b)
+    intro x hx
+    have he := hQS (levelCore_mem_level (dT x hx) (j := 2) (by decide) (by decide))
+    have hab := f.before
+    apply mem_evenHalf.mpr
+    exact ⟨by omega,by rwa [Nat.mul_add]⟩
+  · apply shifted_residue_card (a := b/2)
+    intro x hx
+    have ho := hQS (levelCore_mem_level (dT x hx) (j := 1) (by decide) (by decide))
+    simp only [one_mul] at ho
+    apply Finset.mem_image.mpr
+    exact ⟨b+2*x,Finset.mem_filter.mpr ⟨ho,by omega⟩,by omega⟩
+
+theorem DuplicatePhysical.clipped {S : Finset ℕ} {N b m E kappa : ℕ}
+    (r : DuplicatePhysical S N b m E kappa) (hm : 0 < m) (k : ℕ) :
+    (1000*r.points.card ≤ 1000*(k*evenClasses S m)+441*((N-2*b)/2-k*m)+1000000000) ∧
+    (1000*r.points.card ≤ 1000*(k*oddClasses S m)+441*((N-2*b)/2-k*m)+1000000000) := by
+  have h := clipped_periods hm r.band k
+  have cap := r.prefixCap ((N-2*b)/2-k*m)
+  have he := Nat.mul_le_mul_left k r.evenResidues
+  have ho := Nat.mul_le_mul_left k r.oddResidues
+  omega
+
+theorem DuplicatePhysical.cumulative {S : Finset ℕ} {N b m E kappa : ℕ}
+    (r : DuplicatePhysical S N b m E kappa) :
+    m*r.points.card ≤ ((N-2*b)/2+m)*evenClasses S m := by
+  let t := (N-2*b)/2
+  have hc := card_le_of_mod_class_Icc r.points 0 t m (by simpa [t] using r.band)
+  have he := hc.trans (Nat.mul_le_mul_left _ r.evenResidues)
+  have hmul := Nat.mul_le_mul_left m he
+  have hupper : m*(t/m+1)≤t+m := by
+    have h := Nat.div_mul_le_self t m
+    rw [Nat.mul_succ,Nat.mul_comm m (t/m)]
+    omega
+  exact (by simpa [Nat.mul_assoc] using hmul : m*r.points.card ≤ (m*(t/m+1))*evenClasses S m).trans
+    (Nat.mul_le_mul_right _ hupper)
+
+private theorem three_torsion_full {A : Finset ℕ} {a s : ℕ} (hPR : PR 3 A)
+    (ha : a ∈ A) (hs : s < a) : 25*(levelCore A a 3 s).card ≤ 8*a := by
+  let D := levelCore A a 3 s
+  rcases D.eq_empty_or_nonempty with he | hne
+  · change 25*D.card ≤ _
+    simp [he]
+  obtain ⟨d,hd,hd4,hlift,hcap,_⟩ := levelCore_three_torsion_counts hPR ha hs hne
+  have h₁ := Nat.mul_le_mul_left 25 hlift
+  have h₂ := Nat.mul_le_mul_left (a/d) hcap
+  have eq := Nat.mul_div_cancel' hd
+  nlinarith only [h₁,h₂,eq]
+
+theorem three_complete_count {B : Finset ℕ} {N a : ℕ} (hB : B ⊆ Icc 1 N) (hPR : PR 3 B)
+    (ha : a ∈ B) (hmin : ∀ x ∈ B, a≤x) (hf : 4*a≤N) :
+    25*B.card ≤ 50*((B.filter (fun x => a<x)).image (·%a)).card+8*a+25*(N-4*a)+50 := by
+  let T := B.filter (fun x => x < 4*a)
+  let U := B.filter (fun x => ¬x < 4*a)
+  have hBA : T ⊆ B := Finset.filter_subset _ _
+  have hap := (Finset.mem_Icc.mp (hB ha)).1
+  have haT : a ∈ T := Finset.mem_filter.mpr ⟨ha,by omega⟩
+  have hT : T ⊆ Icc 1 (4*a-1) := by
+    intro x hx
+    exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp (hB (hBA hx))).1,by
+      have hh := (Finset.mem_filter.mp hx).2; omega⟩
+  have hU : U ⊆ Icc (4*a) N := by
+    intro x hx
+    obtain ⟨hxB,hl⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_Icc.mpr ⟨by omega,(Finset.mem_Icc.mp (hB hxB)).2⟩
+  have hcU := Finset.card_le_card hU
+  rw [Nat.card_Icc] at hcU
+  have hcT := three_block_card_core hT (hPR.mono hBA) haT (fun _ hx => hmin _ (hBA hx)) (by omega)
+  have hd := three_torsion_full (hPR.mono hBA) haT (show 4*a-1-3*a<a by omega)
+  have sub : T.filter (fun x => a<x) ⊆ B.filter (fun x => a<x) :=
+    fun _ hx => Finset.mem_filter.mpr ⟨hBA (Finset.mem_filter.mp hx).1,(Finset.mem_filter.mp hx).2⟩
+  have rc := Finset.card_le_card (Finset.image_subset_image (f := (·%a)) sub)
+  have part : T.card+U.card=B.card := Finset.card_filter_add_card_filter_not _
+  omega
+
+theorem fourth_partial_count {B : Finset ℕ} {N a : ℕ} (hB : B ⊆ Icc 1 N) (hPR : PR 3 B)
+    (ha : a ∈ B) (hmin : ∀ x ∈ B, a≤x) (hf : 4*a≤N) (h5 : N≤5*a) :
+    2000*B.card ≤ 6000*((B.filter (fun x => a<x)).image (·%a)).card
+      +693*(N-4*a)+20000000004000 := by
+  let n := min N (5*a-1)
+  let T := B.filter (fun x => x≤n)
+  let U := B.filter (fun x => ¬x≤n)
+  have hTB : T ⊆ B := Finset.filter_subset _ _
+  have hap := (Finset.mem_Icc.mp (hB ha)).1
+  have h₄ : 4*a≤n := by dsimp [n]; omega
+  have h₅ : n<5*a := by dsimp [n]; omega
+  have hN' : n≤N := min_le_left _ _
+  have hat : a ∈ T := Finset.mem_filter.mpr ⟨ha,by omega⟩
+  have hT : T ⊆ Icc 1 n := fun _ hx =>
+    Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp (hB (hTB hx))).1,(Finset.mem_filter.mp hx).2⟩
+  have hU : U ⊆ Ioc n N := by
+    intro x hx
+    obtain ⟨hxB,hh⟩ := Finset.mem_filter.mp hx
+    exact Finset.mem_Ioc.mpr ⟨by omega,(Finset.mem_Icc.mp (hB hxB)).2⟩
+  have hpart : T.card+U.card=B.card := Finset.card_filter_add_card_filter_not _
+  have hu := Finset.card_le_card hU
+  rw [Nat.card_Ioc] at hu
+  have hn₁ : N-n≤1 := by dsimp [n]; omega
+  have cnt := pr_block_core_count hT (hPR.mono hTB) hat (fun _ hx => hmin _ (hTB hx))
+    (by decide : 1≤4) h₄ h₅
+  let s := n-4*a
+  change T.card≤1+3*((T.filter (fun x => a<x)).image (·%a)).card+(levelCore T a 4 s).card at cnt
+  have sub : T.filter (fun x => a<x) ⊆ B.filter (fun x => a<x) :=
+    fun _ hx => Finset.mem_filter.mpr ⟨hTB (Finset.mem_filter.mp hx).1,(Finset.mem_filter.mp hx).2⟩
+  have rc := Finset.card_le_card (Finset.image_subset_image (f := (·%a)) sub)
+  have coreSub : levelCore T a 4 s ⊆ levelCore T a 3 s := by
+    intro x hx
+    obtain ⟨hl,hh⟩ := Finset.mem_filter.mp hx
+    refine Finset.mem_filter.mpr ⟨hl,?_⟩
+    intro i
+    exact hh ⟨i.val,by have := i.isLt; omega⟩
+  have cs := Finset.card_le_card coreSub
+  have hc := three_core_3465_cap (a := a) (hPR.mono hTB) (show s<a by dsimp [s]; omega) s
+  rw [Finset.filter_eq_self.mpr (fun x hx => (Finset.mem_Icc.mp (levelCore_sub hx)).2)] at hc
+  dsimp [s] at cnt cs hc
+  omega
+
+theorem Frame.scaled_primary {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hscale : anchorCapacity (evenQuotient A) m) :
+    10800*evenClasses S m ≤ 3601*m ∧
+    25*(evenHalf S m).card ≤ 50*evenClasses S m+8*m+25*(N/2-4*m)+50 ∧
+    (N≤10*m → 2000*(evenHalf S m).card ≤ 6000*evenClasses S m
+       +693*(N/2-4*m)+20000000004000) := by
+  let T := insert m (evenHalf S m)
+  have qpr : PR 3 (evenQuotient A) := pr_div_image (by decide : 0 < 2)
+    (f.property.mono (Finset.filter_subset _ _))
+    (fun x hx => Nat.dvd_of_mod_eq_zero (Finset.mem_filter.mp hx).2)
+  have two (x : ℕ) (hx : x ∈ T) : 2*x∈A := by
+    rcases Finset.mem_insert.mp hx with rfl | hh
+    · exact f.retained f.even_mem
+    · exact f.retained (mem_evenHalf.mp hh).2
+  have tA : T ⊆ evenQuotient A := by
+    intro x hx
+    exact Finset.mem_image.mpr ⟨2*x,Finset.mem_filter.mpr ⟨two x hx,by omega⟩,by omega⟩
+  have tm : m ∈ T := Finset.mem_insert_self _ _
+  have tmin : ∀ x ∈ T, m≤x := by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact le_rfl
+    · exact (mem_evenHalf.mp hx).1.le
+  have tN : T ⊆ Icc 1 (N/2) := by
+    intro x hx
+    have h := Finset.mem_Icc.mp (f.band (two x hx))
+    exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
+  have img : T.filter (fun x => m<x)=evenHalf S m := by
+    ext x
+    constructor
+    · intro h
+      obtain ⟨hx,hl⟩ := Finset.mem_filter.mp h
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · omega
+      · exact hx
+    · intro hx
+      exact Finset.mem_filter.mpr ⟨Finset.mem_insert_of_mem hx,(mem_evenHalf.mp hx).1⟩
+  have ei : ((evenHalf S m).image (·%m)).card=evenClasses S m :=
+    (card_image_natCast_zmod m _).symm
+  have subset : evenHalf S m ⊆ (evenQuotient A).filter (fun x => m<x) := by
+    intro x hx
+    exact Finset.mem_filter.mpr ⟨tA (Finset.mem_insert_of_mem hx),(mem_evenHalf.mp hx).1⟩
+  have hc := Finset.card_le_card (Finset.image_subset_image (f := (·%m)) subset)
+  rw [ei] at hc
+  have hp := f.four
+  have hT := Finset.card_le_card (show evenHalf S m ⊆ T from Finset.subset_insert _ _)
+  have h₃ := three_complete_count tN (qpr.mono tA) tm tmin (by omega)
+  rw [img,ei] at h₃
+  refine ⟨(Nat.mul_le_mul_left _ hc).trans hscale,by omega,?_⟩
+  intro h5
+  have h₄ := fourth_partial_count tN (qpr.mono tA) tm tmin (by omega) (by omega)
+  rw [img,ei] at h₄
+  omega
 
 end MixedColumns
 
@@ -29240,6 +30350,195 @@ end MixedColumns
 namespace MixedColumns
 
 open Finset
+
+private theorem odd_remainder_real {N b m k : ℕ} (hb : 2 ≤ b) :
+    ((N/2-(b/2-1+k*m) : ℕ) : ℝ) ≤ (1/2)*max 0 ((N:ℝ)-b-k*(2*m))+2 := by
+  have h0 := le_max_left (0:ℝ) ((N:ℝ)-b-k*(2*m))
+  have h1 := le_max_right (0:ℝ) ((N:ℝ)-b-k*(2*m))
+  by_cases small : N/2 ≤ b/2-1+k*m
+  · rw [Nat.sub_eq_zero_of_le small,Nat.cast_zero]
+    linarith
+  have ar : 2*(N/2-(b/2-1+k*m))+b+2*(k*m) ≤ N+3 := by omega
+  have ar' : 2*(((N/2-(b/2-1+k*m)):ℕ):ℝ)+b+2*((k:ℝ)*m) ≤ N+3 := by exact_mod_cast ar
+  linarith
+
+private theorem core_remainder_real {N b m k : ℕ} (hb : 2*b ≤ N) :
+    (((N-2*b)/2-k*m : ℕ) : ℝ) ≤ (1/2)*max 0 ((N:ℝ)-2*b-k*(2*m)) := by
+  have h0 := le_max_left (0:ℝ) ((N:ℝ)-2*b-k*(2*m))
+  have h1 := le_max_right (0:ℝ) ((N:ℝ)-2*b-k*(2*m))
+  by_cases small : (N-2*b)/2 ≤ k*m
+  · rw [Nat.sub_eq_zero_of_le small,Nat.cast_zero]
+    linarith
+  have ar : 2*((N-2*b)/2-k*m)+2*b+2*(k*m) ≤ N := by omega
+  have ar' : 2*((((N-2*b)/2-k*m):ℕ):ℝ)+2*b+2*((k:ℝ)*m) ≤ N := by exact_mod_cast ar
+  linarith
+
+private theorem norm_average {B a n z R F L : ℝ} (ha : 0 < a)
+    (hR : 0 ≤ R) (hId : a*F=B*R) (hcap : R ≤ a) (hL : 3 ≤ L)
+    (hcount : a*z ≤ (n+a+3)*R) {h v : ℝ} (hn : n ≤ h*B) (hv : a ≤ v*B) :
+    z ≤ (h+v)*F+L := by
+  apply le_of_mul_le_mul_left _ ha
+  have hsum : (n+a+3)*R ≤ ((h+v)*B+3)*R :=
+    mul_le_mul_of_nonneg_right (by nlinarith only [hn,hv]) hR
+  have hl := mul_le_mul_of_nonneg_right hL ha.le
+  calc
+    a*z ≤ ((h+v)*B+3)*R := hcount.trans hsum
+    _ = (h+v)*(a*F)+3*R := by rw [hId]; ring
+    _ ≤ a*((h+v)*F+L) := by nlinarith only [hcap,hl]
+
+theorem Frame.scalar_profile {A S : Finset ℕ} {N b m E C : ℕ} (f : Frame A S N b m E C)
+    (hbodd : b%2=1) (hA : anchorCapacity A (2*m)) (hS : anchorCapacity (evenQuotient A) m)
+    (hB : anchorCapacity A b) (hrlo : 12*b ≤ 5*N) (hrhi : 25*N ≤ 68*b)
+    (hsize : 100000000*(100000000000+100*(E+1)) ≤ b) (hn : N+C < 4*A.card) :
+    ∃ p : ScalarProfile, p.N=N ∧ p.B=b ∧ p.a=2*m := by
+  let e := evenClasses S m
+  let o := oddClasses S m
+  let U := (evenHalf S m).card
+  let V := (oddMembers S).card
+  let κ := ((A.filter (fun x => b < x)).image (·%b)).card
+  have hbA := Finset.mem_Icc.mp (f.band (f.retained f.odd_mem))
+  have hmA := Finset.mem_Icc.mp (f.band (f.retained f.even_mem))
+  have before := f.before
+  have four := f.four
+  have hb0 : 0 < (b:ℝ) := by exact_mod_cast hbA.1
+  have ha0 : (0:ℝ) < 2*m := by exact_mod_cast hmA.1
+  have hb2 : 2*b ≤ N := by omega
+  obtain ⟨r⟩ := f.duplicates hbodd hb2 (by omega) hn
+  let D := r.points.card
+  let se : ℝ := (b:ℝ)*(e:ℝ)/(2*(m:ℝ))
+  let so : ℝ := (b:ℝ)*(o:ℝ)/(2*(m:ℝ))
+  let L : ℝ := 100000000000+100*((E:ℝ)+1)
+  have se0 : 0 ≤ se := by dsimp [se]; positivity
+  have so0 : 0 ≤ so := by dsimp [so]; positivity
+  have eId : (2*(m:ℝ))*se=b*e := (mul_comm _ _).trans (div_mul_cancel₀ _ ha0.ne')
+  have oId : (2*(m:ℝ))*so=b*o := (mul_comm _ _).trans (div_mul_cancel₀ _ ha0.ne')
+  have hL : 100000000001 ≤ L := by dsimp [L]; linarith only [Nat.cast_nonneg (α := ℝ) E]
+  have hE : (E:ℝ)+2 ≤ L := by dsimp [L]; nlinarith only [Nat.cast_nonneg (α := ℝ) E]
+  obtain ⟨hs1,hs2,hs3⟩ := f.scaled_primary hS
+  have hclass := f.class_cap hA
+  have cap : (e:ℝ)+o ≤ (3601/10800)*(2*m) := by
+    have hn : 10800*((e:ℝ)+o) ≤ 7202*m := by exact_mod_cast hclass
+    linarith
+  have ecap : (e:ℝ) ≤ (3601/21600)*(2*m) := by
+    have h : 10800*(e:ℝ) ≤ 3601*m := by exact_mod_cast hs1
+    linarith
+  have ebd : (e:ℝ) ≤ 2*m := by linarith only [cap,Nat.cast_nonneg (α := ℝ) o,ha0]
+  have obd : (o:ℝ) ≤ 2*m := by linarith only [cap,Nat.cast_nonneg (α := ℝ) e,ha0]
+  have κcap : (κ:ℝ) ≤ (3601/10800)*b := by
+    have h : 10800*(κ:ℝ) ≤ 3601*b := by exact_mod_cast hB
+    linarith
+  have sbnd := Finset.card_le_card (f.retained.trans f.band)
+  rw [Nat.card_Icc] at sbnd
+  have Ubound := (Finset.card_image_le (s := S.filter (fun x => 2*m < x ∧ x%2=0))
+    (f := (·/2))).trans (Finset.card_le_card (Finset.filter_subset _ _))
+  have Vbound := Finset.card_le_card (Finset.filter_subset (fun x => x%2≠0) S)
+  change U ≤ S.card at Ubound
+  change V ≤ S.card at Vbound
+  have SN : S.card ≤ N := by omega
+  have Dband := Finset.card_le_card r.band
+  rw [Nat.card_Icc] at Dband
+  change D ≤ _ at Dband
+  have dcap : (D:ℝ) ≤ (441/2000)*((N:ℝ)-2*b)+L := by
+    have hh := r.prefixCap ((N-2*b)/2)
+    rw [Finset.filter_eq_self.mpr (fun y hy => (Finset.mem_Icc.mp (r.band hy)).2)] at hh
+    have h : 1000*(D:ℝ) ≤ 441*(((N-2*b)/2:ℕ):ℝ)+1000000000 := by exact_mod_cast hh
+    have span : 2*((((N-2*b)/2):ℕ):ℝ)+2*b ≤ N := by
+      exact_mod_cast (show 2*((N-2*b)/2)+2*b ≤ N by omega)
+    linarith
+  have row0 := f.averages.2
+  have avO : (2*(m:ℝ))*V ≤ (N-b+2*m+3)*o := by
+    rw [← Nat.cast_sub hbA.2]
+    exact_mod_cast row0
+  have classScale {F : ℝ} {q : ℕ} (Fnon : 0 ≤ F) (eq : (2*(m:ℝ))*F=b*q)
+      (v : ℝ) (hv : 2*m ≤ v*b) : (q:ℝ) ≤ v*F := by
+    apply le_of_mul_le_mul_left _ hb0
+    calc
+      (b:ℝ)*q = (2*m)*F := eq.symm
+      _ ≤ (v*b)*F := mul_le_mul_of_nonneg_right hv Fnon
+      _ = _ := by ring
+  have block (k : ℕ) (q : ℕ)
+      (bound : 1000*D ≤ 1000*(k*q)+441*((N-2*b)/2-k*m)+1000000000) :
+      (D:ℝ) ≤ k*q+(441/2000)*max 0 ((N:ℝ)-2*b-k*(2*m))+L := by
+    have fixed : 1000*(D:ℝ) ≤ 1000*((k:ℝ)*q)+441*((((N-2*b)/2-k*m):ℕ):ℝ)+1000000000 := by
+      exact_mod_cast bound
+    linarith only [fixed,core_remainder_real (k := k) (m := m) hb2,hL]
+  refine ⟨{ B := b, N := N, a := 2*m, U := U, V := V, H := e, K := o, D := D, se := se,
+            so := so, L := L, bpos := hb0, lpos := by linarith only [hL],
+            budget := ?_, nonU := Nat.cast_nonneg _, nonV := Nat.cast_nonneg _,
+            nonH := Nat.cast_nonneg _, nonK := Nat.cast_nonneg _, nonD := Nat.cast_nonneg _,
+            nonE := se0, nonO := so0, boundU := ?_, boundV := ?_, boundD := ?_, boundE := ?_,
+            four := ?_, cap := cap, halfCap := ecap, whole := ?_, oddLower := ?_, shifted := ?_,
+            scaledCore := dcap, fractionCap := ?_, evenScale := classScale se0 eId,
+            oddScale := classScale so0 oId, oddFraction := ?_, coreFraction := ?_, oddBlock := ?_,
+            coreEven := fun k => block k e (r.clipped (by omega) k).1,
+            coreOdd := fun k => block k o (r.clipped (by omega) k).2,
+            commonFour := ?_, threeFull := ?_, threeEven := ?_ },rfl,rfl,rfl⟩
+  · dsimp [L]
+    exact_mod_cast hsize
+  · exact_mod_cast Ubound.trans SN
+  · exact_mod_cast Vbound.trans SN
+  · have h : 2*(D:ℝ)+2*b ≤ N := by exact_mod_cast (show 2*D+2*b ≤ N by omega)
+    linarith
+  · apply le_of_mul_le_mul_left _ ha0
+    nlinarith only [eId,mul_le_mul_of_nonneg_left ecap hb0.le]
+  · exact_mod_cast (show 4*(2*m) ≤ N by omega)
+  · have hcard := even_odd_count f.least
+    have hloss := f.loss
+    have h : (N:ℝ) ≤ 4*((U:ℝ)+V+E+1) := by
+      exact_mod_cast (show N ≤ 4*(U+V+E+1) by dsimp [U,V]; omega)
+    linarith
+  · have mass := first_odd_mass (by omega) f.band f.property f.retained f.loss f.induction_bound
+    have h : (N:ℝ) ≤ 8*((V:ℝ)+E)+1 := by exact_mod_cast (show N ≤ 8*(V+E)+1 by dsimp [V]; omega)
+    linarith
+  · have h : (N:ℝ)+b ≤ 8*((κ:ℝ)+D+E+1) := by exact_mod_cast r.shifted
+    linarith
+  · apply le_of_mul_le_mul_left _ ha0
+    nlinarith only [eId,oId,mul_le_mul_of_nonneg_left cap hb0.le]
+  · intro h v hh hv
+    have z := norm_average ha0 (Nat.cast_nonneg _) oId obd (show (3:ℝ) ≤ L by linarith only [hL])
+      avO (show (N:ℝ)-b ≤ (h-1)*b by nlinarith only [hh]) hv
+    linarith only [z]
+  · intro h v hh hv
+    have cum := r.cumulative
+    have c : (m:ℝ)*D ≤ (((((N-2*b)/2):ℕ):ℝ)+m)*e := by exact_mod_cast cum
+    have span : 2*((((N-2*b)/2):ℕ):ℝ)+2*b ≤ N := by
+      exact_mod_cast (show 2*((N-2*b)/2)+2*b ≤ N by omega)
+    have step : (2*(m:ℝ))*D ≤ ((N:ℝ)-2*b+2*m+3)*e := by
+      nlinarith only [c,mul_le_mul_of_nonneg_right span (Nat.cast_nonneg (α := ℝ) e),
+        Nat.cast_nonneg (α := ℝ) e]
+    have z := norm_average ha0 (Nat.cast_nonneg _) eId ebd (show (3:ℝ) ≤ L by linarith only [hL])
+      step (show (N:ℝ)-2*b ≤ (h-2)*b by nlinarith only [hh]) hv
+    linarith only [z]
+  · intro k
+    have hh := f.odd_block_row k
+    have h : (V:ℝ) ≤ k*o+((N/2-(b/2-1+k*m):ℕ):ℝ) := by exact_mod_cast hh
+    linarith only [h,odd_remainder_real (N := N) (m := m) (k := k) (by omega : 2 ≤ b),hL]
+  · intro small
+    have hN : N ≤ 10*m := by
+      exact_mod_cast (show (N:ℝ) ≤ 10*m by linarith only [small])
+    have h : 2000*(U:ℝ) ≤ 6000*e+693*((N/2-4*m:ℕ):ℝ)+20000000004000 := by exact_mod_cast hs3 hN
+    have span : 2*((N/2-4*m:ℕ):ℝ)+8*m ≤ N := by
+      exact_mod_cast (show 2*(N/2-4*m)+8*m ≤ N by omega)
+    linarith only [h,span,hL]
+  · have ss := three_complete_count (f.retained.trans f.band) (f.property.mono f.retained)
+      f.even_mem f.least (by omega)
+    have sub : S.filter (fun x => 2*m < x) ⊆ A.filter (fun x => 2*m < x) := fun _ hx =>
+      Finset.mem_filter.mpr ⟨f.retained (Finset.mem_filter.mp hx).1,(Finset.mem_filter.mp hx).2⟩
+    have mono := Finset.card_le_card (Finset.image_subset_image (f := (·%(2*m))) sub)
+    have hc : 10800*((S.filter (fun x => 2*m < x)).image (·%(2*m))).card ≤ 3601*(2*m) :=
+      (Nat.mul_le_mul_left _ mono).trans hA
+    have hloss := f.loss
+    have h : 5400*N ≤ 4*(3601*(2*m))+6912*(2*m)+21600*(N-4*(2*m))+21600*(E+2) := by omega
+    have h' : 5400*(N:ℝ) ≤ 4*(3601*(2*m))+6912*(2*m)+21600*((N:ℝ)-4*(2*m))+21600*(E+2) := by
+      have eq : ((N-4*(2*m):ℕ):ℝ)=(N:ℝ)-4*(2*m) := by
+        simp only [Nat.cast_sub (show 4*(2*m) ≤ N by omega),Nat.cast_mul,Nat.cast_ofNat]
+      rw [← eq]
+      exact_mod_cast h
+    linarith only [h',hE]
+  · have h : 25*(U:ℝ) ≤ 50*e+8*m+25*((N/2-4*m:ℕ):ℝ)+50 := by exact_mod_cast hs2
+    have span : 2*((N/2-4*m:ℕ):ℝ)+8*m ≤ N := by
+      exact_mod_cast (show 2*(N/2-4*m)+8*m ≤ N by omega)
+    linarith only [h,span,hL]
 
 end MixedColumns
 
@@ -31974,6 +33273,29 @@ def row {m : ℕ} (threshold : ℕ) (rho gamma : ℚ) (entry : Entry m) : Row m 
   | .tile i q lo hi => ⟨fun j => spike i (tileWeight m threshold gamma i.val q) j +
       indicator lo hi j, tileLimit m threshold q lo hi, entry.weight⟩
   | .frame i => ⟨fun j => -indicator i.val m j, -frameFloor m rho i.val, entry.weight⟩
+
+private theorem eval_spike {m : ℕ} (i : Fin m) (w : ℚ) (x : Fin m → ℝ) :
+    evaluate (spike i w) x = (w : ℝ) * x i := by
+  calc
+    _ = ∑ j : Fin m, if j = i then (w : ℝ) * x i else 0 := by
+      apply Finset.sum_congr rfl
+      intro j _
+      by_cases h : j = i <;> simp [spike, h]
+    _ = _ := by simp
+
+private theorem eval_indicator {m : ℕ} (lo hi : ℕ) (x : Fin m → ℝ) :
+    evaluate (indicator lo hi) x = cellSum x lo hi := by
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases h : lo ≤ j.val ∧ j.val < hi <;> simp [indicator, h]
+
+private theorem eval_add {m : ℕ} (a b : Fin m → ℚ) (x : Fin m → ℝ) :
+    evaluate (fun j => a j + b j) x = evaluate a x + evaluate b x := by
+  simp only [evaluate, Rat.cast_add, add_mul, Finset.sum_add_distrib]
+
+private theorem eval_neg {m : ℕ} (a : Fin m → ℚ) (x : Fin m → ℝ) :
+    evaluate (fun j => -a j) x = -evaluate a x := by
+  simp only [evaluate, Rat.cast_neg, neg_mul, Finset.sum_neg_distrib]
 
 theorem row_sound {m threshold : ℕ} {rho gamma : ℚ} {x : Fin m → ℝ}
     (profile : TileProfile m threshold rho gamma x) (entry : Entry m) (fit : entry.spec.fits = true) :
@@ -37669,6 +38991,9 @@ structure End where
   slope : ℤ
 
 def gridEnd (j : ℕ) : End := ⟨j,0⟩
+def End.before (x y : End) (b : ℕ) : Bool :=
+  decide (x.atGrid b ≤ y.atGrid b ∧ x.atGrid (b+1) ≤ y.atGrid (b+1))
+
 def Window.start (w : Window) : End :=
   match w.kind with | .startTarget => gridEnd w.boundary | _ => ⟨w.boundary,-(w.q:ℤ)⟩
 
@@ -47678,6 +49003,12 @@ structure Conflict where
   x : Lit
   y : Lit
   z : Option Lit
+
+def Conflict.valid (c : Conflict) (K : ℕ) (neg : Bool) : Bool :=
+  decide (c.donor<K ∧ 0 < c.quotient ∧ c.quotient≤(if c.z.isNone then 4 else 6) ∧
+    (c.arms.map (fun a => a.level+1+neg.toNat)).sum=c.quotient*(c.donor+1+neg.toNat)) &&
+    c.arms.all (fun a => decide (a.level<K ∧
+      (c.donor<a.level ∨ neg=false ∧ a.second=true ∧ c.donor=a.level)))
 
 def Blocked.Sound (K : ℕ) (o : Blocked) : Prop :=
   ∀ neg f v, f<2^K → v<2^K → (o.row neg f).testBit v=true →

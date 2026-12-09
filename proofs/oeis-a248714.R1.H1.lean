@@ -3105,3 +3105,6 @@ theorem verified (n : ℕ) (hl : 1 ≤ n) (hu : n ≤ 50) : (a n).Prime := by
 end PrimorialGap
 
 theorem OMA.solution : OMA.R_oeis_a248714_R1.H1 := PrimorialGap.verified
+import OMAReductions.R_oeis_a248714_R1
+
+-- check-proof

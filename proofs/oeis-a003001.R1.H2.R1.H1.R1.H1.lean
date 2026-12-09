@@ -18,4 +18,6 @@ theorem OMA.solution : OMA.R_oeis_a003001_R1_H2_R1_H1_R1.H1 := by
   have ha' : a < 41 := Nat.lt_succ_iff.mpr ha
   have hb' : b < 31 := Nat.lt_succ_iff.mpr hb
   have hd' : d < 21 := Nat.lt_succ_iff.mpr hd
-  interval_cases a <;> interval_cases b <;> interval_cases d <;> decide +kernel
+  interval_cases a <;> interval_cases b <;> interval_cases d <;> decide +kernelimport OMAReductions.R_oeis_a003001_R1_H2_R1_H1_R1
+
+-- check-proof

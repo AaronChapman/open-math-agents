@@ -4,6 +4,7 @@ import Mathlib
 /-!
 Step `oeis-a087952.R1.H2.R1.H1`: finite band 250 < n ≤ 320 via explicit prime witnesses.
 Credit: @AaronChapman — inlined from reduction split, not H1_holds re-export.
+  ci: LTS-230488 retrigger.
 -/
 
 namespace OMA.Oeis087952Witness

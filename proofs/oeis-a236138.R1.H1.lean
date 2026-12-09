@@ -587,3 +587,6 @@ theorem OMA.solution : OMA.R_oeis_a236138_R1.H1 := by
   · exact wit (k := 66) (by norm_num) (by norm_num) (by decide +kernel) g67
   · exact wit (k := 207) (by norm_num) (by norm_num) (by decide +kernel) g179
   · exact wit (k := 44) (by norm_num) (by norm_num) (by decide +kernel) g67
+import OMAReductions.R_oeis_a236138_R1
+
+-- check-proof

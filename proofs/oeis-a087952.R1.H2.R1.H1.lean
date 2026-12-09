@@ -392,3 +392,5 @@ end OMA.Oeis087952Witness
 theorem OMA.solution : OMA.R_oeis_a087952_R1_H2_R1.H1 := by
   intro n hn hN _hn1
   exact OMA.Oeis087952Witness.exists_of_range n hn hN
+
+-- retrigger check-proof

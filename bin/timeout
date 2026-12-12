@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Minimal timeout(1) for tools/check.sh when GNU coreutils is absent."""
+import subprocess
+import sys
+
+if len(sys.argv) < 3:
+    sys.stderr.write("usage: timeout SECS CMD [ARGS...]\n")
+    sys.exit(125)
+secs = float(sys.argv[1])
+cmd = sys.argv[2:]
+try:
+    r = subprocess.run(cmd, timeout=None if secs <= 0 else secs)
+except subprocess.TimeoutExpired:
+    sys.exit(124)
+sys.exit(r.returncode)
